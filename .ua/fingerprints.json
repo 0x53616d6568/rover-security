@@ -1,0 +1,6371 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "b7f145d05fa0534314321fb6c4f2fa424149aed4",
+  "generatedAt": "2026-11-28T23:25:00.731Z",
+  "files": {
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "d100dc28bb7f07836c80e5a08b7e7e432ce6f8349ed2435d8f852fad5c90d05e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": false
+    },
+    ".github/ISSUE_TEMPLATE/task.yml": {
+      "filePath": ".github/ISSUE_TEMPLATE/task.yml",
+      "contentHash": "be7c6ce22d6802f58d9afa7c3d6c3606e1942c0fadde84640bbf1942fe5d8b84",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 40,
+      "hasStructuralAnalysis": false
+    },
+    ".github/pull_request_template.md": {
+      "filePath": ".github/pull_request_template.md",
+      "contentHash": "56ff477426e269b0c82dc3ac498f4736fa4f44dd0f12abdff0fd7b5a1c12ed41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    ".opencode/skills/embedded-systems/SKILL.md": {
+      "filePath": ".opencode/skills/embedded-systems/SKILL.md",
+      "contentHash": "fa8932a811ae93d67c861477a24733acc2e6deb829360f6442cc7384580088fe",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 177,
+      "hasStructuralAnalysis": false
+    },
+    ".opencode/skills/neon-postgres/SKILL.md": {
+      "filePath": ".opencode/skills/neon-postgres/SKILL.md",
+      "contentHash": "d928dcb4d71cef4ff2844271aec7012087311ffd3b424b890f13df29e2705c3a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 140,
+      "hasStructuralAnalysis": false
+    },
+    ".opencode/skills/neon/SKILL.md": {
+      "filePath": ".opencode/skills/neon/SKILL.md",
+      "contentHash": "bee57e0fa1a82a2589c83d810afcc8b5a8ca891c33c03604ad8396b0772a20f9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 129,
+      "hasStructuralAnalysis": false
+    },
+    ".opencode/skills/platformio/SKILL.md": {
+      "filePath": ".opencode/skills/platformio/SKILL.md",
+      "contentHash": "27b74701573ed146b031ee081664f657c6188f2438efae9ae116a2e11cad2998",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 462,
+      "hasStructuralAnalysis": false
+    },
+    ".opencode/skills/secure-code-guardian/SKILL.md": {
+      "filePath": ".opencode/skills/secure-code-guardian/SKILL.md",
+      "contentHash": "2d206d0acbd378d7c17f0a50f5d8bdd1847790e4c62f9eaf8f4995d67997bc85",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 197,
+      "hasStructuralAnalysis": false
+    },
+    ".opencode/skills/test-master/SKILL.md": {
+      "filePath": ".opencode/skills/test-master/SKILL.md",
+      "contentHash": "f7ee2fc109e09e0e40aac1ce70be8a2e558e0884e7615eeb3b1d8edfdb24264b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 100,
+      "hasStructuralAnalysis": false
+    },
+    "CONTRIBUTING.md": {
+      "filePath": "CONTRIBUTING.md",
+      "contentHash": "5bc5a2d3058dc99edcfe9d2b1c04460a15ee3a9586d5f1a002a2d1fca3061e0d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "e3b57e37246abcfb6c8274430424bc0927f5d03a9cfa3f79e9986e61e2740271",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 89,
+      "hasStructuralAnalysis": false
+    },
+    "SECURITY.md": {
+      "filePath": "SECURITY.md",
+      "contentHash": "472caf497b98f8153c845b63ddba3f57e42d7022bae89cce61325766cc20ae49",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "apps/api/.env.example": {
+      "filePath": "apps/api/.env.example",
+      "contentHash": "25afef4eb978bc7ce60a8aa69dd962538a8720d6e0d9b25a0641d32a8ebd7d8f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "apps/api/README.md": {
+      "filePath": "apps/api/README.md",
+      "contentHash": "2dcb620ea42c662a8f26dfeeb0c0154b76d421b7778ed19e732c4ff10b894f10",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 74,
+      "hasStructuralAnalysis": false
+    },
+    "apps/api/package.json": {
+      "filePath": "apps/api/package.json",
+      "contentHash": "c111e66336ea3eca61729d289166a944426dd25b866a44f3038ac103e3f1dbe1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "apps/api/src/app.mjs": {
+      "filePath": "apps/api/src/app.mjs",
+      "contentHash": "be8007cef1d108ed5243e76b34b74fb9f03b73277aa5d8413d4fa3eac57d974b",
+      "functions": [
+        {
+          "name": "createApp",
+          "params": [],
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:crypto",
+          "specifiers": [
+            "crypto"
+          ]
+        },
+        {
+          "source": "express",
+          "specifiers": [
+            "express"
+          ]
+        },
+        {
+          "source": "./config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "./db/pool.mjs",
+          "specifiers": [
+            "isDatabaseReady",
+            "pool"
+          ]
+        },
+        {
+          "source": "./lib/http.mjs",
+          "specifiers": [
+            "asyncHandler",
+            "send"
+          ]
+        },
+        {
+          "source": "./middleware/auth.mjs",
+          "specifiers": [
+            "requireAuth"
+          ]
+        },
+        {
+          "source": "./middleware/errors.mjs",
+          "specifiers": [
+            "errorHandler",
+            "notFound"
+          ]
+        },
+        {
+          "source": "./middleware/security.mjs",
+          "specifiers": [
+            "securityHeaders"
+          ]
+        },
+        {
+          "source": "./routes/auth.mjs",
+          "specifiers": [
+            "authRouter"
+          ]
+        },
+        {
+          "source": "./routes/health.mjs",
+          "specifiers": [
+            "healthRouter"
+          ]
+        },
+        {
+          "source": "./routes/link.mjs",
+          "specifiers": [
+            "linkRouter"
+          ]
+        },
+        {
+          "source": "./routes/rovers.mjs",
+          "specifiers": [
+            "roversRouter"
+          ]
+        },
+        {
+          "source": "./routes/users.mjs",
+          "specifiers": [
+            "usersRouter"
+          ]
+        }
+      ],
+      "exports": [
+        "createApp"
+      ],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/config.mjs": {
+      "filePath": "apps/api/src/config.mjs",
+      "contentHash": "9fd39b0c7339793e10cf02808e2e9bb8d214a5161c67a48a1a79bf312439224a",
+      "functions": [
+        {
+          "name": "readInt",
+          "params": [
+            "name",
+            "fallback"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "readBoolean",
+          "params": [
+            "name",
+            "fallback"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "readEncryptionKey",
+          "params": [],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "readCookieSecure",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "readCookieSameSite",
+          "params": [
+            "secure"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "readCorsOrigins",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "readDatabaseSsl",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "config"
+      ],
+      "totalLines": 106,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/db/migrate.mjs": {
+      "filePath": "apps/api/src/db/migrate.mjs",
+      "contentHash": "4f2bac231b892bee7141aa16f12317aa362c3f53e3d987596b76969e05c117c3",
+      "functions": [
+        {
+          "name": "migrate",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./pool.mjs",
+          "specifiers": [
+            "markDatabaseReady",
+            "migrationPool"
+          ]
+        }
+      ],
+      "exports": [
+        "migrate"
+      ],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/db/pool.mjs": {
+      "filePath": "apps/api/src/db/pool.mjs",
+      "contentHash": "67910f513302d2cc43e099215ad6d4603028ca9bf08fe201a7d4f1de8977f30f",
+      "functions": [
+        {
+          "name": "isDatabaseReady",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "markDatabaseReady",
+          "params": [
+            "ready"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "pingDatabase",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "closeDatabase",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pg",
+          "specifiers": [
+            "pg"
+          ]
+        },
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        }
+      ],
+      "exports": [
+        "pool",
+        "migrationPool",
+        "isDatabaseReady",
+        "markDatabaseReady",
+        "pingDatabase",
+        "closeDatabase"
+      ],
+      "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/index.mjs": {
+      "filePath": "apps/api/src/index.mjs",
+      "contentHash": "c2b13b4721d2f2f16e1f1509eef475ec88af63363846cbea76d4e9b4fcd8f07c",
+      "functions": [
+        {
+          "name": "ensureSchema",
+          "params": [],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "boot",
+          "params": [],
+          "exported": false,
+          "lineCount": 33
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./app.mjs",
+          "specifiers": [
+            "createApp"
+          ]
+        },
+        {
+          "source": "./config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "./db/pool.mjs",
+          "specifiers": [
+            "closeDatabase",
+            "markDatabaseReady"
+          ]
+        },
+        {
+          "source": "./db/migrate.mjs",
+          "specifiers": [
+            "migrate"
+          ]
+        },
+        {
+          "source": "./services/mqtt.mjs",
+          "specifiers": [
+            "* as mqtt"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/lib/command.mjs": {
+      "filePath": "apps/api/src/lib/command.mjs",
+      "contentHash": "0021e1e8e8c78bb94eb4019e006d16e35f714c23e03663aeb7e621f3c3802c67",
+      "functions": [
+        {
+          "name": "validateFrame",
+          "params": [
+            "frame"
+          ],
+          "exported": true,
+          "lineCount": 47
+        },
+        {
+          "name": "parseUnsigned",
+          "params": [
+            "token"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "parseAxis",
+          "params": [
+            "token"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "parseAck",
+          "params": [
+            "raw"
+          ],
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "MAX_FRAME_LENGTH",
+        "validateFrame",
+        "parseAck"
+      ],
+      "totalLines": 74,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/lib/crypto.mjs": {
+      "filePath": "apps/api/src/lib/crypto.mjs",
+      "contentHash": "ac432ddf8703febd2ad5bcc36169f4c67d0c6d7b2a6d3edf4c70cdaa19226eb5",
+      "functions": [
+        {
+          "name": "normalizeMac",
+          "params": [
+            "raw"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "roverIdForMac",
+          "params": [
+            "normalizedMac"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "maskMac",
+          "params": [
+            "normalizedMac"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "deriveKey",
+          "params": [
+            "rawKey"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "createMacCipher",
+          "params": [
+            "rawKey"
+          ],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "hashPassword",
+          "params": [
+            "password"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "verifyPassword",
+          "params": [
+            "password",
+            "storedHash"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "createSessionSigner",
+          "params": [
+            "rawKey",
+            "ttlMs"
+          ],
+          "exported": true,
+          "lineCount": 33
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:crypto",
+          "specifiers": [
+            "crypto"
+          ]
+        }
+      ],
+      "exports": [
+        "normalizeMac",
+        "roverIdForMac",
+        "maskMac",
+        "createMacCipher",
+        "hashPassword",
+        "verifyPassword",
+        "createSessionSigner"
+      ],
+      "totalLines": 118,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/lib/http.mjs": {
+      "filePath": "apps/api/src/lib/http.mjs",
+      "contentHash": "5c5114a50fccc2195bbda63ef27a820a533b09632043acfdfc7c9e325d409373",
+      "functions": [
+        {
+          "name": "send",
+          "params": [
+            "res",
+            "status",
+            "body"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "fail",
+          "params": [
+            "res",
+            "status",
+            "message",
+            "code"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "asyncHandler",
+          "params": [
+            "handler"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "readText",
+          "params": [
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "readPassword",
+          "params": [
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "parseCookies",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "ApiError",
+          "methods": [
+            "constructor"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "ApiError",
+        "send",
+        "fail",
+        "asyncHandler",
+        "readText",
+        "readPassword",
+        "parseCookies"
+      ],
+      "totalLines": 65,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/middleware/auth.mjs": {
+      "filePath": "apps/api/src/middleware/auth.mjs",
+      "contentHash": "dba6e8f86721709fd1abca54ead46cf1de1fcb8dea7f1a2acaea537da7dda0a5",
+      "functions": [
+        {
+          "name": "requireAuth",
+          "params": [
+            "req",
+            "_res",
+            "next"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "optionalAuth",
+          "params": [
+            "req",
+            "_res",
+            "next"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../repositories/users.mjs",
+          "specifiers": [
+            "findUserById"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "ApiError"
+          ]
+        },
+        {
+          "source": "../services/session.mjs",
+          "specifiers": [
+            "readSession"
+          ]
+        }
+      ],
+      "exports": [
+        "requireAuth",
+        "optionalAuth"
+      ],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/middleware/errors.mjs": {
+      "filePath": "apps/api/src/middleware/errors.mjs",
+      "contentHash": "3ebf7ac6427220a527e62b961c20c6d1d35a558261a3a44454aa2e88027a84a8",
+      "functions": [
+        {
+          "name": "notFound",
+          "params": [
+            "_req",
+            "res"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "errorHandler",
+          "params": [
+            "error",
+            "req",
+            "res",
+            "_next"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "ApiError",
+            "fail"
+          ]
+        }
+      ],
+      "exports": [
+        "notFound",
+        "errorHandler"
+      ],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/middleware/security.mjs": {
+      "filePath": "apps/api/src/middleware/security.mjs",
+      "contentHash": "de576e4b183060421bf8799e554b5f8b5d285529c02cae5d8d3e2468e9a9b415",
+      "functions": [
+        {
+          "name": "securityHeaders",
+          "params": [
+            "req",
+            "res",
+            "next"
+          ],
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        }
+      ],
+      "exports": [
+        "securityHeaders"
+      ],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/repositories/rovers.mjs": {
+      "filePath": "apps/api/src/repositories/rovers.mjs",
+      "contentHash": "390062a53378447d32d2d1c9b6eebae74caeb7bf8de268ce7ec5ef380f8789fd",
+      "functions": [
+        {
+          "name": "findRover",
+          "params": [
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "listRoversForUser",
+          "params": [
+            "userId"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "upsertRover",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "deleteRover",
+          "params": [
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "resetConnection",
+          "params": [
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "markConnected",
+          "params": [
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "markDisconnected",
+          "params": [
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../db/pool.mjs",
+          "specifiers": [
+            "pool"
+          ]
+        }
+      ],
+      "exports": [
+        "findRover",
+        "listRoversForUser",
+        "upsertRover",
+        "deleteRover",
+        "resetConnection",
+        "markConnected",
+        "markDisconnected"
+      ],
+      "totalLines": 62,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/repositories/users.mjs": {
+      "filePath": "apps/api/src/repositories/users.mjs",
+      "contentHash": "17203bff9e1cc7d9dda0d00b496253941932573c5ce1338224382f2e56dafd1b",
+      "functions": [
+        {
+          "name": "findUserById",
+          "params": [
+            "id"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "findUserByName",
+          "params": [
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "listUsers",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "createUser",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "setActiveRover",
+          "params": [
+            "userId",
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../db/pool.mjs",
+          "specifiers": [
+            "pool"
+          ]
+        }
+      ],
+      "exports": [
+        "findUserById",
+        "findUserByName",
+        "listUsers",
+        "createUser",
+        "setActiveRover"
+      ],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/routes/auth.mjs": {
+      "filePath": "apps/api/src/routes/auth.mjs",
+      "contentHash": "afeb45308f7970e101ddf4213003a1f3a049649fab9e9b3888ef72f3df08dc2c",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "express",
+          "specifiers": [
+            "Router"
+          ]
+        },
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "../lib/crypto.mjs",
+          "specifiers": [
+            "verifyPassword"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "ApiError",
+            "asyncHandler",
+            "readText",
+            "send"
+          ]
+        },
+        {
+          "source": "../middleware/auth.mjs",
+          "specifiers": [
+            "requireAuth"
+          ]
+        },
+        {
+          "source": "../repositories/users.mjs",
+          "specifiers": [
+            "findUserByName"
+          ]
+        },
+        {
+          "source": "../services/loginGuard.mjs",
+          "specifiers": [
+            "checkLoginAttempt",
+            "clearLoginAttempts"
+          ]
+        },
+        {
+          "source": "../services/serializers.mjs",
+          "specifiers": [
+            "userView"
+          ]
+        },
+        {
+          "source": "../services/session.mjs",
+          "specifiers": [
+            "clearSessionCookie",
+            "cookieOptions",
+            "issueSession"
+          ]
+        }
+      ],
+      "exports": [
+        "authRouter"
+      ],
+      "totalLines": 58,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/routes/health.mjs": {
+      "filePath": "apps/api/src/routes/health.mjs",
+      "contentHash": "5b4a04c641c928bc9eaf129645b75bba4cb44b5072aaf23d28608e5e2c3f457f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "express",
+          "specifiers": [
+            "Router"
+          ]
+        },
+        {
+          "source": "../db/pool.mjs",
+          "specifiers": [
+            "isDatabaseReady",
+            "pingDatabase"
+          ]
+        }
+      ],
+      "exports": [
+        "healthRouter"
+      ],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/routes/link.mjs": {
+      "filePath": "apps/api/src/routes/link.mjs",
+      "contentHash": "786379b85dda10fc0cb31510e46c2955b96f31eb62444750cbf81b6a558ffa05",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "express",
+          "specifiers": [
+            "Router"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "ApiError",
+            "asyncHandler",
+            "readText",
+            "send"
+          ]
+        },
+        {
+          "source": "../lib/command.mjs",
+          "specifiers": [
+            "validateFrame"
+          ]
+        },
+        {
+          "source": "../middleware/auth.mjs",
+          "specifiers": [
+            "requireAuth"
+          ]
+        },
+        {
+          "source": "../services/mqtt.mjs",
+          "specifiers": [
+            "* as mqtt"
+          ]
+        }
+      ],
+      "exports": [
+        "linkRouter"
+      ],
+      "totalLines": 49,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/routes/rovers.mjs": {
+      "filePath": "apps/api/src/routes/rovers.mjs",
+      "contentHash": "af7ecc88336e8adf9b50fd0578f98b610982e0b8f4eaa058350e149ab5c80dc6",
+      "functions": [
+        {
+          "name": "ownedBinding",
+          "params": [
+            "req"
+          ],
+          "exported": false,
+          "lineCount": 14
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "express",
+          "specifiers": [
+            "Router"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "ApiError",
+            "asyncHandler",
+            "readText",
+            "send"
+          ]
+        },
+        {
+          "source": "../middleware/auth.mjs",
+          "specifiers": [
+            "requireAuth"
+          ]
+        },
+        {
+          "source": "../repositories/users.mjs",
+          "specifiers": [
+            "findUserById",
+            "setActiveRover"
+          ]
+        },
+        {
+          "source": "../repositories/rovers.mjs",
+          "specifiers": [
+            "findRover",
+            "markConnected",
+            "markDisconnected",
+            "resetConnection"
+          ]
+        },
+        {
+          "source": "../services/serializers.mjs",
+          "specifiers": [
+            "roverView",
+            "userView"
+          ]
+        }
+      ],
+      "exports": [
+        "roversRouter"
+      ],
+      "totalLines": 78,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/routes/users.mjs": {
+      "filePath": "apps/api/src/routes/users.mjs",
+      "contentHash": "5013eb559bfd52a07f9f0c012f398ea17da826782238d3797b64a3a2ea41ad5f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:crypto",
+          "specifiers": [
+            "crypto"
+          ]
+        },
+        {
+          "source": "express",
+          "specifiers": [
+            "Router"
+          ]
+        },
+        {
+          "source": "../lib/crypto.mjs",
+          "specifiers": [
+            "hashPassword",
+            "normalizeMac",
+            "roverIdForMac"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "ApiError",
+            "asyncHandler",
+            "readPassword",
+            "readText",
+            "send"
+          ]
+        },
+        {
+          "source": "../middleware/auth.mjs",
+          "specifiers": [
+            "requireAuth"
+          ]
+        },
+        {
+          "source": "../repositories/users.mjs",
+          "specifiers": [
+            "createUser",
+            "findUserById",
+            "listUsers"
+          ]
+        },
+        {
+          "source": "../repositories/rovers.mjs",
+          "specifiers": [
+            "deleteRover",
+            "findRover",
+            "listRoversForUser",
+            "upsertRover"
+          ]
+        },
+        {
+          "source": "../services/serializers.mjs",
+          "specifiers": [
+            "encryptMac",
+            "roverView",
+            "userView"
+          ]
+        }
+      ],
+      "exports": [
+        "usersRouter"
+      ],
+      "totalLines": 104,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/services/loginGuard.mjs": {
+      "filePath": "apps/api/src/services/loginGuard.mjs",
+      "contentHash": "b73b4121aceaf0464453f864274266144442c0c4282dc0d3e9a5f6c18b3207c0",
+      "functions": [
+        {
+          "name": "keyFor",
+          "params": [
+            "req",
+            "name"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "prune",
+          "params": [
+            "now"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "checkLoginAttempt",
+          "params": [
+            "req",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "clearLoginAttempts",
+          "params": [
+            "req",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        }
+      ],
+      "exports": [
+        "checkLoginAttempt",
+        "clearLoginAttempts"
+      ],
+      "totalLines": 40,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/services/mqtt.mjs": {
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "contentHash": "4bc8c503a1bedee780a167b6861c1be23ae64974eb204dd5f36debd156b2ec72",
+      "functions": [
+        {
+          "name": "requireUrl",
+          "params": [
+            "kind"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "createClient",
+          "params": [
+            "kind"
+          ],
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "start",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "links",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "isReady",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "writeLinks",
+          "params": [
+            "res"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "addSseClient",
+          "params": [
+            "req",
+            "res"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "publish",
+          "params": [
+            "frame",
+            "parsed"
+          ],
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "broadcastTelemetry",
+          "params": [
+            "raw"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "close",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "mqtt",
+          "specifiers": [
+            "connect"
+          ]
+        },
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "../lib/command.mjs",
+          "specifiers": [
+            "parseAck"
+          ]
+        }
+      ],
+      "exports": [
+        "start",
+        "links",
+        "isReady",
+        "addSseClient",
+        "publish",
+        "broadcastTelemetry",
+        "close"
+      ],
+      "totalLines": 163,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/services/serializers.mjs": {
+      "filePath": "apps/api/src/services/serializers.mjs",
+      "contentHash": "6862612097ff677d0a8b2eefcfcb30ac133b668a4f3557e9e3215f7ba086cee2",
+      "functions": [
+        {
+          "name": "userView",
+          "params": [
+            "row"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "roverView",
+          "params": [
+            "row"
+          ],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "encryptMac",
+          "params": [
+            "normalizedMac"
+          ],
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "../lib/crypto.mjs",
+          "specifiers": [
+            "createMacCipher",
+            "maskMac"
+          ]
+        }
+      ],
+      "exports": [
+        "userView",
+        "roverView",
+        "encryptMac"
+      ],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/services/session.mjs": {
+      "filePath": "apps/api/src/services/session.mjs",
+      "contentHash": "6a4808d925631846fe5d97ec58990aa356be5dfff5d422d3a5c9971dd4489782",
+      "functions": [
+        {
+          "name": "issueSession",
+          "params": [
+            "userId"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "readSession",
+          "params": [
+            "req"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "clearSessionCookie",
+          "params": [
+            "res"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../config.mjs",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "../lib/crypto.mjs",
+          "specifiers": [
+            "createSessionSigner"
+          ]
+        },
+        {
+          "source": "../lib/http.mjs",
+          "specifiers": [
+            "parseCookies"
+          ]
+        }
+      ],
+      "exports": [
+        "cookieOptions",
+        "issueSession",
+        "readSession",
+        "clearSessionCookie"
+      ],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/test/command.test.mjs": {
+      "filePath": "apps/api/test/command.test.mjs",
+      "contentHash": "0980e1f3730fcd0781b3949d36d06eb304f9d83e578de549e7131d402ff74173",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:assert/strict",
+          "specifiers": [
+            "assert"
+          ]
+        },
+        {
+          "source": "node:test",
+          "specifiers": [
+            "test"
+          ]
+        },
+        {
+          "source": "../src/lib/command.mjs",
+          "specifiers": [
+            "parseAck",
+            "validateFrame"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 49,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/test/crypto.test.mjs": {
+      "filePath": "apps/api/test/crypto.test.mjs",
+      "contentHash": "6fa9a1ba18be2a65b0f78cd617704aeaf98a3e52868847ef227ebbb1c87e015a",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:assert/strict",
+          "specifiers": [
+            "assert"
+          ]
+        },
+        {
+          "source": "node:test",
+          "specifiers": [
+            "test"
+          ]
+        },
+        {
+          "source": "../src/lib/crypto.mjs",
+          "specifiers": [
+            "createMacCipher",
+            "createSessionSigner",
+            "hashPassword",
+            "maskMac",
+            "normalizeMac",
+            "roverIdForMac",
+            "verifyPassword"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/.env.example": {
+      "filePath": "apps/web/.env.example",
+      "contentHash": "a8c84c62a2767bab1b50f58e2d79922cb55aa676bc2e2e08517589837758ead8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/README.md": {
+      "filePath": "apps/web/README.md",
+      "contentHash": "257cf37e527174f13111f329e8866326c4bb534b3391d71b9ee0c2c62983aa2a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 89,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/api/[...path].js": {
+      "filePath": "apps/web/api/[...path].js",
+      "contentHash": "997921205f741545fe6b624d25d4a880ad303907526c550e877e96ad67eb15a4",
+      "functions": [
+        {
+          "name": "handler",
+          "params": [
+            "req",
+            "res"
+          ],
+          "exported": true,
+          "lineCount": 72
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:stream",
+          "specifiers": [
+            "Readable"
+          ]
+        }
+      ],
+      "exports": [
+        "config",
+        "handler"
+      ],
+      "totalLines": 97,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/index.html": {
+      "filePath": "apps/web/index.html",
+      "contentHash": "23317ee7f50df15f692156ae971231406e06625dd891d9a4650284ca0ddd02ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/package.json": {
+      "filePath": "apps/web/package.json",
+      "contentHash": "478b7348e89536105c3baa5706953c3fa965d4b1c0b4f9a262d787f60ad9eed1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 41,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/postcss.config.js": {
+      "filePath": "apps/web/postcss.config.js",
+      "contentHash": "374f669f08b18e67d0a7264fa45b71228017e604fe7f6db8a5c1bd5ba27e5c98",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/public/cockpit.html": {
+      "filePath": "apps/web/public/cockpit.html",
+      "contentHash": "54861c1079e246a1443604357444baf35e0ab3cac6c92f40fa6afedb6e5b8b14",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1554,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/public/manifest.webmanifest": {
+      "filePath": "apps/web/public/manifest.webmanifest",
+      "contentHash": "f00354d8cdbef0a37c4525fe8b9058b69deb3e8f50ad209c229d945f1b780d85",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/public/sw.js": {
+      "filePath": "apps/web/public/sw.js",
+      "contentHash": "5aff4ee853e709e934bd00415463ed8b5ae4daf5309ee46999be4de512a11a3b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/App.tsx": {
+      "filePath": "apps/web/src/App.tsx",
+      "contentHash": "7b0a87e51180b028d3ee9d69624872dbbe7a77e05f17c9dc77e4e514e5e0dec9",
+      "functions": [
+        {
+          "name": "isTabId",
+          "params": [
+            "value"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "App",
+          "params": [],
+          "exported": true,
+          "lineCount": 313
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useMemo",
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Activity",
+            "Camera",
+            "Gamepad2",
+            "HelpCircle",
+            "LayoutDashboard",
+            "LogOut",
+            "Menu",
+            "PlugZap",
+            "RadioTower",
+            "X"
+          ]
+        },
+        {
+          "source": "./app/useRover",
+          "specifiers": [
+            "useRover"
+          ]
+        },
+        {
+          "source": "./features/rovers/management",
+          "specifiers": [
+            "getMe",
+            "loginUser",
+            "logoutUser"
+          ]
+        },
+        {
+          "source": "./features/rovers/managementTypes",
+          "specifiers": [
+            "ManagementUser"
+          ]
+        },
+        {
+          "source": "./protocol/telemetry",
+          "specifiers": [
+            "formatAge"
+          ]
+        },
+        {
+          "source": "./features/auth/LoginScreen",
+          "specifiers": [
+            "LoginScreen"
+          ]
+        },
+        {
+          "source": "./features/welcome/WelcomeScreen",
+          "specifiers": [
+            "WelcomeScreen"
+          ]
+        },
+        {
+          "source": "./features/rovers/FleetScreen",
+          "specifiers": [
+            "FleetScreen"
+          ]
+        },
+        {
+          "source": "./features/connection/ConnectionScreen",
+          "specifiers": [
+            "ConnectionScreen"
+          ]
+        },
+        {
+          "source": "./features/control/CockpitScreen",
+          "specifiers": [
+            "CockpitScreen"
+          ]
+        },
+        {
+          "source": "./features/telemetry/TelemetryScreen",
+          "specifiers": [
+            "TelemetryScreen"
+          ]
+        },
+        {
+          "source": "./features/camera/CameraScreen",
+          "specifiers": [
+            "CameraScreen"
+          ]
+        },
+        {
+          "source": "./features/help/HelpScreen",
+          "specifiers": [
+            "HelpScreen"
+          ]
+        },
+        {
+          "source": "./shared/ui",
+          "specifiers": [
+            "Button",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "App"
+      ],
+      "totalLines": 363,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/app/state.test.ts": {
+      "filePath": "apps/web/src/app/state.test.ts",
+      "contentHash": "bbc0e1f425c2a95874edb8deab5e473c8b54e5e30bedfabfae1def32aa3c2447",
+      "functions": [
+        {
+          "name": "telemetry",
+          "params": [
+            "raw"
+          ],
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "describe",
+            "expect",
+            "it"
+          ]
+        },
+        {
+          "source": "../protocol/telemetry",
+          "specifiers": [
+            "parseTelemetry"
+          ]
+        },
+        {
+          "source": "./state",
+          "specifiers": [
+            "appReducer",
+            "createEvent",
+            "initialState"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 206,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/app/state.ts": {
+      "filePath": "apps/web/src/app/state.ts",
+      "contentHash": "aaf09dc6c8fd4f93d8ab847cd0e2c24931072264158d8b9445b5014e7d60098b",
+      "functions": [
+        {
+          "name": "createEvent",
+          "params": [
+            "severity",
+            "message",
+            "time"
+          ],
+          "returnType": "RoverEvent",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "initialState",
+          "params": [
+            "demoMode",
+            "supported",
+            "supportMessage"
+          ],
+          "returnType": "AppState",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "appReducer",
+          "params": [
+            "state",
+            "action"
+          ],
+          "returnType": "AppState",
+          "exported": true,
+          "lineCount": 88
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../ble/types",
+          "specifiers": [
+            "LinkStates"
+          ]
+        },
+        {
+          "source": "../protocol/types",
+          "specifiers": [
+            "CommandAck",
+            "ConnectionStatus",
+            "RoverEvent",
+            "RoverTelemetry",
+            "SafetyState"
+          ]
+        }
+      ],
+      "exports": [
+        "createEvent",
+        "initialState",
+        "appReducer"
+      ],
+      "totalLines": 166,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/app/useRover.test.tsx": {
+      "filePath": "apps/web/src/app/useRover.test.tsx",
+      "contentHash": "f1fb6e20bab63ab5225b94675cf0a444dd7c3b066b7d9ba994a11061889eb1c4",
+      "functions": [
+        {
+          "name": "connectDemo",
+          "params": [
+            "roverId"
+          ],
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@testing-library/react",
+          "specifiers": [
+            "act",
+            "renderHook",
+            "waitFor"
+          ]
+        },
+        {
+          "source": "vitest",
+          "specifiers": [
+            "describe",
+            "expect",
+            "it"
+          ]
+        },
+        {
+          "source": "./useRover",
+          "specifiers": [
+            "useRover"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 139,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/app/useRover.ts": {
+      "filePath": "apps/web/src/app/useRover.ts",
+      "contentHash": "8387f44bb19653d27074b7022b1b265587cc147aebaa3fdd9e55542447e7b989",
+      "functions": [
+        {
+          "name": "useRover",
+          "params": [],
+          "exported": true,
+          "lineCount": 235
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useRef",
+            "useReducer"
+          ]
+        },
+        {
+          "source": "../ble",
+          "specifiers": [
+            "BackendAdapter",
+            "DemoAdapter"
+          ]
+        },
+        {
+          "source": "../ble/types",
+          "specifiers": [
+            "BleAdapter"
+          ]
+        },
+        {
+          "source": "../protocol/command",
+          "specifiers": [
+            "clampAxis",
+            "encodeCommand",
+            "encodeWifi"
+          ]
+        },
+        {
+          "source": "../protocol/telemetry",
+          "specifiers": [
+            "parseTelemetry"
+          ]
+        },
+        {
+          "source": "../protocol/command",
+          "specifiers": [
+            "CommandParams"
+          ]
+        },
+        {
+          "source": "./state",
+          "specifiers": [
+            "appReducer",
+            "createEvent",
+            "initialState"
+          ]
+        },
+        {
+          "source": "./state",
+          "specifiers": [
+            "AppState"
+          ]
+        }
+      ],
+      "exports": [
+        "useRover"
+      ],
+      "totalLines": 249,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/backendAdapter.ts": {
+      "filePath": "apps/web/src/ble/backendAdapter.ts",
+      "contentHash": "41857eca06bee0b346d20ccd47847c691d58f0e3bca9d91e588ab54b3514977c",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BackendAdapter",
+          "methods": [
+            "isSupported",
+            "supportMessage",
+            "connect",
+            "disconnect",
+            "writeCommand",
+            "onStatus",
+            "onConnection",
+            "onLinks",
+            "currentLinks",
+            "waitForOpen",
+            "emitLinks",
+            "emitConnection"
+          ],
+          "properties": [
+            "id",
+            "eventSource",
+            "telemetryConnected",
+            "commandConnected",
+            "statusListeners",
+            "connectionListeners",
+            "linkListeners"
+          ],
+          "exported": true,
+          "lineCount": 150
+        }
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "BleAdapter",
+            "LinkStates"
+          ]
+        }
+      ],
+      "exports": [
+        "BackendAdapter"
+      ],
+      "totalLines": 158,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/demoAdapter.test.ts": {
+      "filePath": "apps/web/src/ble/demoAdapter.test.ts",
+      "contentHash": "1c92e37a6280222f6a566064f13550b7c8b28ea9e687f645e4464b8af9856928",
+      "functions": [
+        {
+          "name": "collect",
+          "params": [
+            "adapter"
+          ],
+          "exported": false,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "afterEach",
+            "beforeEach",
+            "describe",
+            "expect",
+            "it",
+            "vi"
+          ]
+        },
+        {
+          "source": "../protocol/telemetry",
+          "specifiers": [
+            "parseTelemetry"
+          ]
+        },
+        {
+          "source": "./demoAdapter",
+          "specifiers": [
+            "DemoAdapter"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 178,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/demoAdapter.ts": {
+      "filePath": "apps/web/src/ble/demoAdapter.ts",
+      "contentHash": "944f55cbe11b689d620b331e564fe8d0a459e0546d8720dc4c8c88c950abb368",
+      "functions": [],
+      "classes": [
+        {
+          "name": "DemoAdapter",
+          "methods": [
+            "isSupported",
+            "supportMessage",
+            "connect",
+            "disconnect",
+            "writeCommand",
+            "reject",
+            "onStatus",
+            "onConnection",
+            "onLinks",
+            "emitLinks",
+            "emit"
+          ],
+          "properties": [
+            "id",
+            "statusListeners",
+            "connectionListeners",
+            "linkListeners",
+            "connected",
+            "safetyState",
+            "lastSequence",
+            "hasSequence",
+            "timer"
+          ],
+          "exported": true,
+          "lineCount": 145
+        }
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "BleAdapter",
+            "LinkStates"
+          ]
+        }
+      ],
+      "exports": [
+        "DemoAdapter"
+      ],
+      "totalLines": 147,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/index.ts": {
+      "filePath": "apps/web/src/ble/index.ts",
+      "contentHash": "f9d551ce3bc3e72beb0f799579f4be47418d438e235565b25901ffbfa99416f7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "WebBluetoothAdapter",
+        "BackendAdapter",
+        "DemoAdapter",
+        "BleAdapter"
+      ],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/types.ts": {
+      "filePath": "apps/web/src/ble/types.ts",
+      "contentHash": "4fcdfb6222c40269ef3dee1961b84dd9af056613b469b4ab7a5b532eee81b141",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../protocol/types",
+          "specifiers": [
+            "ConnectionStatus"
+          ]
+        }
+      ],
+      "exports": [
+        "ConnectionStatus"
+      ],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/webBluetooth.test.ts": {
+      "filePath": "apps/web/src/ble/webBluetooth.test.ts",
+      "contentHash": "7bad42462d18143042f2815fb50cafe49711d6b0ac92eec459f2f101e0b28f42",
+      "functions": [
+        {
+          "name": "buildMock",
+          "params": [
+            "{ withWriteWithoutResponse = true }"
+          ],
+          "exported": false,
+          "lineCount": 93
+        },
+        {
+          "name": "installBluetooth",
+          "params": [
+            "value"
+          ],
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "afterEach",
+            "beforeEach",
+            "describe",
+            "expect",
+            "it",
+            "vi"
+          ]
+        },
+        {
+          "source": "./webBluetooth",
+          "specifiers": [
+            "WebBluetoothAdapter"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 317,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/ble/webBluetooth.ts": {
+      "filePath": "apps/web/src/ble/webBluetooth.ts",
+      "contentHash": "eb1a3cd2e624ca55e2826e18a0233480f73a3dcac024c9f5cd96cbbd70d7a7d7",
+      "functions": [],
+      "classes": [
+        {
+          "name": "WebBluetoothAdapter",
+          "methods": [
+            "isSupported",
+            "supportMessage",
+            "connect",
+            "disconnect",
+            "writeCommand",
+            "onStatus",
+            "onConnection",
+            "onLinks",
+            "emitLinks"
+          ],
+          "properties": [
+            "id",
+            "device",
+            "server",
+            "commandCharacteristic",
+            "statusCharacteristic",
+            "statusListeners",
+            "connectionListeners",
+            "linkListeners",
+            "statusHandler",
+            "disconnectHandler"
+          ],
+          "exported": true,
+          "lineCount": 120
+        }
+      ],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "BleAdapter",
+            "LinkStates"
+          ]
+        }
+      ],
+      "exports": [
+        "WebBluetoothAdapter"
+      ],
+      "totalLines": 156,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/auth/LoginScreen.jsx": {
+      "filePath": "apps/web/src/features/auth/LoginScreen.jsx",
+      "contentHash": "04bf3a844b25d51c00e1d08e5ca15059ca0a7c6746f2c1c90c29f792b8cc88f8",
+      "functions": [
+        {
+          "name": "LoginScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 147
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "ArrowRight",
+            "LockKeyhole",
+            "RadioTower",
+            "ShieldCheck"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "Button",
+            "Field",
+            "Input",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "LoginScreen"
+      ],
+      "totalLines": 171,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/camera/CameraScreen.jsx": {
+      "filePath": "apps/web/src/features/camera/CameraScreen.jsx",
+      "contentHash": "225ede6e3d7bc3a752e6bb1aed3c0323061500c1d89d2c1c8b01b95428151732",
+      "functions": [
+        {
+          "name": "CameraScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 102
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Camera",
+            "HardDrive",
+            "MonitorPlay",
+            "VideoOff"
+          ]
+        },
+        {
+          "source": "../../shared/lib/readings",
+          "specifiers": [
+            "readText"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "PageHeader",
+            "Panel",
+            "PanelHeader",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "CameraScreen"
+      ],
+      "totalLines": 108,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/connection/ConnectionScreen.jsx": {
+      "filePath": "apps/web/src/features/connection/ConnectionScreen.jsx",
+      "contentHash": "843f84caaa552526b730b12923976e580f5ea796fa2ef59586408c6eb10fd547",
+      "functions": [
+        {
+          "name": "linkState",
+          "params": [
+            "active",
+            "connecting",
+            "errored"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "ConnectionScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 246
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Battery",
+            "PlugZap",
+            "Radio",
+            "ShieldCheck",
+            "Signal",
+            "Wifi"
+          ]
+        },
+        {
+          "source": "../../shared/lib/readings",
+          "specifiers": [
+            "readNumber",
+            "readText"
+          ]
+        },
+        {
+          "source": "../../protocol/telemetry",
+          "specifiers": [
+            "formatAge"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "Button",
+            "Field",
+            "Input",
+            "PageHeader",
+            "Panel",
+            "PanelHeader",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "ConnectionScreen"
+      ],
+      "totalLines": 261,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/control/CockpitScreen.jsx": {
+      "filePath": "apps/web/src/features/control/CockpitScreen.jsx",
+      "contentHash": "b86223d3b89c4f8c022dc87719f7835d1e995c8884750b49dc61ee9006cd95ce",
+      "functions": [
+        {
+          "name": "CockpitScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 191
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useRef",
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "ArrowLeft",
+            "Gamepad2"
+          ]
+        },
+        {
+          "source": "./ControlScreen",
+          "specifiers": [
+            "ControlScreen"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "Button",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "CockpitScreen"
+      ],
+      "totalLines": 207,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/control/ControlScreen.jsx": {
+      "filePath": "apps/web/src/features/control/ControlScreen.jsx",
+      "contentHash": "edfc32deaa9b23e1b3ee383b6b058eb638960ba1026139503ff525c660c51402",
+      "functions": [
+        {
+          "name": "ControlScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 278
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Activity",
+            "Camera",
+            "Gamepad2",
+            "LayoutDashboard",
+            "Settings"
+          ]
+        },
+        {
+          "source": "react",
+          "specifiers": [
+            "useEffect",
+            "useRef"
+          ]
+        },
+        {
+          "source": "../telemetry/components/MapView",
+          "specifiers": [
+            "MapView"
+          ]
+        },
+        {
+          "source": "../telemetry/components/GpsCard",
+          "specifiers": [
+            "GpsCard"
+          ]
+        },
+        {
+          "source": "../telemetry/components/EnvironmentCard",
+          "specifiers": [
+            "EnvironmentCard"
+          ]
+        },
+        {
+          "source": "../telemetry/components/PowerCard",
+          "specifiers": [
+            "PowerCard"
+          ]
+        },
+        {
+          "source": "../telemetry/components/CameraCard",
+          "specifiers": [
+            "CameraCard"
+          ]
+        },
+        {
+          "source": "./components/Joystick",
+          "specifiers": [
+            "Joystick"
+          ]
+        },
+        {
+          "source": "./components/Compass",
+          "specifiers": [
+            "Compass"
+          ]
+        },
+        {
+          "source": "../../shared/lib/readings",
+          "specifiers": [
+            "hasReading",
+            "readNumber",
+            "readText"
+          ]
+        },
+        {
+          "source": "../../protocol/telemetry",
+          "specifiers": [
+            "formatAge"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "Button",
+            "Metric",
+            "Panel",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "ControlScreen"
+      ],
+      "totalLines": 301,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/control/components/Compass.jsx": {
+      "filePath": "apps/web/src/features/control/components/Compass.jsx",
+      "contentHash": "58c9c406441876c786290e0cc11179c4f3da55e55845daa5b7094a775d610f40",
+      "functions": [
+        {
+          "name": "Compass",
+          "params": [],
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "Compass"
+      ],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/control/components/Joystick.tsx": {
+      "filePath": "apps/web/src/features/control/components/Joystick.tsx",
+      "contentHash": "e11df9dad7dad144762d74d38a6e6b2a4cd14f5f9ed53375bcab8a2d52eead46",
+      "functions": [
+        {
+          "name": "Joystick",
+          "params": [
+            "{ disabled, axes, onAxesChange }"
+          ],
+          "exported": true,
+          "lineCount": 70
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useRef",
+            "useState"
+          ]
+        }
+      ],
+      "exports": [
+        "Joystick"
+      ],
+      "totalLines": 79,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/help/HelpScreen.jsx": {
+      "filePath": "apps/web/src/features/help/HelpScreen.jsx",
+      "contentHash": "010a9f3e161ebc33bc39f510798e9ab75456b2d67fc27670f15328a3b4479f25",
+      "functions": [
+        {
+          "name": "HelpScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 114
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Keyboard",
+            "RadioTower",
+            "ShieldAlert",
+            "Siren"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "PageHeader",
+            "Panel",
+            "PanelHeader"
+          ]
+        }
+      ],
+      "exports": [
+        "HelpScreen"
+      ],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/rovers/FleetScreen.jsx": {
+      "filePath": "apps/web/src/features/rovers/FleetScreen.jsx",
+      "contentHash": "669dec17683fc510a41b3178dae27fc404495bb90353087ce553ab3cd9297235",
+      "functions": [
+        {
+          "name": "FleetScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 340
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useMemo",
+            "useState"
+          ]
+        },
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "LogOut",
+            "Plus",
+            "RadioTower",
+            "Trash2"
+          ]
+        },
+        {
+          "source": "./management",
+          "specifiers": [
+            "addRover",
+            "addUser",
+            "connectRover",
+            "deleteRover",
+            "getUsers",
+            "getUserRovers"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "Button",
+            "EmptyState",
+            "Field",
+            "Input",
+            "PageHeader",
+            "Panel",
+            "PanelHeader",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "FleetScreen"
+      ],
+      "totalLines": 356,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/rovers/management.ts": {
+      "filePath": "apps/web/src/features/rovers/management.ts",
+      "contentHash": "2ad8c6b8723a539ba8470e5fcb16b5132a26acb85fe33c79742b54befd7c1674",
+      "functions": [
+        {
+          "name": "nowIso",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "seedFallbackStore",
+          "params": [],
+          "returnType": "FallbackStore",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "fallbackStore",
+          "params": [],
+          "returnType": "FallbackStore",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "setFallbackStore",
+          "params": [
+            "store"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "setFallbackUsers",
+          "params": [
+            "users"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "setFallbackRovers",
+          "params": [
+            "rovers"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "fallbackOwner",
+          "params": [
+            "userId"
+          ],
+          "returnType": "ManagementUser",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "fallbackMacId",
+          "params": [
+            "mac"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "fallbackMacMask",
+          "params": [
+            "mac"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "apiBase",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "request",
+          "params": [
+            "path",
+            "init"
+          ],
+          "returnType": "Promise<T>",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "getUsers",
+          "params": [],
+          "returnType": "Promise<ManagementUser[]>",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "addUser",
+          "params": [
+            "name",
+            "password"
+          ],
+          "returnType": "Promise<ManagementUser>",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "loginUser",
+          "params": [
+            "name",
+            "password"
+          ],
+          "returnType": "Promise<ManagementUser>",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "logoutUser",
+          "params": [],
+          "returnType": "Promise<void>",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "getMe",
+          "params": [],
+          "returnType": "Promise<ManagementUser | null>",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "getUserRovers",
+          "params": [
+            "userId"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "addRover",
+          "params": [
+            "userId",
+            "mac"
+          ],
+          "returnType": "Promise<RoverBinding>",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "deleteRover",
+          "params": [
+            "userId",
+            "roverId"
+          ],
+          "returnType": "Promise<void>",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "getRover",
+          "params": [
+            "roverId"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "connectRover",
+          "params": [
+            "roverId",
+            "userId"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "disconnectRover",
+          "params": [
+            "roverId"
+          ],
+          "returnType": "Promise<void>",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./managementTypes",
+          "specifiers": [
+            "RoverBinding",
+            "ManagementUser"
+          ]
+        }
+      ],
+      "exports": [
+        "getUsers",
+        "addUser",
+        "loginUser",
+        "logoutUser",
+        "getMe",
+        "getUserRovers",
+        "addRover",
+        "deleteRover",
+        "getRover",
+        "connectRover",
+        "disconnectRover"
+      ],
+      "totalLines": 268,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/rovers/managementTypes.ts": {
+      "filePath": "apps/web/src/features/rovers/managementTypes.ts",
+      "contentHash": "24985b3da77e15b7de52be5364520cb47ade19feaa2dbbe2f43ad34cab2948a1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/TelemetryScreen.jsx": {
+      "filePath": "apps/web/src/features/telemetry/TelemetryScreen.jsx",
+      "contentHash": "72814b980c0816baf0eecd88c255b78c8698643f341cd93d4e30c023ce67b910",
+      "functions": [
+        {
+          "name": "TelemetryScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 67
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./components/GpsCard",
+          "specifiers": [
+            "GpsCard"
+          ]
+        },
+        {
+          "source": "./components/ImuCard",
+          "specifiers": [
+            "ImuCard"
+          ]
+        },
+        {
+          "source": "./components/EnvironmentCard",
+          "specifiers": [
+            "EnvironmentCard"
+          ]
+        },
+        {
+          "source": "./components/PowerCard",
+          "specifiers": [
+            "PowerCard"
+          ]
+        },
+        {
+          "source": "./components/CameraCard",
+          "specifiers": [
+            "CameraCard"
+          ]
+        },
+        {
+          "source": "../../protocol/telemetry",
+          "specifiers": [
+            "formatAge"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "PageHeader",
+            "Panel",
+            "PanelHeader",
+            "StatusPill",
+            "EmptyState"
+          ]
+        }
+      ],
+      "exports": [
+        "TelemetryScreen"
+      ],
+      "totalLines": 82,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/CameraCard.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/CameraCard.jsx",
+      "contentHash": "6550a0ec6fac807932b25d420c769c2d745eebf6ccfcb7ec9b4aeedb6c419c0c",
+      "functions": [
+        {
+          "name": "CameraCard",
+          "params": [],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./TelemetryCard",
+          "specifiers": [
+            "TelemetryCard"
+          ]
+        },
+        {
+          "source": "../../../shared/lib/readings",
+          "specifiers": [
+            "readText"
+          ]
+        }
+      ],
+      "exports": [
+        "CameraCard"
+      ],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/EnvironmentCard.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/EnvironmentCard.jsx",
+      "contentHash": "c1633d187f739d2c704999a0420bbbff11515e21b0c54da080781283f9731204",
+      "functions": [
+        {
+          "name": "EnvironmentCard",
+          "params": [],
+          "exported": true,
+          "lineCount": 32
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./TelemetryCard",
+          "specifiers": [
+            "TelemetryCard"
+          ]
+        },
+        {
+          "source": "../../../shared/lib/readings",
+          "specifiers": [
+            "hasReading",
+            "readText"
+          ]
+        }
+      ],
+      "exports": [
+        "EnvironmentCard"
+      ],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/GpsCard.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/GpsCard.jsx",
+      "contentHash": "ddb0dc8007822978cb03fa679c791964d9ffdc7cabfca5ea7ada70cf63d8bf41",
+      "functions": [
+        {
+          "name": "GpsCard",
+          "params": [],
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./MapView",
+          "specifiers": [
+            "MapView"
+          ]
+        },
+        {
+          "source": "../../../shared/lib/readings",
+          "specifiers": [
+            "readText"
+          ]
+        },
+        {
+          "source": "../../../shared/ui",
+          "specifiers": [
+            "Panel",
+            "PanelHeader",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "GpsCard"
+      ],
+      "totalLines": 52,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/ImuCard.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/ImuCard.jsx",
+      "contentHash": "884da65e16809289b74c65f9fbb72b40b5f4080e4b520486cfe9b4faf9964b5e",
+      "functions": [
+        {
+          "name": "ImuCard",
+          "params": [],
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./TelemetryCard",
+          "specifiers": [
+            "TelemetryCard"
+          ]
+        },
+        {
+          "source": "../../../shared/lib/readings",
+          "specifiers": [
+            "readText"
+          ]
+        }
+      ],
+      "exports": [
+        "ImuCard"
+      ],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/MapView.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/MapView.jsx",
+      "contentHash": "64b89f4bd385f06fabf564a41e2937eaac0571009e72120f9cda23c908afe167",
+      "functions": [
+        {
+          "name": "MapView",
+          "params": [],
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react-leaflet",
+          "specifiers": [
+            "MapContainer",
+            "TileLayer",
+            "Marker",
+            "Popup"
+          ]
+        },
+        {
+          "source": "leaflet",
+          "specifiers": [
+            "L"
+          ]
+        }
+      ],
+      "exports": [
+        "MapView"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/PowerCard.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/PowerCard.jsx",
+      "contentHash": "1cc4782725dba68e584618586937f84426591ee567f3ca9172ae4430b759c1c7",
+      "functions": [
+        {
+          "name": "PowerCard",
+          "params": [],
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./TelemetryCard",
+          "specifiers": [
+            "TelemetryCard"
+          ]
+        },
+        {
+          "source": "../../../shared/lib/readings",
+          "specifiers": [
+            "hasReading",
+            "readNumber",
+            "readText"
+          ]
+        }
+      ],
+      "exports": [
+        "PowerCard"
+      ],
+      "totalLines": 39,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/telemetry/components/TelemetryCard.jsx": {
+      "filePath": "apps/web/src/features/telemetry/components/TelemetryCard.jsx",
+      "contentHash": "44144328a1ffc485760ad8e8bfb703e47d7be291dda22fa4058a62eb6e69cde7",
+      "functions": [
+        {
+          "name": "TelemetryCard",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "../../../shared/ui",
+          "specifiers": [
+            "StatusPill"
+          ]
+        },
+        {
+          "source": "../../../shared/lib/readings",
+          "specifiers": [
+            "validityTone"
+          ]
+        }
+      ],
+      "exports": [
+        "TelemetryCard"
+      ],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/features/welcome/WelcomeScreen.jsx": {
+      "filePath": "apps/web/src/features/welcome/WelcomeScreen.jsx",
+      "contentHash": "5442ecbd2e9acc08004e55825023215327634e77f7e29ba208c1b09c533e6605",
+      "functions": [
+        {
+          "name": "ReadinessRow",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "WelcomeScreen",
+          "params": [],
+          "exported": true,
+          "lineCount": 224
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "lucide-react",
+          "specifiers": [
+            "Activity",
+            "ArrowRight",
+            "Gamepad2",
+            "RadioTower",
+            "ShieldCheck",
+            "Wifi"
+          ]
+        },
+        {
+          "source": "../../protocol/telemetry",
+          "specifiers": [
+            "formatAge"
+          ]
+        },
+        {
+          "source": "../../shared/lib/readings",
+          "specifiers": [
+            "readText"
+          ]
+        },
+        {
+          "source": "../../shared/ui",
+          "specifiers": [
+            "Button",
+            "EmptyState",
+            "PageHeader",
+            "Panel",
+            "PanelHeader",
+            "StatusPill"
+          ]
+        }
+      ],
+      "exports": [
+        "WelcomeScreen"
+      ],
+      "totalLines": 243,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/main.tsx": {
+      "filePath": "apps/web/src/main.tsx",
+      "contentHash": "22737f4e565e7cd6f595bcc536a215a469471036fd70f6c9939eebaaa3ea2dc7",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "StrictMode"
+          ]
+        },
+        {
+          "source": "react-dom/client",
+          "specifiers": [
+            "createRoot"
+          ]
+        },
+        {
+          "source": "./styles/tokens.css",
+          "specifiers": []
+        },
+        {
+          "source": "./styles/base.css",
+          "specifiers": []
+        },
+        {
+          "source": "leaflet/dist/leaflet.css",
+          "specifiers": []
+        },
+        {
+          "source": "./App",
+          "specifiers": [
+            "App"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/protocol/command.test.ts": {
+      "filePath": "apps/web/src/protocol/command.test.ts",
+      "contentHash": "3f41c78c18338e98aa4168b3ce98c21bda7a556aa90ee11be4750479dd89faf2",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "describe",
+            "expect",
+            "it"
+          ]
+        },
+        {
+          "source": "./command",
+          "specifiers": [
+            "clampAxis",
+            "encodeCommand",
+            "encodeWifi",
+            "isSafetyState"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 96,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/protocol/command.ts": {
+      "filePath": "apps/web/src/protocol/command.ts",
+      "contentHash": "ac9a5ae48edf5065b5d2b6d79bb9ba439a322692157b7283ce43a93d5ea001f9",
+      "functions": [
+        {
+          "name": "clamp",
+          "params": [
+            "value",
+            "min",
+            "max"
+          ],
+          "returnType": "number",
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "clampAxis",
+          "params": [
+            "value"
+          ],
+          "returnType": "number",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "encodeCommand",
+          "params": [
+            "params"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "isSafetyState",
+          "params": [
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "encodeWifi",
+          "params": [
+            "ssid",
+            "password"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "SafetyState"
+          ]
+        }
+      ],
+      "exports": [
+        "clampAxis",
+        "encodeCommand",
+        "isSafetyState",
+        "MAX_FRAME_LENGTH",
+        "encodeWifi"
+      ],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/protocol/telemetry.test.ts": {
+      "filePath": "apps/web/src/protocol/telemetry.test.ts",
+      "contentHash": "5722ebefe3ff61fa133667b166a839f90c0a648934f89d0cab5a78e7a075639b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vitest",
+          "specifiers": [
+            "describe",
+            "expect",
+            "it"
+          ]
+        },
+        {
+          "source": "./telemetry",
+          "specifiers": [
+            "formatAge",
+            "parseTelemetry"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 95,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/protocol/telemetry.ts": {
+      "filePath": "apps/web/src/protocol/telemetry.ts",
+      "contentHash": "bca2325b85764b40ede360e224fa89afe2311364c5c009d0ecdc1a8cd2152f51",
+      "functions": [
+        {
+          "name": "normalizeValidity",
+          "params": [
+            "token",
+            "validFlag"
+          ],
+          "returnType": "ReadingValidity",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "parseTelemetry",
+          "params": [
+            "raw",
+            "receivedAt"
+          ],
+          "returnType": "RoverTelemetry | null",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "formatAge",
+          "params": [
+            "ageMs",
+            "receivedAt"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./types",
+          "specifiers": [
+            "ReadingValidity",
+            "RoverTelemetry",
+            "SafetyState"
+          ]
+        },
+        {
+          "source": "./command",
+          "specifiers": [
+            "isSafetyState"
+          ]
+        }
+      ],
+      "exports": [
+        "parseTelemetry",
+        "formatAge"
+      ],
+      "totalLines": 64,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/protocol/types.ts": {
+      "filePath": "apps/web/src/protocol/types.ts",
+      "contentHash": "483c284d95f11900d91975fee50c98e0ae76f5d766ed6a31939877a9cfc36554",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 53,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/lib/cn.ts": {
+      "filePath": "apps/web/src/shared/lib/cn.ts",
+      "contentHash": "29fa0854d80252f265d958e0fb5314ecff2d1b92987ceb073a5fca989495ae99",
+      "functions": [
+        {
+          "name": "cn",
+          "params": [
+            "...values"
+          ],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "cn"
+      ],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/lib/readings.js": {
+      "filePath": "apps/web/src/shared/lib/readings.js",
+      "contentHash": "f0c90d7607ae56f7999e78ba3e16a117e240f7a1e1ee8d180bd453cfcca8a887",
+      "functions": [
+        {
+          "name": "readNumber",
+          "params": [
+            "raw",
+            "key"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "readText",
+          "params": [
+            "raw",
+            "key"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "readValidity",
+          "params": [
+            "raw",
+            "key"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "hasReading",
+          "params": [
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "validityTone",
+          "params": [
+            "validity"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "readNumber",
+        "readText",
+        "readValidity",
+        "hasReading",
+        "validityTone"
+      ],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/Button.tsx": {
+      "filePath": "apps/web/src/shared/ui/Button.tsx",
+      "contentHash": "f438b1f1715f0a7363d21127c6af4eb1140595c488268bbc84ff1847ced4b979",
+      "functions": [
+        {
+          "name": "Button",
+          "params": [
+            "{\r\n  variant = \"secondary\",\r\n  size = \"md\",\r\n  className,\r\n  type = \"button\",\r\n  ...rest\r\n}"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "ButtonHTMLAttributes"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "Button"
+      ],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/EmptyState.tsx": {
+      "filePath": "apps/web/src/shared/ui/EmptyState.tsx",
+      "contentHash": "5d83c65260ef98975e637f11820665413c79f463d30886e16b28d397bbb831c5",
+      "functions": [
+        {
+          "name": "EmptyState",
+          "params": [
+            "{ title, description, action, className }"
+          ],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "ReactNode"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "EmptyState"
+      ],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/Field.tsx": {
+      "filePath": "apps/web/src/shared/ui/Field.tsx",
+      "contentHash": "f9bb01783d55c347fac1539188fab3a437ed50e17ad97e84c8fa1fcadf2c6f12",
+      "functions": [
+        {
+          "name": "Field",
+          "params": [
+            "{ label, htmlFor, hint, children, className }"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "Input",
+          "params": [
+            "{ className, ...rest }"
+          ],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "InputHTMLAttributes",
+            "ReactNode"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "Field",
+        "Input"
+      ],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/Metric.tsx": {
+      "filePath": "apps/web/src/shared/ui/Metric.tsx",
+      "contentHash": "24c53cfcfaf44c9259a29bb4fe78fab40635342426dde642d963ab57821bf1d1",
+      "functions": [
+        {
+          "name": "normalize",
+          "params": [
+            "value"
+          ],
+          "returnType": "boolean",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "Metric",
+          "params": [
+            "{\r\n  label,\r\n  value,\r\n  unit,\r\n  validity = \"unavailable\",\r\n  hint,\r\n  className,\r\n}"
+          ],
+          "exported": true,
+          "lineCount": 22
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "ReactNode"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "Metric"
+      ],
+      "totalLines": 48,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/PageHeader.tsx": {
+      "filePath": "apps/web/src/shared/ui/PageHeader.tsx",
+      "contentHash": "4a1c8d906b26ba13812ba4e3d2046df33ac74cc01a12c01af3aadb62d9ad4146",
+      "functions": [
+        {
+          "name": "PageHeader",
+          "params": [
+            "{\r\n  eyebrow,\r\n  title,\r\n  description,\r\n  actions,\r\n  meta,\r\n  className,\r\n}"
+          ],
+          "exported": true,
+          "lineCount": 27
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "ReactNode"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "PageHeader"
+      ],
+      "totalLines": 41,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/Panel.tsx": {
+      "filePath": "apps/web/src/shared/ui/Panel.tsx",
+      "contentHash": "54b2e8282f7239fb019e3ac2ba78eaab56336d2eba68fdd5128652c43b378696",
+      "functions": [
+        {
+          "name": "Panel",
+          "params": [
+            "{ className, ...rest }"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "PanelHeader",
+          "params": [
+            "{\r\n  eyebrow,\r\n  title,\r\n  description,\r\n  actions,\r\n  className,\r\n}"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "HTMLAttributes",
+            "ReactNode"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "Panel",
+        "PanelHeader"
+      ],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/StatusPill.tsx": {
+      "filePath": "apps/web/src/shared/ui/StatusPill.tsx",
+      "contentHash": "8b3a8f16625a98552475f45d658bb893dc67f153eb8d70d4f1dfc95c7988137b",
+      "functions": [
+        {
+          "name": "StatusPill",
+          "params": [
+            "{\r\n  tone = \"neutral\",\r\n  label,\r\n  dot = true,\r\n  pulse = false,\r\n  title,\r\n  className,\r\n}"
+          ],
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "ReactNode"
+          ]
+        },
+        {
+          "source": "../lib/cn",
+          "specifiers": [
+            "cn"
+          ]
+        }
+      ],
+      "exports": [
+        "StatusPill"
+      ],
+      "totalLines": 61,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/shared/ui/index.ts": {
+      "filePath": "apps/web/src/shared/ui/index.ts",
+      "contentHash": "da2bd9fd5dc51e3963faf66aa18adc8c685a43b0002f0bf49af4e19deb113c71",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "Button",
+        "ButtonProps",
+        "EmptyState",
+        "Field",
+        "Input",
+        "Metric",
+        "PageHeader",
+        "Panel",
+        "PanelHeader",
+        "StatusPill",
+        "PillTone"
+      ],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/src/styles/base.css": {
+      "filePath": "apps/web/src/styles/base.css",
+      "contentHash": "85c0bf5c8b1332099723ae71db105b569b041ca24ecdc105beb08b32ba99ade4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 271,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/src/styles/tokens.css": {
+      "filePath": "apps/web/src/styles/tokens.css",
+      "contentHash": "9a3ce3fc42c10e2ad9d35a23e70c466c10ed0a435a23618e999c7a572b7aeedd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 62,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/tailwind.config.js": {
+      "filePath": "apps/web/tailwind.config.js",
+      "contentHash": "43efb36b685db91f227365cea84614a889f7fd5554223a706c9ac8880cb25ffe",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 55,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/tsconfig.app.json": {
+      "filePath": "apps/web/tsconfig.app.json",
+      "contentHash": "f7aba773e78faa39d3e1a6f163f9cc47cfb806c4abc41bebba46d220b39f0e45",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/tsconfig.json": {
+      "filePath": "apps/web/tsconfig.json",
+      "contentHash": "ad28d132ee48d6e23917cf5827cace785d0fc01a44ca68b0dda51cc8c3fd3f52",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/tsconfig.node.json": {
+      "filePath": "apps/web/tsconfig.node.json",
+      "contentHash": "c0291de00031d4c7b2c975dfd4d7a5ce6b3b1357a10ab868cc59abb0dc0a138c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/vercel.json": {
+      "filePath": "apps/web/vercel.json",
+      "contentHash": "4e7c0b60c93328caeb8d02f86740804e6aafd61b4e2a42f207a1f3ed276b6a1e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "apps/web/vite.config.ts": {
+      "filePath": "apps/web/vite.config.ts",
+      "contentHash": "7621e18d2e7da42425a4474153a1268c4a52d50a23dd714802460cb53ba60a41",
+      "functions": [
+        {
+          "name": "reloadCockpitHud",
+          "params": [],
+          "returnType": "Plugin",
+          "exported": false,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-react",
+          "specifiers": [
+            "react"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "Plugin",
+            "ViteDevServer"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-basic-ssl",
+          "specifiers": [
+            "basicSsl"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "apps/web/vitest.config.ts": {
+      "filePath": "apps/web/vitest.config.ts",
+      "contentHash": "4797403b0579dfb9f951dd7efc682502890e0e2ca0d78158b4c8ebe2d2ad201a",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@vitejs/plugin-react",
+          "specifiers": [
+            "react"
+          ]
+        },
+        {
+          "source": "vitest/config",
+          "specifiers": [
+            "defineConfig"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "attacks/esp32-firmware-extraction/README.md": {
+      "filePath": "attacks/esp32-firmware-extraction/README.md",
+      "contentHash": "2de32393a2c9316c83ef338fcb29775fd185e24a2f83c5b0bb6dad146c514368",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 135,
+      "hasStructuralAnalysis": false
+    },
+    "docs/Rover blueprint.md": {
+      "filePath": "docs/Rover blueprint.md",
+      "contentHash": "d821f63185ce2b9b699b1d5d19435a703163a1e13a905f978af0916cde1eba36",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 61,
+      "hasStructuralAnalysis": false
+    },
+    "docs/ai-powered-broker-and-illogical-command-defense.md": {
+      "filePath": "docs/ai-powered-broker-and-illogical-command-defense.md",
+      "contentHash": "8f59fb9c8299ff300d713e997656b53a2a519ec32e133c15c273eed7a204b274",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 419,
+      "hasStructuralAnalysis": false
+    },
+    "docs/attack-types.md": {
+      "filePath": "docs/attack-types.md",
+      "contentHash": "6a90757bb53f745322fec3df0a7457f5fc5678382deebbc5fc3fd439567a446f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "docs/connectivity.md": {
+      "filePath": "docs/connectivity.md",
+      "contentHash": "34e6c0ac1583d5b8828dfd6218a7d20fa64339c8d9ad94c13df88b71986c0135",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 75,
+      "hasStructuralAnalysis": false
+    },
+    "docs/dashboard.md": {
+      "filePath": "docs/dashboard.md",
+      "contentHash": "f78bdd3c0f45215f19dbb3da0f3c301c42bb915d46741cffe1652f3d60c216ce",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "docs/deployment.md": {
+      "filePath": "docs/deployment.md",
+      "contentHash": "1580ac54ef2d638336a3ef68842ac4e319f5453cb48fb3c24a23bb26f7a38830",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 148,
+      "hasStructuralAnalysis": false
+    },
+    "docs/firmware-dashboard-todo.md": {
+      "filePath": "docs/firmware-dashboard-todo.md",
+      "contentHash": "079a867c3b65f0d8b45c07141166e3734b742c5347050269c60721767bc3abce",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 102,
+      "hasStructuralAnalysis": false
+    },
+    "docs/firmware.md": {
+      "filePath": "docs/firmware.md",
+      "contentHash": "97f63f7e70cd8c0fe115cd5f70fdae9626521b2088be5213cbce8c3574118de0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 104,
+      "hasStructuralAnalysis": false
+    },
+    "docs/mqtt-architecture.md": {
+      "filePath": "docs/mqtt-architecture.md",
+      "contentHash": "80493e58b2cd1f96117489e8ddc2ffb262b74d693e467d357007f9b29509324d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 269,
+      "hasStructuralAnalysis": false
+    },
+    "docs/navigation.md": {
+      "filePath": "docs/navigation.md",
+      "contentHash": "a3d77517346e6e075d0f09f3e3b582d408f90a97423925c4ab10aa42f86e034e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "docs/security.md": {
+      "filePath": "docs/security.md",
+      "contentHash": "fb78ea100cdb3d79a43e8dcaa5a7c30eb069f301d1b4047ee6eee91dac668d2e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 39,
+      "hasStructuralAnalysis": false
+    },
+    "docs/typst-source/.typst-build-plan.json": {
+      "filePath": "docs/typst-source/.typst-build-plan.json",
+      "contentHash": "84c05e8f81dbe2b86a475642b1d47bced5108236185d8c5b5e6d434aa82f5cac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    "docs/typst-source/.typst-content-manifest.json": {
+      "filePath": "docs/typst-source/.typst-content-manifest.json",
+      "contentHash": "e90ef0db4369c5ce4c89787c78c53643180215af57a8252595a1460887175cff",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "docs/typst-source/.typst-document.json": {
+      "filePath": "docs/typst-source/.typst-document.json",
+      "contentHash": "29af31d14f7cc42beddb76259f9771768ff1403901986a7d1283cd510ef4e6e7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "docs/typst-source/README.md": {
+      "filePath": "docs/typst-source/README.md",
+      "contentHash": "60f82e85637267a50718c3d89cd6e27871781340a5f6f647ba2a8179469cb382",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "docs/typst-source/main.typ": {
+      "filePath": "docs/typst-source/main.typ",
+      "contentHash": "8438b2956ad9d0f0e9e7927bd15fe882fdfde21b91252c952f561a09bfa31408",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 142,
+      "hasStructuralAnalysis": false
+    },
+    "docs/typst-source/report-theme.typ": {
+      "filePath": "docs/typst-source/report-theme.typ",
+      "contentHash": "0c3c9b63b95896c6fdca54a2787d1772a9e84a6920ad77d7761d3c442ef045d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 155,
+      "hasStructuralAnalysis": false
+    },
+    "docs/umlsec/rover-security-uml-livrables/abuse-cases-rover.puml": {
+      "filePath": "docs/umlsec/rover-security-uml-livrables/abuse-cases-rover.puml",
+      "contentHash": "afcf97ddb09518bdb6c365eec518983709888291de30556fdc5bc3516b07d0a6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 102,
+      "hasStructuralAnalysis": false
+    },
+    "docs/umlsec/rover-security-uml-livrables/misuse-cases-rover.puml": {
+      "filePath": "docs/umlsec/rover-security-uml-livrables/misuse-cases-rover.puml",
+      "contentHash": "96286102f983fbdaddf3a84a0d8fc8d616cd4f1aaa6b198f4ac3c361822d649f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 87,
+      "hasStructuralAnalysis": false
+    },
+    "docs/wiring-schematic.md": {
+      "filePath": "docs/wiring-schematic.md",
+      "contentHash": "dfa9f658004f57ab6e767b84ae979a019bfe921b7971ea1962091a1b72a2d3a3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": false
+    },
+    "firmware/include/ble_control.h": {
+      "filePath": "firmware/include/ble_control.h",
+      "contentHash": "de7120292aa6db0f2b1c217f453132b1d2ac5faf6ab2a9fa821f74f1240bd3ba",
+      "functions": [],
+      "classes": [
+        {
+          "name": "BleControl",
+          "methods": [
+            "begin",
+            "notify",
+            "connected",
+            "authorized"
+          ],
+          "properties": [
+            "server_",
+            "statusCharacteristic_",
+            "frameHandler_",
+            "connectionHandler_",
+            "connected_",
+            "authorized_"
+          ],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        },
+        {
+          "source": "NimBLEDevice.h",
+          "specifiers": [
+            "NimBLEDevice.h"
+          ]
+        }
+      ],
+      "exports": [
+        "begin",
+        "notify",
+        "connected",
+        "authorized",
+        "BleControl"
+      ],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/board_config.h": {
+      "filePath": "firmware/include/board_config.h",
+      "contentHash": "7a7c7f9a3c3edd27fa8f085eae4b0e71a99882f96b4c845023d005e5b3c7aec9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/drive.h": {
+      "filePath": "firmware/include/drive.h",
+      "contentHash": "9f914e230f484b4822aed35cf06bdb00b7014b4e4218e367a10ac8652c84a271",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Drive",
+          "methods": [
+            "begin",
+            "stop",
+            "setAxes",
+            "isConfigured",
+            "clampAxis",
+            "setSide"
+          ],
+          "properties": [
+            "configured_"
+          ],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        }
+      ],
+      "exports": [
+        "begin",
+        "stop",
+        "setAxes",
+        "isConfigured",
+        "Drive"
+      ],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/gps_module.h": {
+      "filePath": "firmware/include/gps_module.h",
+      "contentHash": "598c1909eed28d9df0f31f5997fd38a4744bbf40624392a01d41387820f85daa",
+      "functions": [
+        {
+          "name": "lat",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "double",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "lng",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "double",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "speedKmh",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "speedMps",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "courseDeg",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "satellites",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "hdop",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "GpsModule",
+          "methods": [
+            "begin",
+            "update",
+            "hasFix",
+            "ageMs",
+            "lat",
+            "lng",
+            "speedKmh",
+            "speedMps",
+            "courseDeg",
+            "satellites",
+            "hdop"
+          ],
+          "properties": [
+            "gps_",
+            "lastFixMs_",
+            "everFixed_"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        },
+        {
+          "source": "TinyGPSPlus.h",
+          "specifiers": [
+            "TinyGPSPlus.h"
+          ]
+        }
+      ],
+      "exports": [
+        "begin",
+        "update",
+        "hasFix",
+        "ageMs",
+        "lat",
+        "lng",
+        "speedKmh",
+        "speedMps",
+        "courseDeg",
+        "satellites",
+        "hdop",
+        "GpsModule"
+      ],
+      "totalLines": 25,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/mqtt_link.h": {
+      "filePath": "firmware/include/mqtt_link.h",
+      "contentHash": "f4c728454ab4608880c88dded314d95a9a024a29a846829a41cfd7df29b1f407",
+      "functions": [
+        {
+          "name": "configured",
+          "owner": "MqttLink",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 1
+        }
+      ],
+      "classes": [
+        {
+          "name": "MqttEndpoint",
+          "methods": [],
+          "properties": [
+            "host",
+            "port",
+            "user",
+            "pass",
+            "clientId",
+            "topic",
+            "publish",
+            "subscribe",
+            "availabilityTopic"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "MqttLink",
+          "methods": [
+            "beginNetwork",
+            "saveNetworkCredentials",
+            "restartNetwork",
+            "networkConnected",
+            "begin",
+            "update",
+            "publish",
+            "connected",
+            "configured",
+            "dispatch0",
+            "dispatch1",
+            "dispatch",
+            "onPayload",
+            "tryConnect",
+            "startNetwork"
+          ],
+          "properties": [
+            "kMaxLinks",
+            "instances_",
+            "savedSsid_",
+            "savedPassword_",
+            "savedCredentialsValid_",
+            "tls_",
+            "mqtt_",
+            "handler_",
+            "slot_",
+            "host_",
+            "port_",
+            "user_",
+            "pass_",
+            "clientId_",
+            "topic_",
+            "availabilityTopic_",
+            "publishEnabled_",
+            "subscribeEnabled_",
+            "lastWifiStatus_",
+            "lastAttemptMs_"
+          ],
+          "exported": true,
+          "lineCount": 58
+        }
+      ],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        },
+        {
+          "source": "PubSubClient.h",
+          "specifiers": [
+            "PubSubClient.h"
+          ]
+        },
+        {
+          "source": "WiFiClientSecure.h",
+          "specifiers": [
+            "WiFiClientSecure.h"
+          ]
+        }
+      ],
+      "exports": [
+        "MqttEndpoint",
+        "beginNetwork",
+        "saveNetworkCredentials",
+        "restartNetwork",
+        "networkConnected",
+        "begin",
+        "update",
+        "publish",
+        "connected",
+        "configured",
+        "MqttLink"
+      ],
+      "totalLines": 85,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/rover_controller.h": {
+      "filePath": "firmware/include/rover_controller.h",
+      "contentHash": "78f7bfbd987b08d850d584c84d8dd888c512be81339abf3edc2558212f3ab71f",
+      "functions": [],
+      "classes": [
+        {
+          "name": "RoverController",
+          "methods": [
+            "begin",
+            "update",
+            "acceptFrame",
+            "handleWifiFrame",
+            "onConnection",
+            "report",
+            "forceStop",
+            "sendTelemetry",
+            "send",
+            "handleMqtt",
+            "handleFrame",
+            "handleConnection"
+          ],
+          "properties": [
+            "instance_",
+            "drive_",
+            "ble_",
+            "gps_",
+            "telemetryLink_",
+            "commandLink_",
+            "dht_",
+            "safetyState_",
+            "faultLatched_",
+            "hasSequence_",
+            "lastSequence_",
+            "lastEvent_",
+            "lastCommandMs_",
+            "lastTelemetryMs_",
+            "currentForward_",
+            "currentTurn_",
+            "currentSpeed_",
+            "currentHeading_",
+            "lastSpeedUpdateMs_",
+            "bleLogOnly_",
+            "buttonPressedHandled_"
+          ],
+          "exported": true,
+          "lineCount": 42
+        }
+      ],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        },
+        {
+          "source": "ble_control.h",
+          "specifiers": [
+            "ble_control.h"
+          ]
+        },
+        {
+          "source": "board_config.h",
+          "specifiers": [
+            "board_config.h"
+          ]
+        },
+        {
+          "source": "drive.h",
+          "specifiers": [
+            "drive.h"
+          ]
+        },
+        {
+          "source": "gps_module.h",
+          "specifiers": [
+            "gps_module.h"
+          ]
+        },
+        {
+          "source": "mqtt_link.h",
+          "specifiers": [
+            "mqtt_link.h"
+          ]
+        },
+        {
+          "source": "safety_state.h",
+          "specifiers": [
+            "safety_state.h"
+          ]
+        },
+        {
+          "source": "DHT.h",
+          "specifiers": [
+            "DHT.h"
+          ]
+        }
+      ],
+      "exports": [
+        "begin",
+        "update",
+        "RoverController"
+      ],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/safety_state.h": {
+      "filePath": "firmware/include/safety_state.h",
+      "contentHash": "79239dec5697b2902cd1c75668655b34a985f926202bc5eb8dc6fd264d276bd1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/include/secrets.h.example": {
+      "filePath": "firmware/include/secrets.h.example",
+      "contentHash": "bd280f64eab4e72e50ce6e13348215d5fdda9c21c7d7a7b5bf51d9348d2f793a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "firmware/platformio.ini": {
+      "filePath": "firmware/platformio.ini",
+      "contentHash": "a6891fd4c68579888b73c683cf91095b4ab1b2468194d8325bb5f61b95cc1747",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "firmware/src/ble_control.cpp": {
+      "filePath": "firmware/src/ble_control.cpp",
+      "contentHash": "233519d891e019d85fa339b640cbff6e196963d0c887226ec5f44644e619889e",
+      "functions": [
+        {
+          "name": "onConnect",
+          "owner": "RoverServerCallbacks",
+          "params": [
+            "server",
+            "connectionInfo"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "onDisconnect",
+          "owner": "RoverServerCallbacks",
+          "params": [
+            "info",
+            "reason"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "onMTUChange",
+          "owner": "RoverServerCallbacks",
+          "params": [
+            "MTU",
+            "info"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "setOwner",
+          "owner": "RoverServerCallbacks",
+          "params": [
+            "owner"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "RoverCommandCallbacks",
+          "owner": "RoverCommandCallbacks",
+          "params": [
+            "owner"
+          ],
+          "exported": true,
+          "lineCount": 1
+        },
+        {
+          "name": "onWrite",
+          "owner": "RoverCommandCallbacks",
+          "params": [
+            "characteristic",
+            "connectionInfo"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "onRead",
+          "owner": "RoverStatusCallbacks",
+          "params": [
+            "characteristic",
+            "connectionInfo"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "onSubscribe",
+          "owner": "RoverStatusCallbacks",
+          "params": [
+            "characteristic",
+            "connectionInfo",
+            "subValue"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "begin",
+          "owner": "BleControl",
+          "params": [
+            "frameHandler",
+            "connectionHandler"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 39
+        },
+        {
+          "name": "notify",
+          "owner": "BleControl",
+          "params": [
+            "status"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "connected",
+          "owner": "BleControl",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "authorized",
+          "owner": "BleControl",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "RoverServerCallbacks",
+          "methods": [
+            "onConnect",
+            "onDisconnect",
+            "onMTUChange",
+            "setOwner"
+          ],
+          "properties": [
+            "ble_"
+          ],
+          "exported": true,
+          "lineCount": 58
+        },
+        {
+          "name": "RoverCommandCallbacks",
+          "methods": [
+            "RoverCommandCallbacks",
+            "onWrite"
+          ],
+          "properties": [
+            "ble_"
+          ],
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "RoverStatusCallbacks",
+          "methods": [
+            "onRead",
+            "onSubscribe"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 34
+        }
+      ],
+      "imports": [
+        {
+          "source": "ble_control.h",
+          "specifiers": [
+            "ble_control.h"
+          ]
+        },
+        {
+          "source": "board_config.h",
+          "specifiers": [
+            "board_config.h"
+          ]
+        }
+      ],
+      "exports": [
+        "onConnect",
+        "onDisconnect",
+        "onMTUChange",
+        "setOwner",
+        "RoverServerCallbacks",
+        "RoverCommandCallbacks",
+        "onWrite",
+        "RoverCommandCallbacks",
+        "onRead",
+        "onSubscribe",
+        "RoverStatusCallbacks",
+        "begin",
+        "notify",
+        "connected",
+        "authorized"
+      ],
+      "totalLines": 200,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/src/drive.cpp": {
+      "filePath": "firmware/src/drive.cpp",
+      "contentHash": "86dafcf9dee21d401b203bbe291878971f9d787e61a322b78c89f0bb385a4736",
+      "functions": [
+        {
+          "name": "begin",
+          "owner": "Drive",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 34
+        },
+        {
+          "name": "stop",
+          "owner": "Drive",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "setSide",
+          "owner": "Drive",
+          "params": [
+            "chR",
+            "chL",
+            "value"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "setAxes",
+          "owner": "Drive",
+          "params": [
+            "forward",
+            "turn"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 40
+        },
+        {
+          "name": "isConfigured",
+          "owner": "Drive",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "clampAxis",
+          "owner": "Drive",
+          "params": [
+            "value"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "board_config.h",
+          "specifiers": [
+            "board_config.h"
+          ]
+        },
+        {
+          "source": "drive.h",
+          "specifiers": [
+            "drive.h"
+          ]
+        }
+      ],
+      "exports": [
+        "begin",
+        "stop",
+        "setSide",
+        "setAxes",
+        "isConfigured",
+        "clampAxis"
+      ],
+      "totalLines": 121,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/src/gps_module.cpp": {
+      "filePath": "firmware/src/gps_module.cpp",
+      "contentHash": "3f37c7095dff7733b4d6c62cf5c132359937debbfcd527665d5da195d5a9fc5b",
+      "functions": [
+        {
+          "name": "begin",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "update",
+          "owner": "GpsModule",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "hasFix",
+          "owner": "GpsModule",
+          "params": [
+            "nowMs"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "ageMs",
+          "owner": "GpsModule",
+          "params": [
+            "nowMs"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "gps_module.h",
+          "specifiers": [
+            "gps_module.h"
+          ]
+        },
+        {
+          "source": "board_config.h",
+          "specifiers": [
+            "board_config.h"
+          ]
+        }
+      ],
+      "exports": [
+        "begin",
+        "update",
+        "hasFix",
+        "ageMs"
+      ],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/src/main.cpp": {
+      "filePath": "firmware/src/main.cpp",
+      "contentHash": "640d6a0fa8710942f0bef29e2566c5cde862e3e9fc3045869adb3f57336c60c1",
+      "functions": [
+        {
+          "name": "setup",
+          "owner": "",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "loop",
+          "owner": "",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        },
+        {
+          "source": "soc/soc.h",
+          "specifiers": [
+            "soc/soc.h"
+          ]
+        },
+        {
+          "source": "soc/rtc_cntl_reg.h",
+          "specifiers": [
+            "soc/rtc_cntl_reg.h"
+          ]
+        },
+        {
+          "source": "rover_controller.h",
+          "specifiers": [
+            "rover_controller.h"
+          ]
+        }
+      ],
+      "exports": [
+        "setup",
+        "loop"
+      ],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/src/mqtt_link.cpp": {
+      "filePath": "firmware/src/mqtt_link.cpp",
+      "contentHash": "185a8cac539146393d32b26113b763c0569e4d50ed9dc43d82e2063f48352a19",
+      "functions": [
+        {
+          "name": "saveNetworkCredentials",
+          "owner": "MqttLink",
+          "params": [
+            "ssid",
+            "password"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "beginNetwork",
+          "owner": "MqttLink",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "restartNetwork",
+          "owner": "MqttLink",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "startNetwork",
+          "owner": "MqttLink",
+          "params": [
+            "ssid",
+            "password"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "networkConnected",
+          "owner": "MqttLink",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "begin",
+          "owner": "MqttLink",
+          "params": [
+            "endpoint",
+            "handler"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 52
+        },
+        {
+          "name": "tryConnect",
+          "owner": "MqttLink",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 34
+        },
+        {
+          "name": "update",
+          "owner": "MqttLink",
+          "params": [
+            "allowReconnect"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "publish",
+          "owner": "MqttLink",
+          "params": [
+            "message"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "connected",
+          "owner": "MqttLink",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "dispatch0",
+          "owner": "MqttLink",
+          "params": [
+            "topic",
+            "payload",
+            "length"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "dispatch1",
+          "owner": "MqttLink",
+          "params": [
+            "topic",
+            "payload",
+            "length"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "dispatch",
+          "owner": "MqttLink",
+          "params": [
+            "link",
+            "topic",
+            "payload",
+            "length"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "onPayload",
+          "owner": "MqttLink",
+          "params": [
+            "topic",
+            "payload",
+            "length"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 9
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "mqtt_link.h",
+          "specifiers": [
+            "mqtt_link.h"
+          ]
+        },
+        {
+          "source": "Preferences.h",
+          "specifiers": [
+            "Preferences.h"
+          ]
+        },
+        {
+          "source": "WiFi.h",
+          "specifiers": [
+            "WiFi.h"
+          ]
+        },
+        {
+          "source": "secrets.h",
+          "specifiers": [
+            "secrets.h"
+          ]
+        }
+      ],
+      "exports": [
+        "saveNetworkCredentials",
+        "beginNetwork",
+        "restartNetwork",
+        "startNetwork",
+        "networkConnected",
+        "begin",
+        "tryConnect",
+        "update",
+        "publish",
+        "connected",
+        "dispatch0",
+        "dispatch1",
+        "dispatch",
+        "onPayload"
+      ],
+      "totalLines": 238,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/src/rover_controller.cpp": {
+      "filePath": "firmware/src/rover_controller.cpp",
+      "contentHash": "f762d57c765ebfde652c280309513f93cd5095322941b1ae9f6fb57fb1e46b96",
+      "functions": [
+        {
+          "name": "parseFloat",
+          "owner": "",
+          "params": [
+            "value",
+            "output"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "parseUnsigned",
+          "owner": "",
+          "params": [
+            "value",
+            "output"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "begin",
+          "owner": "RoverController",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 80
+        },
+        {
+          "name": "update",
+          "owner": "RoverController",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 70
+        },
+        {
+          "name": "sendTelemetry",
+          "owner": "RoverController",
+          "params": [
+            "nowMs"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 110
+        },
+        {
+          "name": "send",
+          "owner": "RoverController",
+          "params": [
+            "message"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "handleMqtt",
+          "owner": "RoverController",
+          "params": [
+            "payload"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "acceptFrame",
+          "owner": "RoverController",
+          "params": [
+            "rawFrame",
+            "nowMs",
+            "source",
+            "senderMac"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 119
+        },
+        {
+          "name": "handleWifiFrame",
+          "owner": "RoverController",
+          "params": [
+            "frame",
+            "nowMs"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "onConnection",
+          "owner": "RoverController",
+          "params": [
+            "connected",
+            "authorized",
+            "nowMs"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "report",
+          "owner": "RoverController",
+          "params": [
+            "event"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "forceStop",
+          "owner": "RoverController",
+          "params": [
+            "newState",
+            "event"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "handleFrame",
+          "owner": "RoverController",
+          "params": [
+            "frame",
+            "nowMs",
+            "senderMac"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "handleConnection",
+          "owner": "RoverController",
+          "params": [
+            "connected",
+            "authorized",
+            "nowMs"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "esp_task_wdt.h",
+          "specifiers": [
+            "esp_task_wdt.h"
+          ]
+        },
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "WiFi.h",
+          "specifiers": [
+            "WiFi.h"
+          ]
+        },
+        {
+          "source": "board_config.h",
+          "specifiers": [
+            "board_config.h"
+          ]
+        },
+        {
+          "source": "rover_controller.h",
+          "specifiers": [
+            "rover_controller.h"
+          ]
+        },
+        {
+          "source": "secrets.h",
+          "specifiers": [
+            "secrets.h"
+          ]
+        }
+      ],
+      "exports": [
+        "parseFloat",
+        "parseUnsigned",
+        "begin",
+        "update",
+        "sendTelemetry",
+        "send",
+        "handleMqtt",
+        "acceptFrame",
+        "handleWifiFrame",
+        "onConnection",
+        "report",
+        "forceStop",
+        "handleFrame",
+        "handleConnection"
+      ],
+      "totalLines": 493,
+      "hasStructuralAnalysis": true
+    },
+    "firmware/src/safety_state.cpp": {
+      "filePath": "firmware/src/safety_state.cpp",
+      "contentHash": "62d4c636394a81a4cea87fe175773ceafedc428523d3f5fc44dd03b211c659d1",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "safety_state.h",
+          "specifiers": [
+            "safety_state.h"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "firmware2/platformio.ini": {
+      "filePath": "firmware2/platformio.ini",
+      "contentHash": "448d34b512f2ae5286da9fcd3c0f6ff55ec6b428821ea2276d8d568d23668a16",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "firmware2/src/main.cpp": {
+      "filePath": "firmware2/src/main.cpp",
+      "contentHash": "411abf5ee5fcf3ab13387ef4b5da7f14967b2c2aa957945f18e46883eafc30ed",
+      "functions": [
+        {
+          "name": "logLine",
+          "owner": "",
+          "params": [
+            "tag",
+            "msg"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "onResult",
+          "owner": "AdvCallbacks",
+          "params": [
+            "advertisedDevice"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "printPropertyFlags",
+          "owner": "",
+          "params": [
+            "chr",
+            "out"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "enumerateAndRead",
+          "owner": "",
+          "params": [
+            "client"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 49
+        },
+        {
+          "name": "setup",
+          "owner": "",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "loop",
+          "owner": "",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "AdvCallbacks",
+          "methods": [
+            "onResult"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 25
+        }
+      ],
+      "imports": [
+        {
+          "source": "Arduino.h",
+          "specifiers": [
+            "Arduino.h"
+          ]
+        },
+        {
+          "source": "soc/soc.h",
+          "specifiers": [
+            "soc/soc.h"
+          ]
+        },
+        {
+          "source": "soc/rtc_cntl_reg.h",
+          "specifiers": [
+            "soc/rtc_cntl_reg.h"
+          ]
+        },
+        {
+          "source": "BLEDevice.h",
+          "specifiers": [
+            "BLEDevice.h"
+          ]
+        },
+        {
+          "source": "BLEUtils.h",
+          "specifiers": [
+            "BLEUtils.h"
+          ]
+        },
+        {
+          "source": "BLEScan.h",
+          "specifiers": [
+            "BLEScan.h"
+          ]
+        },
+        {
+          "source": "BLEAdvertisedDevice.h",
+          "specifiers": [
+            "BLEAdvertisedDevice.h"
+          ]
+        },
+        {
+          "source": "BLEClient.h",
+          "specifiers": [
+            "BLEClient.h"
+          ]
+        }
+      ],
+      "exports": [
+        "logLine",
+        "AdvCallbacks",
+        "printPropertyFlags",
+        "enumerateAndRead",
+        "setup",
+        "loop"
+      ],
+      "totalLines": 153,
+      "hasStructuralAnalysis": true
+    },
+    "manual mode firmware security/ble-unauthenticated-discovery-and-gatt-enumeration.md": {
+      "filePath": "manual mode firmware security/ble-unauthenticated-discovery-and-gatt-enumeration.md",
+      "contentHash": "a6b42d1cc824b32281844addc917447481bc2c4852466406c8cb36aef3e82493",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 233,
+      "hasStructuralAnalysis": false
+    },
+    "manual mode firmware security/rover-security-audit-2026-11-09.md": {
+      "filePath": "manual mode firmware security/rover-security-audit-2026-11-09.md",
+      "contentHash": "db4bdac14e155e283d6db2d47b41f09eac2ed7e79176df0e96ca50efed4576c9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 77,
+      "hasStructuralAnalysis": false
+    },
+    "neon.ts": {
+      "filePath": "neon.ts",
+      "contentHash": "dcc567e40e681d8184962c85a48002949c3e3ab07674c5643e84b75ae2d6d009",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@neon/config/v1",
+          "specifiers": [
+            "defineConfig"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "040fca6aa33b51a68be457b8fe72551102f1ab92efa5fba6f0e3cf53349375e8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "render.yaml": {
+      "filePath": "render.yaml",
+      "contentHash": "df274691267eb4c9dea14fb2780f75c9ad12b85840568497157f5c04d764c2c1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "security-model/README.md": {
+      "filePath": "security-model/README.md",
+      "contentHash": "9592a9e782a375f3d3961b4932aa6f3f47e37d0fc16727057ebd576a04f5cf44",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 102,
+      "hasStructuralAnalysis": false
+    },
+    "security-model/data/sim/README.md": {
+      "filePath": "security-model/data/sim/README.md",
+      "contentHash": "e353997f9df4db643af760289ef714407a348f50e5fc3f923d9b06954a913e47",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "security-model/pytest.ini": {
+      "filePath": "security-model/pytest.ini",
+      "contentHash": "e621dabb0551d82e234c399c39d035481d1b20a1ccbeb7a3ade640fc9dd1a151",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "security-model/requirements-dev.txt": {
+      "filePath": "security-model/requirements-dev.txt",
+      "contentHash": "48e58c704466b6259e69ad68f1a20b51f6856b2506fb7169bc3700e7b40b1131",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "security-model/rover_guard/__init__.py": {
+      "filePath": "security-model/rover_guard/__init__.py",
+      "contentHash": "8aa2dd779e2060b09450296d7ac08cbc4b0b24ef4ca115a8aac1f7f06466e900",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "security-model/rover_guard/config.py": {
+      "filePath": "security-model/rover_guard/config.py",
+      "contentHash": "934f878a0118f88ecca1b8435e432dccb40fa23c17fa356d4d6c17ce916a583e",
+      "functions": [],
+      "classes": [
+        {
+          "name": "GuardConfig",
+          "methods": [
+            "__post_init__"
+          ],
+          "properties": [
+            "sample_rate_hz",
+            "timing_jitter_std_s",
+            "timing_jitter_limit_fraction",
+            "throttle_slew_per_s",
+            "steering_slew_per_s",
+            "joystick_noise_std",
+            "noise_smoothing",
+            "segment_duration_jitter_fraction",
+            "window_seconds",
+            "steering_deadband",
+            "min_time_gap_s",
+            "max_window_frames"
+          ],
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        }
+      ],
+      "exports": [
+        "GuardConfig"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "security-model/rover_guard/features.py": {
+      "filePath": "security-model/rover_guard/features.py",
+      "contentHash": "5a1387a5d039348ef77c2c26bb2d84a1a235b53a5ee0171609b4b37af4d52a5b",
+      "functions": [
+        {
+          "name": "extract_csv",
+          "params": [
+            "input_path",
+            "output_path",
+            "config"
+          ],
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "classes": [
+        {
+          "name": "CommandFrame",
+          "methods": [
+            "__post_init__",
+            "from_wire"
+          ],
+          "properties": [
+            "timestamp_s",
+            "ver",
+            "seq",
+            "arm",
+            "fwd",
+            "turn",
+            "stop"
+          ],
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "FeatureWindow",
+          "methods": [
+            "as_vector"
+          ],
+          "properties": [
+            "timestamp_s",
+            "sample_count",
+            "values"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "WindowFeatureExtractor",
+          "methods": [
+            "__init__",
+            "reset",
+            "update"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 52
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "collections",
+          "specifiers": [
+            "deque"
+          ]
+        },
+        {
+          "source": "csv",
+          "specifiers": [
+            "csv"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "statistics",
+          "specifiers": [
+            "fmean",
+            "pvariance"
+          ]
+        },
+        {
+          "source": ".config",
+          "specifiers": [
+            "GuardConfig"
+          ]
+        }
+      ],
+      "exports": [
+        "CommandFrame",
+        "FeatureWindow",
+        "WindowFeatureExtractor",
+        "extract_csv",
+        "main"
+      ],
+      "totalLines": 176,
+      "hasStructuralAnalysis": true
+    },
+    "security-model/sim/__init__.py": {
+      "filePath": "security-model/sim/__init__.py",
+      "contentHash": "8429a593a1a45e06acfff837b6de17d70b41d133dd50b17161223257c08a956e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "security-model/sim/simulate_driving.py": {
+      "filePath": "security-model/sim/simulate_driving.py",
+      "contentHash": "8847462068ef11569134677f755fc5b62e8c6f2b76e99ddc46538ad3bc2ca188",
+      "functions": [
+        {
+          "name": "_approach",
+          "params": [
+            "current",
+            "target",
+            "limit"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "simulate_driving",
+          "params": [
+            "duration_s",
+            "seed",
+            "config"
+          ],
+          "exported": true,
+          "lineCount": 60
+        },
+        {
+          "name": "write_driving_csv",
+          "params": [
+            "path",
+            "duration_s",
+            "seed",
+            "config"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "csv",
+          "specifiers": [
+            "csv"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "random",
+          "specifiers": [
+            "random"
+          ]
+        },
+        {
+          "source": "rover_guard.config",
+          "specifiers": [
+            "GuardConfig"
+          ]
+        }
+      ],
+      "exports": [
+        "_approach",
+        "simulate_driving",
+        "write_driving_csv",
+        "main"
+      ],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "security-model/tests/test_simulation_and_features.py": {
+      "filePath": "security-model/tests/test_simulation_and_features.py",
+      "contentHash": "7220eb6b62751c374f95c3703c70252ffa9f3cc0e5c091a9994ee5f27d84c4e4",
+      "functions": [
+        {
+          "name": "frame",
+          "params": [
+            "timestamp",
+            "seq",
+            "fwd",
+            "turn",
+            "arm",
+            "stop"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "filled_extractor",
+          "params": [
+            "config"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_seed_reproduces_complete_stream_and_other_seeds_vary",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_normal_stream_has_jitter_safe_stops_and_driving_phases",
+          "params": [],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "test_ordinary_axes_obey_configured_slew_rates",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "test_invalid_duration_is_rejected",
+          "params": [
+            "duration"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_invalid_configuration_is_rejected",
+          "params": [
+            "changes"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_hand_calculated_features_and_stable_vector_order",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_no_features_before_full_second_of_history",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_old_frames_expire_and_window_boundary_is_included",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_reset_and_large_gaps_never_bridge_unrelated_history",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_out_of_order_timestamp_is_rejected_without_consuming_frame",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_burst_timestamps_produce_finite_rates_and_keep_zero_gaps",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_capacity_is_explicit_instead_of_silently_sampling_a_flood",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_sequence_backsteps_are_preserved_and_deadband_ignores_hand_noise",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_malformed_frames_do_not_enter_statistics",
+          "params": [
+            "wire"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_stop_is_observed_without_any_acceptance_or_drop_decision",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_csv_round_trip_preserves_labels_and_does_not_overwrite",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_csv_resets_features_between_sessions",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "csv",
+          "specifiers": [
+            "csv"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "replace"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "statistics",
+          "specifiers": [
+            "fmean",
+            "pvariance"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "rover_guard.config",
+          "specifiers": [
+            "GuardConfig"
+          ]
+        },
+        {
+          "source": "rover_guard.features",
+          "specifiers": [
+            "CommandFrame",
+            "FEATURE_NAMES",
+            "WindowFeatureExtractor",
+            "extract_csv"
+          ]
+        },
+        {
+          "source": "sim.simulate_driving",
+          "specifiers": [
+            "simulate_driving",
+            "write_driving_csv"
+          ]
+        }
+      ],
+      "exports": [
+        "frame",
+        "filled_extractor",
+        "test_seed_reproduces_complete_stream_and_other_seeds_vary",
+        "test_normal_stream_has_jitter_safe_stops_and_driving_phases",
+        "test_ordinary_axes_obey_configured_slew_rates",
+        "test_invalid_duration_is_rejected",
+        "test_invalid_configuration_is_rejected",
+        "test_hand_calculated_features_and_stable_vector_order",
+        "test_no_features_before_full_second_of_history",
+        "test_old_frames_expire_and_window_boundary_is_included",
+        "test_reset_and_large_gaps_never_bridge_unrelated_history",
+        "test_out_of_order_timestamp_is_rejected_without_consuming_frame",
+        "test_burst_timestamps_produce_finite_rates_and_keep_zero_gaps",
+        "test_capacity_is_explicit_instead_of_silently_sampling_a_flood",
+        "test_sequence_backsteps_are_preserved_and_deadband_ignores_hand_noise",
+        "test_malformed_frames_do_not_enter_statistics",
+        "test_stop_is_observed_without_any_acceptance_or_drop_decision",
+        "test_csv_round_trip_preserves_labels_and_does_not_overwrite",
+        "test_csv_resets_features_between_sessions"
+      ],
+      "totalLines": 207,
+      "hasStructuralAnalysis": true
+    }
+  }
+}
