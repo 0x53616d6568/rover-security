@@ -1,3 +1,5 @@
+> Interactive architecture explorer: [`system-architecture-ua.md`](system-architecture-ua.md)
+
 # RoverX Security — Onboarding Guide
 
 > **Freshness note.** This guide is generated from the repository knowledge graph in `.ua/knowledge-graph.json`, produced at commit `b7f145d`. The current HEAD is `1d7de9a`; the only project-scoped change since the graph was built is `.gitignore` (plus generated `.ua/` artifacts). Content is therefore effectively current, but re-run `/understand` after substantive source changes to refresh it.

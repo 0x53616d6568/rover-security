@@ -44,6 +44,9 @@ nvs_decoded*.txt
 app0_candidates*.txt
 strings_report.json
 
+# Local agent tooling (installed per-machine, not project source)
+.opencode/
+
 # Understand Anything scratch (commit the graph, not local analysis scratch)
 .ua/intermediate/
 .ua/tmp/
