@@ -37,7 +37,12 @@ export function parseTelemetry(raw: string, receivedAt = Date.now()): RoverTelem
   const sequenceRaw = fields.SEQ;
   const lastSequence = sequenceRaw && /^\d+$/.test(sequenceRaw) ? Number(sequenceRaw) : undefined;
   const ageRaw = fields.AGE_MS;
-  const ageMs = ageRaw && /^\d+$/.test(ageRaw) ? Number(ageRaw) : undefined;
+  // A non-numeric token (e.g. "unavailable") is explicitly invalid, not fresh.
+  const ageMs = !ageRaw
+    ? undefined
+    : /^\d+$/.test(ageRaw)
+      ? Number(ageRaw)
+      : Number.NaN;
 
   return {
     safetyState,

@@ -40,6 +40,7 @@ class RoverController {
   bool faultLatched_ = false;
   bool hasSequence_ = false;
   uint32_t lastSequence_ = 0;
+  String lastEvent_ = "BOOT";
   uint32_t lastCommandMs_ = 0;
   uint32_t lastTelemetryMs_ = 0;
   float currentForward_ = 0.0f;

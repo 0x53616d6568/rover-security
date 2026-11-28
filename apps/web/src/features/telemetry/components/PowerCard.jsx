@@ -1,17 +1,19 @@
 import TelemetryCard from "./TelemetryCard";
-import { readNumber, readText } from "../../../shared/lib/readings";
+import { hasReading, readNumber, readText } from "../../../shared/lib/readings";
 
 export default function PowerCard({ telemetry }) {
   const raw = telemetry?.raw ?? {};
-  const voltage = readText(raw, "BATTERY_V", "—");
+  const voltage = readText(raw, "BATTERY_V", "");
   const battery = readNumber(raw, "BATTERY");
-  const current = readText(raw, "BATTERY_A", "—");
+  const current = readText(raw, "BATTERY_A", "");
+  const voltageOk = hasReading(voltage);
+  const currentOk = hasReading(current);
 
   return (
     <TelemetryCard
       label="Power"
-      value={`${voltage} V`}
-      validity={raw.BATTERY_VALIDITY ?? (raw.BATTERY_V ? "available" : "unavailable")}
+      value={voltageOk ? `${voltage} V` : "unavailable"}
+      validity={raw.BATTERY_VALIDITY ?? (voltageOk ? "available" : "unavailable")}
     >
       <div className="space-y-2">
         <div className="h-1.5 overflow-hidden rounded-pill bg-surface-3">
@@ -27,7 +29,7 @@ export default function PowerCard({ telemetry }) {
           </div>
           <div className="flex justify-between gap-2">
             <dt className="text-ink-faint">Current</dt>
-            <dd className="data-value text-ink-muted">{current} A</dd>
+            <dd className="data-value text-ink-muted">{currentOk ? `${current} A` : "unavailable"}</dd>
           </div>
         </dl>
       </div>

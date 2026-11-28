@@ -52,11 +52,15 @@ describe("parseTelemetry", () => {
     expect(parseTelemetry("STATE=MANUAL")?.sensorData).toBe("unavailable");
   });
 
-  it("ignores malformed sequence and age values", () => {
+  it("ignores malformed sequence and marks malformed age as invalid", () => {
     const telemetry = parseTelemetry("STATE=MANUAL;SEQ=-1;AGE_MS=1.5");
     expect(telemetry?.lastSequence).toBeUndefined();
-    expect(telemetry?.ageMs).toBeUndefined();
+    expect(Number.isNaN(telemetry?.ageMs)).toBe(true);
+    expect(formatAge(telemetry?.ageMs, telemetry?.receivedAt ?? 0)).toBe("—");
     expect(telemetry?.lastEvent).toBeUndefined();
+
+    const unavailable = parseTelemetry("STATE=MANUAL;AGE_MS=unavailable");
+    expect(Number.isNaN(unavailable?.ageMs)).toBe(true);
   });
 
   it("ignores parts without a key/value separator", () => {

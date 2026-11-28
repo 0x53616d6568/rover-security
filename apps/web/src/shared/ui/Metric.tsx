@@ -15,7 +15,10 @@ interface MetricProps {
 
 function normalize(value: ReactNode): boolean {
   if (value === null || value === undefined) return false;
-  if (typeof value === "string") return value.trim() !== "" && value !== "—";
+  if (typeof value === "string") {
+    const token = value.trim().toLowerCase();
+    return token !== "" && token !== "—" && token !== "unavailable" && token !== "n/a";
+  }
   if (typeof value === "number") return Number.isFinite(value);
   return true;
 }

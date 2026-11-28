@@ -4,8 +4,8 @@ import { Panel, PanelHeader, StatusPill } from "../../../shared/ui";
 
 export default function GpsCard({ telemetry }) {
   const raw = telemetry?.raw ?? {};
-  const gps = readText(raw, "GPS", "Unavailable");
-  const hasFix = Boolean(raw.GPS);
+  const gps = readText(raw, "GPS", "unavailable");
+  const hasFix = Boolean(raw.GPS) && gps !== "unavailable";
   const validity = raw.GPS_VALIDITY ?? (hasFix ? "available" : "unavailable");
 
   return (

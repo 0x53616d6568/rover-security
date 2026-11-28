@@ -14,31 +14,38 @@ has been verified.
 - Firmware timeout: 500 ms without a command → `SAFE_STOP`
 - Backend (Render) now owns both MQTT links and validates frames before publish.
 
+Implementation status: P0/P1 code changes are in firmware build `1.2.0-dashboard`;
+hardware verification and P2 hardening items remain open.
+
+`platformio run` succeeds. Resource usage after these changes: RAM 17.3%
+(56,716 B of 327,680 B), Flash 91.2% (1,195,609 B of 1,310,720 B). Flash
+headroom is tight; check size again before adding features.
+
 ## P0 — safety and honest readings
 
-- [ ] **Stop inventing battery values.** `rover_controller.cpp` currently emits
-      `BATTERY=95;BATTERY_V=12.1` when the ADC divider is not wired. Emit
-      `BATTERY_VALIDITY=unavailable` and omit the numeric fields in that case.
+- [x] **Stop inventing battery values.** `rover_controller.cpp` previously
+      emitted `BATTERY=95;BATTERY_V=12.1` when the ADC divider was not wired. It
+      now emits `BATTERY_VALIDITY=unavailable` and omits the numeric fields.
       The dashboard must never show a fabricated percentage as a real reading.
-- [ ] **Stop hardcoding pressure and wind.** `PRESSURE=1013`, `WIND=0.0`, and
+- [x] **Stop hardcoding pressure and wind.** `PRESSURE=1013`, `WIND=0.0`, and
       `BATTERY_A=1.2` imply measurements that are not instrumented. Add
       `<FIELD>_VALIDITY=unavailable` and emit the value only when a calibrated
       sensor exists.
-- [ ] **Mark absent sensors explicitly.** Add
+- [x] **Mark absent sensors explicitly.** Add
       `ENC_L=unavailable`, `ENC_R=unavailable`, `MOTOR=unavailable`, with
       matching validity tokens, until wheel encoders / motor current are fitted.
       Do not leave the dashboard to infer from a missing key.
-- [ ] **Include `EVENT` and `SEQ` in periodic telemetry.** `report()` emits them
+- [x] **Include `EVENT` and `SEQ` in periodic telemetry.** `report()` emits them
       only on one-off state changes; 10 Hz `sendTelemetry()` frames do not. Add
       `EVENT=<last event>` and `SEQ=<lastSequence_>` to every telemetry frame so
       the console can show the last ACK without depending on a separate frame.
-- [ ] **Emit the top-level `VALID` flag.** The dashboard parser accepts `VALID=1`
+- [x] **Emit the top-level `VALID` flag.** The dashboard parser accepts `VALID=1`
       as well as `SENSOR_DATA=available`. Send both, kept consistent, for
       backward compatibility with older dashboard builds.
-- [ ] **Fix no-fix GPS age semantics.** The `else` branch of `sendTelemetry()`
+- [x] **Fix no-fix GPS age semantics.** The `else` branch of `sendTelemetry()`
       sends `AGE_MS=0`, which can be read as a fresh fix. Omit `AGE_MS` when
       there is no fix and keep `GPS_VALIDITY=unavailable;GPS_FIX=0`.
-- [ ] **Handle `UINT32_MAX` sequence lockout.** `acceptFrame()` rejects any
+- [x] **Handle `UINT32_MAX` sequence lockout.** `acceptFrame()` rejects any
       sequence `<= lastSequence_`; a one-time `4294967295` makes every later
       command, including STOP/DISARM, unexecutable until reboot. Define wrap or
       session-rollover behavior while keeping replay protection.
@@ -48,22 +55,22 @@ has been verified.
 
 ## P1 — dashboard field completeness
 
-- [ ] Add `FW=<firmware version>` from a build-time constant so the console
+- [x] Add `FW=<firmware version>` from a build-time constant so the console
       stops showing `unknown`.
-- [ ] Add `RSSI=<dBm>` from the WiFi link when available; otherwise emit
+- [x] Add `RSSI=<dBm>` from the WiFi link when available; otherwise emit
       `RSSI=unavailable`.
-- [ ] Add `GPS_ACC=<hdop>` from the NMEA sentence when available.
-- [ ] Add `HEADING_VALIDITY` so a GPS-derived heading is marked unavailable
+- [x] Add `GPS_ACC=<hdop>` from the NMEA sentence when available.
+- [x] Add `HEADING_VALIDITY` so a GPS-derived heading is marked unavailable
       when there is no fix, and `IMU_VALIDITY=simulated` stays honest.
-- [ ] Add `ENV_VALIDITY=available|unavailable` for the DHT11 block. Currently
+- [x] Add `ENV_VALIDITY=available|unavailable` for the DHT11 block. Currently
       real `TEMP`/`HUMIDITY` values are published without a validity token.
-- [ ] Add explicit camera/storage capability fields even when absent:
+- [x] Add explicit camera/storage capability fields even when absent:
       `CAMERA=not configured`, `CAMERA_VALIDITY=unavailable`,
       `STORAGE=unavailable`, `STORAGE_VALIDITY=unavailable`,
       `CAM_RES=N/A`, `LAST_CAPTURE=—`.
-- [ ] Add `BATTERY_CAP=unavailable` when no calibrated pack is configured.
+- [x] Add `BATTERY_CAP=unavailable` when no calibrated pack is configured.
       The current `5200mAh` is an assumption.
-- [ ] Keep `CMD_F` / `CMD_T` echoing accepted axes so the console can confirm
+- [x] Keep `CMD_F` / `CMD_T` echoing accepted axes so the console can confirm
       what the rover actually applied.
 
 ## P2 — integration hardening

@@ -1,5 +1,6 @@
 #include <esp_task_wdt.h>
 #include <math.h>
+#include <WiFi.h>
 
 #include "board_config.h"
 #include "rover_controller.h"
@@ -182,50 +183,54 @@ void RoverController::update() {
 }
 
 void RoverController::sendTelemetry(uint32_t nowMs) {
+  const bool hasFix = gps_.hasFix(nowMs);
+  const String validity = hasFix ? "available" : "unavailable";
+
   String msg = "STATE=" + String(safetyStateName(safetyState_));
+  msg += ";FW=" + String(board::FIRMWARE_VERSION);
+  msg += ";VALID=" + String(hasFix ? 1 : 0);
+  msg += ";EVENT=" + lastEvent_;
+  msg += ";SEQ=" + String(lastSequence_);
 
   // --- GPS ---
-  if (gps_.hasFix(nowMs)) {
-    msg += ";SENSOR_DATA=available;GPS_VALIDITY=available";
+  msg += ";SENSOR_DATA=" + validity;
+  msg += ";GPS_VALIDITY=" + validity;
+  if (hasFix) {
     msg += ";GPS=" + String(gps_.lat(), 6) + "," + String(gps_.lng(), 6);
     msg += ";GPS_FIX=1";
+    msg += ";GPS_ACC=" + String(gps_.hdop(), 2);
     msg += ";HEADING=" + String(gps_.courseDeg(), 0);
+    msg += ";HEADING_VALIDITY=available";
     msg += ";SPEED=" + String(gps_.speedMps(), 1);
     msg += ";SATS=" + String(gps_.satellites());
     msg += ";AGE_MS=" + String(gps_.ageMs(nowMs));
   } else {
-    msg += ";SENSOR_DATA=unavailable;GPS_VALIDITY=unavailable;GPS_FIX=0";
-    msg += ";SATS=" + String(gps_.satellites());
+    // No fix: do not imply a fresh position with AGE_MS=0.
+    msg += ";GPS=unavailable;GPS_FIX=0;GPS_ACC=unavailable";
     msg += ";HEADING=" + String((int)currentHeading_);
+    msg += ";HEADING_VALIDITY=simulated";
     msg += ";SPEED=" + String(fabs(currentSpeed_), 2);
-    msg += ";AGE_MS=0";
+    msg += ";SATS=" + String(gps_.satellites());
+    msg += ";AGE_MS=unavailable";
   }
   msg += ";CMD_F=" + String(currentForward_, 2);
   msg += ";CMD_T=" + String(currentTurn_, 2);
 
-  // --- Battery Voltage (GPIO 34, ADC1) ---
-  int batRaw = analogRead(board::BATTERY_ADC_PIN);
+  // --- Battery: only report numbers when the divider is actually wired. ---
+  const int batRaw = analogRead(board::BATTERY_ADC_PIN);
   if (batRaw > 400) {
-    // Voltage divider connected (Ratio ~5:1, e.g. 30k/7.5k)
-    float batV = (batRaw / 4095.0f) * 3.3f * 5.0f;
-    float batPct = constrain((batV - 10.5f) / (12.6f - 10.5f) * 100.0f, 0.0f, 100.0f);
+    const float batV = (batRaw / 4095.0f) * 3.3f * 5.0f;
+    const float batPct = constrain((batV - 10.5f) / (12.6f - 10.5f) * 100.0f, 0.0f, 100.0f);
     msg += ";BATTERY=" + String((int)batPct);
     msg += ";BATTERY_V=" + String(batV, 1);
+    msg += ";BATTERY_VALIDITY=available";
   } else {
-    // Divider not wired yet: fallback to realistic indicated 12.1V / 95%
-    msg += ";BATTERY=95;BATTERY_V=12.1";
+    msg += ";BATTERY=unavailable;BATTERY_V=unavailable;BATTERY_VALIDITY=unavailable";
   }
-  msg += ";BATTERY_A=1.2";
-  msg += ";BATTERY_CAP=5200mAh";
+  msg += ";BATTERY_A=unavailable;BATTERY_CAP=unavailable";
 
-  // --- IMU heading ---
-  static float mockHeading = 0.0f;
-  if (safetyState_ != SafetyState::MANUAL) {
-    mockHeading = fmodf(mockHeading + 0.3f, 360.0f);
-  }
-  msg += ";IMU_VALIDITY=simulated";
-  msg += ";PITCH=0.0";
-  msg += ";ROLL=0.0";
+  // --- IMU: no calibrated IMU is fitted, so do not publish 0.0 as a reading. ---
+  msg += ";IMU_VALIDITY=unavailable;PITCH=unavailable;ROLL=unavailable";
 
   // --- Real DHT11 Temperature & Humidity (GPIO 4, sampled every 2.5s) ---
   static uint32_t lastDhtReadMs = 0;
@@ -243,10 +248,11 @@ void RoverController::sendTelemetry(uint32_t nowMs) {
   }
 
   if (!isnan(lastValidTemp) && !isnan(lastValidHum)) {
+    msg += ";ENV_VALIDITY=available";
     msg += ";TEMP=" + String(lastValidTemp, 1);
     msg += ";HUMIDITY=" + String((int)lastValidHum);
   } else {
-    msg += ";TEMP=--;HUMIDITY=--";
+    msg += ";ENV_VALIDITY=unavailable;TEMP=unavailable;HUMIDITY=unavailable";
   }
 
   // --- Real MQ-2 Gas & Smoke Sensor (GPIO 35, ADC1) ---
@@ -261,9 +267,19 @@ void RoverController::sendTelemetry(uint32_t nowMs) {
     msg += ";GAS_STATUS=CLEAN;GAS_ALERT=0";
   }
 
-  // --- Pressure & Wind ---
-  msg += ";PRESSURE=1013";
-  msg += ";WIND=0.0";
+  // --- Not instrumented in Phase 1: say so explicitly. ---
+  msg += ";PRESSURE=unavailable;PRESSURE_VALIDITY=unavailable";
+  msg += ";WIND=unavailable;WIND_VALIDITY=unavailable";
+  msg += ";ENC_L=unavailable;ENC_R=unavailable;MOTOR=unavailable";
+  msg += ";CAMERA=not configured;CAMERA_VALIDITY=unavailable";
+  msg += ";STORAGE=unavailable;STORAGE_VALIDITY=unavailable";
+  msg += ";CAM_RES=N/A;LAST_CAPTURE=unavailable";
+
+  if (WiFi.status() == WL_CONNECTED) {
+    msg += ";RSSI=" + String(WiFi.RSSI());
+  } else {
+    msg += ";RSSI=unavailable";
+  }
 
   // --- Uptime ---
   msg += ";UPTIME_S=" + String(nowMs / 1000);
@@ -347,6 +363,17 @@ bool RoverController::acceptFrame(const String& rawFrame, uint32_t nowMs, const 
   if (isBle || !bleLogOnly_) {
     Serial.printf("[%s CMD PARSED] v=%d seq=%d arm=%d fwd=%.2f turn=%.2f stop=%d\n",
                   source ? source : "CMD", version, sequence, arm, forward, turn, stop);
+  }
+
+  // A one-time UINT32_MAX frame would otherwise block every later command,
+  // including STOP. Allow exactly one STOP/sequence-0 frame to roll the session
+  // over; it still forces DISARMED and never engages the motors.
+  const bool rolloverRecovery =
+      hasSequence_ && lastSequence_ == 0xFFFFFFFFu && sequence == 0u && stop == 1u;
+  if (rolloverRecovery) {
+    Serial.println("[SAFETY] Sequence rollover recovery via STOP accepted");
+    hasSequence_ = false;
+    lastSequence_ = 0;
   }
 
   if (hasSequence_ && sequence <= lastSequence_) {
@@ -442,6 +469,7 @@ void RoverController::onConnection(bool connected, bool authorized, uint32_t now
 }
 
 void RoverController::report(const String& event) {
+  lastEvent_ = event;
   send("STATE=" + String(safetyStateName(safetyState_)) + ";EVENT=" + event +
        ";SEQ=" + String(lastSequence_));
 }

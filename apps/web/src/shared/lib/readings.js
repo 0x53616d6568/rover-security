@@ -18,6 +18,13 @@ export function readValidity(raw, key, fallback = "unavailable") {
   return readText(raw, key, fallback);
 }
 
+/** True only for a real reading, not a placeholder or explicit unavailable token. */
+export function hasReading(value) {
+  if (value === undefined || value === null) return false;
+  const text = String(value).trim().toLowerCase();
+  return text !== "" && text !== "—" && text !== "unavailable" && text !== "n/a";
+}
+
 /** Map a telemetry validity token to a status-pill tone. */
 export function validityTone(validity) {
   const token = String(validity ?? "unavailable").toLowerCase();

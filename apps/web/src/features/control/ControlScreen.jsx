@@ -8,7 +8,8 @@ import PowerCard from "../telemetry/components/PowerCard";
 import CameraCard from "../telemetry/components/CameraCard";
 import Joystick from "./components/Joystick";
 import Compass from "./components/Compass";
-import { readNumber, readText } from "../../shared/lib/readings";
+import { hasReading, readNumber, readText } from "../../shared/lib/readings";
+import { formatAge } from "../../protocol/telemetry";
 import { Button, Metric, Panel, StatusPill } from "../../shared/ui";
 
 const navItems = [
@@ -35,7 +36,7 @@ export default function ControlScreen({
   const heading = readNumber(raw, "HEADING");
   const battery = readNumber(raw, "BATTERY");
   const gps = readText(raw, "GPS", "");
-  const hasGps = gps !== "";
+  const hasGps = hasReading(gps);
   const cameraState = readText(raw, "CAMERA", "not configured").toLowerCase();
   const cameraReady = ["ready", "streaming", "live", "available"].includes(cameraState);
   const pressed = useRef(new Set());
@@ -255,10 +256,10 @@ export default function ControlScreen({
             {[
               ["Selected rover", selectedRoverId ?? "None"],
               ["ESP32", ready ? "Connected" : "Disconnected"],
-              ["Firmware", readText(raw, "FW", "unknown")],
-              ["BLE RSSI", readText(raw, "RSSI", "N/A")],
+              ["Firmware", readText(raw, "FW", "unavailable")],
+              ["RSSI", readText(raw, "RSSI", "unavailable")],
               ["Last ACK", state.lastAck ? `${state.lastAck.event} #${state.lastAck.sequence}` : "—"],
-              ["Telemetry age", readText(raw, "AGE_MS", "—") === "—" ? "—" : `${readText(raw, "AGE_MS", "—")} ms`],
+              ["Telemetry age", state.telemetry ? formatAge(state.telemetry.ageMs, state.telemetry.receivedAt) : "—"],
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-2">
                 <dt className="text-ink-faint">{label}</dt>
@@ -282,10 +283,10 @@ export default function ControlScreen({
         <Panel className="p-3">
           <div className="mb-2 micro-label">Environment</div>
           <div className="grid grid-cols-2 gap-2">
-            <Metric label="Temp" value={readText(raw, "TEMP", "—")} unit="°C" />
-            <Metric label="Humidity" value={readText(raw, "HUMIDITY", "—")} unit="%" />
-            <Metric label="Wind" value={readText(raw, "WIND", "—")} />
-            <Metric label="Pressure" value={readText(raw, "PRESSURE", "—")} />
+            <Metric label="Temp" value={hasReading(raw.TEMP) ? raw.TEMP : "—"} unit="°C" />
+            <Metric label="Humidity" value={hasReading(raw.HUMIDITY) ? raw.HUMIDITY : "—"} unit="%" />
+            <Metric label="Wind" value={hasReading(raw.WIND) ? raw.WIND : "—"} />
+            <Metric label="Pressure" value={hasReading(raw.PRESSURE) ? raw.PRESSURE : "—"} />
           </div>
         </Panel>
 

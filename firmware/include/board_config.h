@@ -5,6 +5,9 @@
 // ASSUMED pin map: check against your wiring before flashing.
 namespace board {
 
+// Reported in telemetry so the dashboard can warn on an old protocol build.
+constexpr char FIRMWARE_VERSION[] = "1.2.0-dashboard";
+
 // ---- BLE ----
 constexpr char BLE_DEVICE_NAME[] = "ROVERX";
 constexpr char BLE_SERVICE_UUID[] = "8f4d0001-4f4b-4e49-9e4f-454e49534f01";
