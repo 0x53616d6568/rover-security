@@ -75,6 +75,7 @@ Integrate daily on a known-good build. First motor tests are with the wheels lif
 - [MQTT split architecture and broker topics](docs/mqtt-architecture.md)
 - [Dashboard and telemetry contract](docs/dashboard.md)
 - [Firmware TODO — align telemetry and commands with the dashboard](docs/firmware-dashboard-todo.md)
+- [Understand Anything onboarding guide](docs/UA_ONBOARDING.md)
 - [Operator console: stack, structure, and UI design](apps/web/README.md)
 - [Management API: structure, auth, and environment](apps/api/README.md)
 - [Hosting on Neon, Render, and Vercel](docs/deployment.md)
