@@ -121,7 +121,9 @@ export default function CockpitScreen({
           }
           break;
         case "NAVIGATE":
-          if (onNavigate) onNavigate(data.to || "connection");
+          // The HUD's menu button targets "connection"; the fleet is the new
+          // entry point, so route it there instead.
+          if (onNavigate) onNavigate(data.to === "connection" ? "fleet" : data.to || "fleet");
           break;
         case "TOGGLE_CLASSIC":
           setViewMode((mode) => (mode === "3d" ? "classic" : "3d"));
@@ -140,7 +142,7 @@ export default function CockpitScreen({
         <div className="mx-auto max-w-6xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="sm" onClick={() => onNavigate?.("connection")}>
+              <Button variant="ghost" size="sm" onClick={() => onNavigate?.("fleet")}>
                 <ArrowLeft size={13} />
                 Menu
               </Button>
@@ -183,7 +185,7 @@ export default function CockpitScreen({
       <div className="pointer-events-auto absolute left-2 top-2 z-30 sm:hidden">
         <button
           type="button"
-          onClick={() => onNavigate?.("connection")}
+          onClick={() => onNavigate?.("fleet")}
           className="rounded-full border border-line-strong bg-black/70 p-2 text-ink-muted backdrop-blur-md hover:text-ink"
           title="Return to menu"
           aria-label="Return to menu"

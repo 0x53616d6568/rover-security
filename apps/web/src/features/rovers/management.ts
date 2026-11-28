@@ -16,6 +16,7 @@ function seedFallbackStore(): FallbackStore {
   const user: ManagementUser = {
     id: "local-owner",
     name: "Owner",
+    role: "superadmin",
     createdAt: nowIso(),
     password: "Rover2026!",
   };
@@ -61,7 +62,7 @@ function fallbackOwner(userId?: string): ManagementUser {
     ?? store.authUser
     ?? store.users[0];
   if (user) return user;
-  return { id: userId ?? "local_user", name: userId ? "Local user" : "Local owner", createdAt: nowIso() };
+  return { id: userId ?? "local_user", name: userId ? "Local user" : "Local owner", role: "user", createdAt: nowIso() };
 }
 
 function fallbackMacId(mac: string) {
@@ -119,25 +120,71 @@ export async function getUsers(): Promise<ManagementUser[]> {
   }
 }
 
-export async function addUser(name: string, password?: string): Promise<ManagementUser> {
-  const trimmedName = String(name ?? "").trim();
+type CreateUserInput = { name: string; password: string; role: "admin" | "user" };
+
+export async function createManagedUser(input: CreateUserInput): Promise<ManagementUser> {
+  const name = String(input.name ?? "").trim();
+  const role = input.role === "admin" ? "admin" : "user";
   try {
     const body = await request<{ user: ManagementUser }>("/api/users", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: trimmedName, password: password ?? "" }),
+      body: JSON.stringify({ name, password: input.password, role }),
     });
-    const store = fallbackStore();
-    setFallbackUsers([...store.users, body.user]);
+    setFallbackUsers([...fallbackStore().users, body.user]);
     return body.user;
   } catch {
     const store = fallbackStore();
-    const existing = store.users.find((user) => user.name === trimmedName);
-    if (existing) return existing;
-    const user: ManagementUser = { id: `local_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`, name: trimmedName, createdAt: nowIso() };
+    const existing = store.users.find((user) => user.name.toLowerCase() === name.toLowerCase());
+    if (existing) throw new Error("An account with that name already exists.");
+    const user: ManagementUser = {
+      id: `local_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`,
+      name,
+      role,
+      createdBy: store.authUser?.id ?? null,
+      createdAt: nowIso(),
+    };
     setFallbackUsers([...store.users, user]);
     return user;
   }
+}
+
+export async function updateManagedUser(
+  id: string,
+  patch: { name?: string; password?: string; role?: "admin" | "user" },
+): Promise<ManagementUser> {
+  try {
+    const body = await request<{ user: ManagementUser }>(`/api/users/${id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    const store = fallbackStore();
+    setFallbackUsers(store.users.map((user) => (user.id === id ? body.user : user)));
+    return body.user;
+  } catch (error) {
+    const store = fallbackStore();
+    const existing = store.users.find((user) => user.id === id);
+    if (!existing) throw error;
+    const updated: ManagementUser = {
+      ...existing,
+      ...(patch.name ? { name: patch.name } : {}),
+      ...(patch.role ? { role: patch.role } : {}),
+    };
+    setFallbackUsers(store.users.map((user) => (user.id === id ? updated : user)));
+    return updated;
+  }
+}
+
+export async function deleteManagedUser(id: string): Promise<void> {
+  try {
+    await request(`/api/users/${id}`, { method: "DELETE" });
+  } catch {
+    // Fall back to local removal when the API is unavailable.
+  }
+  const store = fallbackStore();
+  setFallbackUsers(store.users.filter((user) => user.id !== id));
+  setFallbackRovers(store.rovers.filter((rover) => rover.userId !== id));
 }
 
 export async function loginUser(name: string, password: string): Promise<ManagementUser> {
@@ -181,11 +228,17 @@ export async function getMe(): Promise<ManagementUser | null> {
 
 export async function getUserRovers(userId: string) {
   try {
-    return await request<{ user: ManagementUser; rovers: RoverBinding[] }>(`/api/users/${userId}/rovers`);
+    return await request<{ user: ManagementUser; rovers: RoverBinding[]; canManage: boolean }>(`/api/users/${userId}/rovers`);
   } catch {
     const store = fallbackStore();
     const user = store.users.find((candidate) => candidate.id === userId) ?? store.authUser ?? store.users[0];
-    return { user: user ?? fallbackOwner(userId), rovers: store.rovers.filter((rover) => rover.userId === userId) };
+    const target = user ?? fallbackOwner(userId);
+    const actor = store.authUser;
+    const canManage =
+      actor?.role === "superadmin" ||
+      actor?.id === target.id ||
+      (actor?.role === "admin" && target.role === "user" && target.createdBy === actor.id);
+    return { user: target, rovers: store.rovers.filter((rover) => rover.userId === userId), canManage };
   }
 }
 

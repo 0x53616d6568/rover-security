@@ -1,0 +1,525 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, LogOut, Plus, RadioTower, Trash2 } from "lucide-react";
+
+import {
+  connectRover,
+  createManagedUser,
+  deleteManagedUser,
+  disconnectRover,
+  getUsers,
+  getUserRovers,
+  addRover,
+  deleteRover,
+  updateManagedUser,
+} from "./management";
+import type { ManagementUser, UserRole } from "./managementTypes";
+import type { RoverBinding } from "./managementTypes";
+import {
+  Button,
+  EmptyState,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  PanelHeader,
+  StatusPill,
+} from "../../shared/ui";
+
+type Props = {
+  connect: (roverId?: string) => Promise<void>;
+  disconnect: () => Promise<void>;
+  state: {
+    selectedRoverId?: string;
+    connectionStatus: string;
+    links: { telemetry: boolean; command: boolean };
+  };
+  auth: ManagementUser;
+  onLogout: () => Promise<void>;
+  onNavigate: (to: string) => void;
+};
+
+const roleLabel: Record<UserRole, string> = {
+  superadmin: "Superadmin",
+  admin: "Admin",
+  user: "User",
+};
+
+function shortId(id: string) {
+  return id.length > 10 ? `${id.slice(0, 8)}…` : id;
+}
+
+type UserRowProps = {
+  user: ManagementUser;
+  roverCount: number;
+  canManage: boolean;
+  canRoleChange: boolean;
+  busy: boolean;
+  onRename: (name: string) => Promise<void>;
+  onDelete: () => Promise<void>;
+  onRoleChange: (role: UserRole) => Promise<void>;
+};
+
+function UserRow({
+  user,
+  roverCount,
+  canManage,
+  canRoleChange,
+  busy,
+  onRename,
+  onDelete,
+  onRoleChange,
+}: UserRowProps) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(user.name);
+
+  const save = async () => {
+    if (name.trim().length < 2) return;
+    await onRename(name.trim());
+    setEditing(false);
+  };
+
+  return (
+    <div className="flex flex-col gap-3 rounded-md border border-line bg-bg-elevated p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-ink">{user.name}</span>
+          <StatusPill tone={user.role === "superadmin" ? "warn" : user.role === "admin" ? "info" : "neutral"} label={roleLabel[user.role]} dot={false} />
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+            {roverCount} rover{roverCount === 1 ? "" : "s"}
+          </span>
+        </div>
+        <div className="mt-1 font-mono text-[10px] text-ink-faint">id {shortId(user.id)}</div>
+      </div>
+
+      {canManage && (
+        <div className="flex flex-wrap items-center gap-2">
+          {editing ? (
+            <>
+              <Input value={name} onChange={(event) => setName(event.target.value)} className="h-8 w-40 text-xs" />
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void save()}>Save</Button>
+              <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setName(user.name); }}>Cancel</Button>
+            </>
+          ) : (
+            <>
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(true)}>Rename</Button>
+              {canRoleChange && (
+                <select
+                  aria-label={`Role for ${user.name}`}
+                  value={user.role}
+                  disabled={busy}
+                  onChange={(event) => void onRoleChange(event.target.value as UserRole)}
+                  className="h-8 rounded-sm border border-line bg-bg-elevated px-2 text-xs text-ink-muted"
+                >
+                  <option value="admin">Admin</option>
+                  <option value="user">User</option>
+                </select>
+              )}
+              <Button
+                size="sm"
+                variant="stop"
+                disabled={busy}
+                onClick={() => void onDelete()}
+                aria-label={`Delete ${user.name}`}
+              >
+                <Trash2 size={12} />
+                Delete
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type RoverCardProps = {
+  rover: RoverBinding;
+  ownerName: string;
+  driveable: boolean;
+  selected: boolean;
+  connecting: boolean;
+  error?: string;
+  onOpen: () => void;
+};
+
+function RoverCard({
+  rover,
+  ownerName,
+  driveable,
+  selected,
+  connecting,
+  error,
+  onOpen,
+}: RoverCardProps) {
+  const active = rover.activeConnection || rover.connectionCount > 0;
+  return (
+    <button
+      type="button"
+      onClick={driveable ? onOpen : undefined}
+      disabled={connecting || !driveable}
+      className={`group w-full rounded-md border p-4 text-left transition-colors ${
+        active ? "border-live-line bg-live-soft" : "border-line bg-surface-2 hover:border-line-strong hover:bg-surface-3"
+      } ${driveable ? "cursor-pointer" : "cursor-default"}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <RadioTower size={15} className={active ? "text-live" : "text-ink-faint"} />
+          <span className="data-value text-sm text-ink">{rover.macMask}</span>
+          {selected && <StatusPill tone="live" label="Selected" />}
+        </div>
+        <StatusPill tone={active ? "live" : "neutral"} label={active ? "Active" : "Idle"} />
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint sm:grid-cols-4">
+        <span>Backend <span className={active ? "text-live" : "text-ink-muted"}>{active ? "active" : "idle"}</span></span>
+        <span>Links {rover.connectionCount}</span>
+        <span>Id {shortId(rover.roverId)}</span>
+        <span>For {ownerName}</span>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+          {driveable ? (connecting ? "Initialising link…" : "Click to open cockpit") : "View only"}
+        </span>
+        {driveable && <ArrowRight size={14} className="text-accent transition-transform group-hover:translate-x-0.5" />}
+      </div>
+
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+    </button>
+  );
+}
+
+export default function FleetScreen({
+  connect,
+  disconnect,
+  state,
+  auth,
+  onLogout,
+  onNavigate,
+}: Props) {
+  const [users, setUsers] = useState<ManagementUser[]>([]);
+  const [roversByUser, setRoversByUser] = useState<Record<string, RoverBinding[]>>({});
+  const [accountName, setAccountName] = useState("");
+  const [accountPassword, setAccountPassword] = useState("");
+  const [accountRole, setAccountRole] = useState<"admin" | "user">(auth.role === "superadmin" ? "admin" : "user");
+  const [targetUserId, setTargetUserId] = useState("");
+  const [mac, setMac] = useState("");
+  const [busy, setBusy] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const isSuper = auth.role === "superadmin";
+  const isManager = isSuper || auth.role === "admin";
+
+  const refreshUsers = useCallback(async () => {
+    const next = await getUsers();
+    setUsers(next);
+    return next;
+  }, []);
+
+  const refreshRovers = useCallback(async (userId: string) => {
+    const data = await getUserRovers(userId);
+    setRoversByUser((previous) => ({ ...previous, [userId]: data.rovers ?? [] }));
+  }, []);
+
+  const refreshAll = useCallback(async () => {
+    const next = await refreshUsers();
+    await Promise.all(next.map((user) => refreshRovers(user.id)));
+    return next;
+  }, [refreshRovers, refreshUsers]);
+
+  useEffect(() => {
+    void refreshAll().catch((error) => setErrors({ global: error.message }));
+  }, [refreshAll]);
+
+  const visibleUsers = useMemo(
+    () => users.filter((user) => isManager || user.id === auth.id),
+    [users, isManager, auth.id],
+  );
+
+  const manageableUsers = useMemo(
+    () =>
+      visibleUsers.filter(
+        (user) =>
+          user.id !== auth.id &&
+          (isSuper || (auth.role === "admin" && user.role === "user")),
+      ),
+    [visibleUsers, auth.id, auth.role, isSuper],
+  );
+
+  const accountRows = useMemo(
+    () => (isSuper ? users.filter((user) => user.id !== auth.id) : manageableUsers),
+    [isSuper, users, auth.id, manageableUsers],
+  );
+
+  const roverCountFor = (userId: string) => roversByUser[userId]?.length ?? 0;
+  const allRovers = visibleUsers.flatMap((user) =>
+    (roversByUser[user.id] ?? []).map((rover) => ({ rover, user })),
+  );
+
+  const run = async (key: string, action: () => Promise<void>) => {
+    setBusy(key);
+    setErrors((previous) => ({ ...previous, [key]: "" }));
+    try {
+      await action();
+    } catch (error) {
+      setErrors((previous) => ({ ...previous, [key]: error instanceof Error ? error.message : "Request failed." }));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const createAccount = () =>
+    run("create-account", async () => {
+      await createManagedUser({
+        name: accountName,
+        password: accountPassword,
+        role: isSuper ? accountRole : "user",
+      });
+      setAccountName("");
+      setAccountPassword("");
+      await refreshAll();
+    });
+
+  const renameAccount = (user: ManagementUser, name: string) =>
+    run(`rename-${user.id}`, async () => {
+      await updateManagedUser(user.id, { name });
+      await refreshAll();
+    });
+
+  const deleteAccount = (user: ManagementUser) =>
+    run(`delete-${user.id}`, async () => {
+      if (!window.confirm(`Delete ${user.name}? Their rover bindings will also be removed.`)) return;
+      await deleteManagedUser(user.id);
+      await refreshAll();
+    });
+
+  const changeRole = (user: ManagementUser, role: UserRole) =>
+    run(`role-${user.id}`, async () => {
+      await updateManagedUser(user.id, { role: role === "admin" ? "admin" : "user" });
+      await refreshAll();
+    });
+
+  const assignRover = () =>
+    run("assign", async () => {
+      if (!targetUserId) throw new Error("Choose an account first.");
+      await addRover(targetUserId, mac);
+      setMac("");
+      await refreshRovers(targetUserId);
+    });
+
+  const unassignRover = (user: ManagementUser, rover: RoverBinding) =>
+    run(`unassign-${rover.roverId}`, async () => {
+      await deleteRover(user.id, rover.roverId);
+      await refreshRovers(user.id);
+    });
+
+  const openCockpit = (rover: RoverBinding) =>
+    run(`open-${rover.roverId}`, async () => {
+      await connectRover(rover.roverId, rover.userId);
+      await connect(rover.roverId);
+      await refreshRovers(rover.userId);
+      onNavigate("control");
+    });
+
+  const leaveCockpit = (rover: RoverBinding) =>
+    run(`leave-${rover.roverId}`, async () => {
+      await disconnectRover(rover.roverId);
+      await disconnect();
+      await refreshRovers(rover.userId);
+    });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Fleet & access"
+        title="Fleet"
+        description="Manage who can access the console, bind rovers to accounts, and open a live cockpit from the rover card itself."
+        meta={
+          <>
+            <StatusPill tone={isSuper ? "warn" : isManager ? "info" : "neutral"} label={roleLabel[auth.role]} dot={false} />
+            <StatusPill tone="neutral" label={`${visibleUsers.length} account${visibleUsers.length === 1 ? "" : "s"}`} dot={false} />
+            <StatusPill tone="neutral" label={`${allRovers.length} rover${allRovers.length === 1 ? "" : "s"}`} dot={false} />
+          </>
+        }
+        actions={
+          <Button variant="ghost" size="sm" onClick={() => void onLogout()}>
+            <LogOut size={13} />
+            Sign out
+          </Button>
+        }
+      />
+
+      {errors.global && <p className="rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-xs text-danger">{errors.global}</p>}
+
+      {isManager && (
+        <Panel>
+          <div className="p-4">
+            <PanelHeader
+              eyebrow={isSuper ? "Access control" : "Team"}
+              title={isSuper ? "Administrators & accounts" : "Managed users"}
+              description={
+                isSuper
+                  ? "Create administrators, promote or demote accounts, and remove access."
+                  : "Create the users who will drive your rovers. You can rename or remove them."
+              }
+            />
+          </div>
+
+          <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+            <Field label={isSuper ? "Account name" : "User name"} htmlFor="new-account-name">
+              <Input id="new-account-name" value={accountName} onChange={(event) => setAccountName(event.target.value)} />
+            </Field>
+            <Field label="Password" htmlFor="new-account-password" hint="At least 8 characters.">
+              <Input id="new-account-password" type="password" value={accountPassword} onChange={(event) => setAccountPassword(event.target.value)} />
+            </Field>
+            {isSuper && (
+              <Field label="Role" htmlFor="new-account-role">
+                <select
+                  id="new-account-role"
+                  value={accountRole}
+                  onChange={(event) => setAccountRole(event.target.value as "admin" | "user")}
+                  className="h-10 rounded-sm border border-line bg-bg-elevated px-3 text-sm text-ink"
+                >
+                  <option value="admin">Admin</option>
+                  <option value="user">User</option>
+                </select>
+              </Field>
+            )}
+            <Button
+              variant="primary"
+              disabled={busy === "create-account" || accountName.trim().length < 2 || accountPassword.length < 8}
+              onClick={() => void createAccount()}
+            >
+              <Plus size={13} />
+              {busy === "create-account" ? "Creating…" : "Create account"}
+            </Button>
+          </div>
+          {errors["create-account"] && <p className="px-4 pb-4 text-xs text-danger">{errors["create-account"]}</p>}
+
+          <div className="space-y-2 border-t border-line p-4">
+            {accountRows.length === 0 ? (
+              <EmptyState title="No managed accounts yet" description="Create an account above to start assigning rovers." />
+            ) : (
+              accountRows.map((user) => (
+                <UserRow
+                  key={user.id}
+                  user={user}
+                  roverCount={roverCountFor(user.id)}
+                  canManage
+                  canRoleChange={isSuper}
+                  busy={busy.startsWith(`rename-${user.id}`) || busy.startsWith(`role-${user.id}`) || busy.startsWith(`delete-${user.id}`)}
+                  onRename={(name) => renameAccount(user, name)}
+                  onDelete={() => deleteAccount(user)}
+                  onRoleChange={(role) => changeRole(user, role)}
+                />
+              ))
+            )}
+          </div>
+        </Panel>
+      )}
+
+      {isManager && manageableUsers.length > 0 && (
+        <Panel>
+          <div className="p-4">
+            <PanelHeader eyebrow="Assignment" title="Bind a rover" description="The MAC is encrypted by the API and shown masked. The assigned account is the only one allowed to drive it." />
+          </div>
+          <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <Field label="Assign to" htmlFor="assign-user">
+              <select
+                id="assign-user"
+                value={targetUserId}
+                onChange={(event) => setTargetUserId(event.target.value)}
+                className="h-10 rounded-sm border border-line bg-bg-elevated px-3 text-sm text-ink"
+              >
+                <option value="">Choose an account…</option>
+                {manageableUsers.map((user) => (
+                  <option key={user.id} value={user.id}>{user.name} ({roleLabel[user.role]})</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="MAC address" htmlFor="assign-mac" hint="AA:BB:CC:DD:EE:FF">
+              <Input id="assign-mac" value={mac} onChange={(event) => setMac(event.target.value)} placeholder="AA:BB:CC:DD:EE:FF" className="font-mono" />
+            </Field>
+            <Button variant="secondary" disabled={busy === "assign" || !targetUserId || !mac.trim()} onClick={() => void assignRover()}>
+              {busy === "assign" ? "Binding…" : "Add rover"}
+            </Button>
+          </div>
+          {errors.assign && <p className="px-4 pb-4 text-xs text-danger">{errors.assign}</p>}
+        </Panel>
+      )}
+
+      <Panel>
+        <div className="p-4">
+          <PanelHeader
+            eyebrow="Live fleet"
+            title={isManager ? "All visible rovers" : "My rovers"}
+            description={isManager ? "Rover state for every account you can see. Only the assigned account can open the cockpit." : "Click a rover to initialise the command link and enter the cockpit."}
+            actions={
+              state.selectedRoverId ? (
+                <Button variant="secondary" size="sm" onClick={() => void disconnect()}>
+                  Close active link
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
+
+        <div className="space-y-4 border-t border-line p-4">
+          {allRovers.length === 0 ? (
+            <EmptyState title="No rovers bound yet" description={isManager ? "Bind a rover to an account above." : "An admin must assign a rover to your account."} />
+          ) : (
+            visibleUsers.map((user) => {
+              const rovers = roversByUser[user.id] ?? [];
+              if (rovers.length === 0) return null;
+              return (
+                <div key={user.id} className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="micro-label">{isManager ? user.name : "Assigned to you"}</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">{rovers.length} rover{rovers.length === 1 ? "" : "s"}</span>
+                  </div>
+                  <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+                    {rovers.map((rover) => (
+                      <div key={rover.roverId} className="relative space-y-2">
+                        <RoverCard
+                          rover={rover}
+                          ownerName={user.name}
+                          driveable={rover.userId === auth.id}
+                          selected={state.selectedRoverId === rover.roverId}
+                          connecting={busy === `open-${rover.roverId}`}
+                          error={errors[`open-${rover.roverId}`]}
+                          onOpen={() => void openCockpit(rover)}
+                        />
+                        {(rover.activeConnection || rover.connectionCount > 0) && rover.userId === auth.id && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="w-full"
+                            disabled={busy === `leave-${rover.roverId}`}
+                            onClick={() => void leaveCockpit(rover)}
+                          >
+                            Disconnect this rover
+                          </Button>
+                        )}
+                        {isManager && manageableUsers.some((candidate) => candidate.id === user.id) && (
+                          <button
+                            type="button"
+                            onClick={() => void unassignRover(user, rover)}
+                            disabled={busy === `unassign-${rover.roverId}`}
+                            className="absolute right-2 top-2 rounded-sm border border-line bg-bg p-1 text-ink-faint hover:text-danger"
+                            aria-label={`Unassign ${rover.macMask}`}
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </Panel>
+    </div>
+  );
+}

@@ -8,6 +8,8 @@ export function userView(row) {
   return {
     id: row.id,
     name: row.name,
+    role: row.role ?? "user",
+    createdBy: row.created_by ?? null,
     activeRoverId: row.active_rover_id ?? null,
     createdAt: row.created_at,
   };

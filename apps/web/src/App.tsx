@@ -93,11 +93,6 @@ export default function App() {
     setMoreOpen(false);
   }, []);
 
-  // Selecting and connecting a rover opens the driving view, as before.
-  useEffect(() => {
-    if (state.connectionStatus === "connected" && selectedRoverId) setTab("control");
-  }, [state.connectionStatus, selectedRoverId]);
-
   const connected = state.connectionStatus === "connected" && Boolean(selectedRoverId);
   const commandOnline = state.links.command;
   const telemetryAge = state.telemetry
@@ -150,6 +145,7 @@ export default function App() {
             state={state}
             auth={auth}
             onLogout={handleLogout}
+            onNavigate={handleNavigate}
           />
         );
       case "connection":

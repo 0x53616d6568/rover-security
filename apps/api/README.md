@@ -23,6 +23,11 @@ test/
 
 ## Contract
 
+Authorization is role-based (`superadmin` → `admin` → `user`) with drive
+authority restricted to the binding owner. See
+[`../../docs/user-management.md`](../../docs/user-management.md) for the full
+capability matrix and bootstrap procedure.
+
 - `POST /api/auth/login` sets an `HttpOnly`, `SameSite=Lax` session cookie.
 - `GET /api/auth/me` returns the signed-in owner; `POST /api/auth/logout` clears it.
 - `GET /api/users` lists owners; `POST /api/users` creates one.

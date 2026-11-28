@@ -18,12 +18,38 @@ export async function listUsers() {
   return rows;
 }
 
-export async function createUser({ id, name, passwordHash }) {
+export async function listUsersByManager(managerId) {
   const { rows } = await pool.query(
-    "INSERT INTO users(id, name, password_hash, created_at) VALUES($1, $2, $3, now()) RETURNING *",
-    [id, name, passwordHash],
+    "SELECT * FROM users WHERE created_by = $1 ORDER BY created_at ASC",
+    [managerId],
+  );
+  return rows;
+}
+
+export async function createUser({ id, name, passwordHash, role = "user", createdBy = null }) {
+  const { rows } = await pool.query(
+    `INSERT INTO users(id, name, password_hash, role, created_by, created_at)
+     VALUES($1, $2, $3, $4, $5, now()) RETURNING *`,
+    [id, name, passwordHash, role, createdBy],
   );
   return rows[0];
+}
+
+export async function updateUser(id, { name, passwordHash, role }) {
+  const { rows } = await pool.query(
+    `UPDATE users
+        SET name = COALESCE($2, name),
+            password_hash = COALESCE($3, password_hash),
+            role = COALESCE($4, role)
+      WHERE id = $1
+      RETURNING *`,
+    [id, name ?? null, passwordHash ?? null, role ?? null],
+  );
+  return rows[0] ?? null;
+}
+
+export async function deleteUser(id) {
+  await pool.query("DELETE FROM users WHERE id = $1", [id]);
 }
 
 export async function setActiveRover(userId, roverId) {

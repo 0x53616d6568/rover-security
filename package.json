@@ -18,6 +18,7 @@
     "test:web": "npm run test --workspace @rover/web",
     "test:api": "npm run test --workspace @rover/api",
     "start:api": "npm run start --workspace @rover/api",
+    "bootstrap:admin": "node --env-file-if-exists=.env.local scripts/bootstrap-admin.mjs",
     "check:api": "node --check apps/api/src/index.mjs"
   },
   "dependencies": {
