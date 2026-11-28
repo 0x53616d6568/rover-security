@@ -11,8 +11,6 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: NODE_VERSION
-        value: 22.14.0
       - key: ROVER_BACKEND_HOST
         value: 0.0.0.0
       - key: ROVER_COOKIE_SECURE
