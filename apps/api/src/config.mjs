@@ -56,7 +56,9 @@ function readDatabaseSsl() {
   const explicit = process.env.ROVER_DATABASE_SSL;
   if (explicit !== undefined) return readBoolean("ROVER_DATABASE_SSL", false);
   // Neon connection strings normally include ?sslmode=require.
-  return /[?&]sslmode=require\b/i.test(process.env.DATABASE_URL ?? "");
+  return [process.env.DATABASE_URL, process.env.DATABASE_URL_UNPOOLED].some((url) =>
+    /[?&]sslmode=require\b/i.test(url ?? ""),
+  );
 }
 
 const cookieSecure = readCookieSecure();
@@ -68,8 +70,13 @@ export const config = Object.freeze({
   // Render/Fly/Heroku inject PORT; keep ROVER_BACKEND_PORT as an explicit override.
   host: process.env.ROVER_BACKEND_HOST ?? (isProduction ? "0.0.0.0" : "127.0.0.1"),
   port: readInt("ROVER_BACKEND_PORT", readInt("PORT", 8080)),
+  // Pooled URL for application queries; direct URL for migrations and DDL.
   databaseUrl:
     process.env.DATABASE_URL ?? "postgres://postgres:postgres@127.0.0.1:5432/rover_users",
+  migrationDatabaseUrl:
+    process.env.DATABASE_URL_UNPOOLED ??
+    process.env.DATABASE_URL ??
+    "postgres://postgres:postgres@127.0.0.1:5432/rover_users",
   databaseSsl: readDatabaseSsl(),
   encryptionKey: readEncryptionKey(),
   cookieName: "rover-auth",

@@ -49,7 +49,8 @@ npm run test:api
 Environment variables:
 
 ```text
-DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/rover_users
+DATABASE_URL=postgres://<user>:<password>@HOST-pooler.REGION.aws.neon.tech/rover_users?sslmode=require
+DATABASE_URL_UNPOOLED=postgres://<user>:<password>@HOST.REGION.aws.neon.tech/rover_users?sslmode=require
 ROVER_BACKEND_ENCRYPTION_KEY=<at-least-16-character-secret>
 ROVER_BACKEND_PORT=8080
 ROVER_BACKEND_HOST=127.0.0.1
@@ -59,9 +60,14 @@ ROVER_CORS_ORIGIN=https://console.example
 ROVER_LOGIN_MAX_ATTEMPTS=10
 ```
 
-Missing `DATABASE_URL` uses a local development default. Missing encryption
-key is allowed only in development and logs a warning; production fails fast.
-The API starts even when PostgreSQL is down and retries migrations every 15 s.
+`DATABASE_URL` should be the Neon **pooled** endpoint (application traffic);
+`DATABASE_URL_UNPOOLED` should be the **direct** endpoint and is used for schema
+migrations. If the direct variable is absent, migrations fall back to
+`DATABASE_URL`. Missing `DATABASE_URL` uses a local development default.
+Missing encryption key is allowed only in development and logs a warning;
+production fails fast. The API starts even when PostgreSQL is down and retries
+migrations every 15 s. Local `npm run dev:api` loads the root `.env.local`
+automatically (Node >= 22).
 
 See [`../../docs/dashboard.md`](../../docs/dashboard.md) and
 [`../../SECURITY.md`](../../SECURITY.md).

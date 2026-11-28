@@ -7,7 +7,7 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "npm run dev --workspace @rover/web",
@@ -19,5 +19,9 @@
     "test:api": "npm run test --workspace @rover/api",
     "start:api": "npm run start --workspace @rover/api",
     "check:api": "node --check apps/api/src/index.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11"
   }
 }

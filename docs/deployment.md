@@ -19,6 +19,32 @@ CORS or `SameSite=None` configuration is required.
 3. Keep it private. The API applies migrations automatically on boot and
    retries every 15 s if the database is not reachable yet.
 
+This repo also includes Neon CLI infrastructure-as-code:
+
+```powershell
+npm i -g neon@latest
+neon login
+neon init -y --org-id org-summer-butterfly-78450709 `
+  --project-id lively-night-23449643 --branch production --services postgres
+neon deploy
+```
+
+`neon init` links the project (`.neon`, gitignored), writes `neon.ts`, and
+pulls the branch env into the root `.env.local` (gitignored). `neon deploy`
+re-applies `neon.ts` and re-pulls env. The pulled variables are:
+
+```text
+DATABASE_URL              pooled — application queries
+DATABASE_URL_UNPOOLED     direct — schema migrations/DDL
+NEON_BRANCH, NEON_BRANCH_ID, NEON_FUNCTION_HOST_SUFFIX
+```
+
+The API uses `node-postgres` (`pg`), which is the right driver for a
+long-running Express service on Render. It reads `DATABASE_URL` for queries
+and `DATABASE_URL_UNPOOLED` for migrations, following Neon's pooled-vs-direct
+guidance. Local `npm run dev:api` / `npm run start:api` load `.env.local`
+automatically via Node's `--env-file-if-exists` flag (Node >= 22).
+
 ## 2. Render (API)
 
 Use the included `render.yaml` blueprint, or create a Web Service manually:
@@ -37,6 +63,7 @@ Set these environment variables in Render:
 | `NODE_ENV` | `production` |
 | `ROVER_BACKEND_HOST` | `0.0.0.0` (Render requires this) |
 | `DATABASE_URL` | the Neon pooled URL from step 1 |
+| `DATABASE_URL_UNPOOLED` | the Neon direct (no `-pooler`) URL, used for migrations |
 | `ROVER_BACKEND_ENCRYPTION_KEY` | generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
 | `ROVER_COOKIE_SECURE` | `1` |
 | `ROVER_COOKIE_SAMESITE` | `lax` |

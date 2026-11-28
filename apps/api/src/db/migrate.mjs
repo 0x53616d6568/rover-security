@@ -1,4 +1,4 @@
-import { markDatabaseReady, pool } from "./pool.mjs";
+import { markDatabaseReady, migrationPool } from "./pool.mjs";
 
 const MIGRATIONS = [
   `
@@ -29,7 +29,7 @@ const MIGRATIONS = [
 /** Apply the schema in order. Safe to run on every boot. */
 export async function migrate() {
   for (const statement of MIGRATIONS) {
-    await pool.query(statement);
+    await migrationPool.query(statement);
   }
   markDatabaseReady(true);
 }

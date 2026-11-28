@@ -57,3 +57,4 @@ dist/
 # Python tooling
 __pycache__/
 *.py[cod]
+.neon
