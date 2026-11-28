@@ -1,3 +1,5 @@
+import { Readable } from "node:stream";
+
 /**
  * Vercel serverless proxy for /api/*.
  *
@@ -80,5 +82,15 @@ export default async function handler(req, res) {
   const cookies = upstream.headers.getSetCookie?.() ?? [];
   if (cookies.length > 0) res.setHeader("set-cookie", cookies);
 
-  return res.send(Buffer.from(await upstream.arrayBuffer()));
+  // Stream the response. Buffering with arrayBuffer() would break SSE: the
+  // handler would never respond until the upstream closed the connection.
+  if (!upstream.body) return res.end();
+
+  const body = Readable.fromWeb(upstream.body);
+  body.on("error", (error) => {
+    if (res.headersSent) res.destroy(error);
+    else res.status(502).json({ ok: false, error: "Upstream stream failed." });
+  });
+  req.on("close", () => body.destroy());
+  return body.pipe(res);
 }

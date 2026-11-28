@@ -49,8 +49,8 @@ npm run test:api
 Environment variables:
 
 ```text
-DATABASE_URL=postgres://<user>:<password>@HOST-pooler.REGION.aws.neon.tech/rover_users?sslmode=require
-DATABASE_URL_UNPOOLED=postgres://<user>:<password>@HOST.REGION.aws.neon.tech/rover_users?sslmode=require
+DATABASE_URL=postgres://<user>:<password>@HOST-pooler.REGION.aws.neon.tech/rover_users?sslmode=verify-full
+DATABASE_URL_UNPOOLED=postgres://<user>:<password>@HOST.REGION.aws.neon.tech/rover_users?sslmode=verify-full
 ROVER_BACKEND_ENCRYPTION_KEY=<at-least-16-character-secret>
 ROVER_BACKEND_PORT=8080
 ROVER_BACKEND_HOST=127.0.0.1

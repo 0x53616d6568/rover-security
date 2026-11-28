@@ -55,9 +55,9 @@ function readCorsOrigins() {
 function readDatabaseSsl() {
   const explicit = process.env.ROVER_DATABASE_SSL;
   if (explicit !== undefined) return readBoolean("ROVER_DATABASE_SSL", false);
-  // Neon connection strings normally include ?sslmode=require.
+  // Prefer ?sslmode=verify-full; also accept the older require/verify-ca tokens.
   return [process.env.DATABASE_URL, process.env.DATABASE_URL_UNPOOLED].some((url) =>
-    /[?&]sslmode=require\b/i.test(url ?? ""),
+    /[?&]sslmode=(?:require|verify-ca|verify-full)\b/i.test(url ?? ""),
   );
 }
 

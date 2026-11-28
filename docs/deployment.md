@@ -24,7 +24,7 @@ same-origin and no CORS or `SameSite=None` configuration is required.
 1. Create a Neon project and a database named `rover_users`.
 2. Copy the **pooled** connection string from the Neon dashboard. It should
    look like:
-   `postgres://USER:PASSWORD@HOST-pooler.REGION.aws.neon.tech/rover_users?sslmode=require`
+   `postgres://USER:PASSWORD@HOST-pooler.REGION.aws.neon.tech/rover_users?sslmode=verify-full`
 3. Keep it private. The API applies migrations automatically on boot and
    retries every 15 s if the database is not reachable yet.
 
