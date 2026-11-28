@@ -48,6 +48,13 @@ and simulated readings are labelled and never replaced with a plausible
 number. Motion requires the command link plus an explicit arm; STOP is always
 available and there is no auto-resume.
 
+## Hosting on Vercel
+
+Set the Vercel **Root Directory** to `apps/web`. `apps/web/vercel.json` then
+provides the build settings and `apps/web/api/[...path].js` serves the
+same-origin `/api/*` proxy to the Render API. Set `ROVER_API_ORIGIN` in Vercel.
+See [`../../docs/deployment.md`](../../docs/deployment.md).
+
 ## Development
 
 From the repository root:

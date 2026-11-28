@@ -6,9 +6,9 @@ Browser ──► Vercel (static React app + /api proxy function)
                  └──► Render (Express API) ──► Neon PostgreSQL
 ```
 
-The browser only talks to its own Vercel origin. `api/[...path].js` forwards
-`/api/*` to the Render service, so the session cookie stays same-origin and no
-CORS or `SameSite=None` configuration is required.
+The browser only talks to its own Vercel origin. `apps/web/api/[...path].js`
+forwards `/api/*` to the Render service, so the session cookie stays
+same-origin and no CORS or `SameSite=None` configuration is required.
 
 ## 1. Neon (PostgreSQL)
 
@@ -78,8 +78,10 @@ to boot in production without `ROVER_BACKEND_ENCRYPTION_KEY`.
 
 ## 3. Vercel (web + proxy)
 
-1. Import the GitHub repository. Vercel will read `vercel.json`, which already
-   sets `npm ci`, `npm run build`, and `apps/web/dist` as the output.
+1. Import the GitHub repository and set **Root Directory** to `apps/web`.
+   Vercel then reads `apps/web/vercel.json`, which sets `npm ci`, `npm run build`,
+   and `dist` as the output directory (relative to `apps/web`). The proxy
+   function lives at `apps/web/api/[...path].js` and is served at `/api/*`.
 2. Add project environment variables:
    - `ROVER_API_ORIGIN` — the Render service URL, e.g.
      `https://roverx-api.onrender.com` (no trailing slash).
