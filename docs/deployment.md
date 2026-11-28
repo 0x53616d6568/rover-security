@@ -1,5 +1,14 @@
 # Deployment: Neon + Render + Vercel
 
+## Live routes
+
+| Purpose | URL |
+|---|---|
+| Production console | https://roverx.vercel.app |
+| Deployment console | https://roverx-rdtsq7s4o-lastrada.vercel.app |
+| API service | https://rover-security.onrender.com |
+| API / database health | https://rover-security.onrender.com/api/health |
+
 ```
 Browser ──► Vercel (static React app + /api proxy function)
                  │
@@ -83,8 +92,7 @@ to boot in production without `ROVER_BACKEND_ENCRYPTION_KEY`.
    and `dist` as the output directory (relative to `apps/web`). The proxy
    function lives at `apps/web/api/[...path].js` and is served at `/api/*`.
 2. Add project environment variables:
-   - `ROVER_API_ORIGIN` — the Render service URL, e.g.
-     `https://roverx-api.onrender.com` (no trailing slash).
+   - `ROVER_API_ORIGIN` — `https://rover-security.onrender.com` (no trailing slash).
    - All `VITE_*` values from `apps/web/.env.example` that you use, especially
      the two MQTT brokers. These are embedded at **build time**, so redeploy
      after changing them.
@@ -92,13 +100,14 @@ to boot in production without `ROVER_BACKEND_ENCRYPTION_KEY`.
    by the proxy function.
 
 If you prefer a direct cross-origin API instead of the proxy, set
-`VITE_API_BASE=https://roverx-api.onrender.com`, set
-`ROVER_CORS_ORIGIN=https://your-app.vercel.app` on Render, and change Render's
+`VITE_API_BASE=https://rover-security.onrender.com`, set
+`ROVER_CORS_ORIGIN=https://roverx.vercel.app` on Render, and change Render's
 `ROVER_COOKIE_SAMESITE` to `none`. Keep `ROVER_COOKIE_SECURE=1`.
 
 ## 4. Verify
 
-1. Open `https://your-app.vercel.app/api/health` — expect
+1. Open `https://rover-security.onrender.com/api/health` (or
+   `https://roverx.vercel.app/api/health` through the proxy) — expect
    `{"ok":true,"status":"ok","database":"connected"}`.
 2. Sign in with an owner account created through the API or the local console,
    bind a rover MAC, select it, and confirm the command link status.
