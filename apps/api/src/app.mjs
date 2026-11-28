@@ -9,6 +9,7 @@ import { errorHandler, notFound } from "./middleware/errors.mjs";
 import { securityHeaders } from "./middleware/security.mjs";
 import { authRouter } from "./routes/auth.mjs";
 import { healthRouter } from "./routes/health.mjs";
+import { linkRouter } from "./routes/link.mjs";
 import { roversRouter } from "./routes/rovers.mjs";
 import { usersRouter } from "./routes/users.mjs";
 
@@ -30,6 +31,7 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/users", usersRouter);
   app.use("/api/rover", roversRouter);
+  app.use("/api/link", linkRouter);
 
   // Kept for the original smoke checks, but never public and never leaks credentials.
   app.get(

@@ -66,6 +66,10 @@ export default async function handler(req, res) {
     });
   }
 
+  // fetch resolves on 4xx/5xx; forward the upstream status and body verbatim.
+  const upstreamFailed = !upstream.ok;
+  if (upstreamFailed) res.setHeader("X-Rover-Upstream-Error", "1");
+
   res.status(upstream.status);
   upstream.headers.forEach((value, key) => {
     if (HOP_BY_HOP.has(key) || key.toLowerCase() === "set-cookie") return;

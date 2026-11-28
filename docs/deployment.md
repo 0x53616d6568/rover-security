@@ -77,8 +77,13 @@ Set these environment variables in Render:
 | `ROVER_COOKIE_SECURE` | `1` |
 | `ROVER_COOKIE_SAMESITE` | `lax` |
 | `ROVER_CORS_ORIGIN` | leave empty when using the Vercel proxy |
+| `ROVER_MQTT_TELEMETRY_URL` / `_USER` / `_PASS` / `_TOPIC` | telemetry broker (subscribe-only) |
+| `ROVER_MQTT_COMMAND_URL` / `_USER` / `_PASS` / `_TOPIC` | command broker (publish-only) |
+| `ROVER_COMMAND_ACK_TIMEOUT_MS` | `500` |
 
-`PORT` is injected by Render; the API reads it automatically. The API refuses
+`PORT` is injected by Render; the API reads it automatically. Both MQTT
+connections are long-lived and owned by this service — the browser never
+receives broker credentials. The API refuses
 to boot in production without `ROVER_BACKEND_ENCRYPTION_KEY`.
 
 > Free Render services sleep after inactivity. The first request after a sleep
@@ -91,11 +96,10 @@ to boot in production without `ROVER_BACKEND_ENCRYPTION_KEY`.
    Vercel then reads `apps/web/vercel.json`, which sets `npm ci`, `npm run build`,
    and `dist` as the output directory (relative to `apps/web`). The proxy
    function lives at `apps/web/api/[...path].js` and is served at `/api/*`.
-2. Add project environment variables:
-   - `ROVER_API_ORIGIN` — `https://rover-security.onrender.com` (no trailing slash).
-   - All `VITE_*` values from `apps/web/.env.example` that you use, especially
-     the two MQTT brokers. These are embedded at **build time**, so redeploy
-     after changing them.
+ 2. Add the `ROVER_API_ORIGIN` environment variable �
+    `https://rover-security.onrender.com` (no trailing slash). There are no
+    MQTT variables in Vercel; the backend owns both brokers.
+
 3. Deploy. The console is served from the Vercel domain and `/api/*` is handled
    by the proxy function.
 
@@ -111,8 +115,9 @@ If you prefer a direct cross-origin API instead of the proxy, set
    `{"ok":true,"status":"ok","database":"connected"}`.
 2. Sign in with an owner account created through the API or the local console,
    bind a rover MAC, select it, and confirm the command link status.
-3. Confirm MQTT telemetry/command links from the browser console. The console
-   never invents values: missing or stale readings stay marked unavailable.
+ 3. Confirm the telemetry stream and command link from the console. The Render
+    API owns both MQTT connections; the console never sees broker credentials
+    and never invents values: missing or stale readings stay marked unavailable.
 
 ## Local development against the cloud API
 
@@ -133,9 +138,10 @@ Then run `npm run dev:api` and `npm run dev` from the repository root.
 
 - Never commit `.env.local`, database URLs, encryption keys, or broker
   credentials. `.env.example` files contain placeholders only.
-- The MQTT credentials are delivered to the browser bundle. Use a dedicated,
-  least-privilege broker user: subscribe-only for telemetry, publish-only for
-  commands.
+ - MQTT credentials live only in the Render API environment. The browser uses
+   `/api/link/stream` (SSE) and `/api/link/command`, so use dedicated
+   least-privilege broker users: subscribe-only for telemetry, publish-only for
+   commands.
 - A previously committed broker credential still exists in git history
   (`4c808f6`). Rotate it at the broker before going public.
 - The physical emergency stop remains independent of any hosted service.

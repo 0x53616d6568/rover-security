@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useReducer } from "react";
 
-import { DemoAdapter, MqttAdapter } from "../ble";
+import { BackendAdapter, DemoAdapter } from "../ble";
 import type { BleAdapter } from "../ble/types";
 import { clampAxis, encodeCommand, encodeWifi } from "../protocol/command";
 import { parseTelemetry } from "../protocol/telemetry";
@@ -38,7 +38,7 @@ export function useRover() {
       void previous.disconnect().catch(() => undefined);
     }
 
-    const adapter = state.demoMode ? new DemoAdapter() : new MqttAdapter();
+    const adapter = state.demoMode ? new DemoAdapter() : new BackendAdapter();
     adapterRef.current = adapter;
 
     dispatch({

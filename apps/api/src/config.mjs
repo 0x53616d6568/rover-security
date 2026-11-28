@@ -85,6 +85,21 @@ export const config = Object.freeze({
   sessionTtlMs: readInt("ROVER_SESSION_TTL_MS", 24 * 60 * 60 * 1000),
   corsOrigins,
   corsOrigin: corsOrigins.join(","),
+  mqtt: {
+    telemetry: {
+      url: process.env.ROVER_MQTT_TELEMETRY_URL ?? "",
+      user: process.env.ROVER_MQTT_TELEMETRY_USER ?? "",
+      pass: process.env.ROVER_MQTT_TELEMETRY_PASS ?? "",
+      topic: process.env.ROVER_MQTT_TELEMETRY_TOPIC ?? "rover/1/telemetry",
+    },
+    command: {
+      url: process.env.ROVER_MQTT_COMMAND_URL ?? "",
+      user: process.env.ROVER_MQTT_COMMAND_USER ?? "",
+      pass: process.env.ROVER_MQTT_COMMAND_PASS ?? "",
+      topic: process.env.ROVER_MQTT_COMMAND_TOPIC ?? "rover/1/command",
+    },
+    ackTimeoutMs: readInt("ROVER_COMMAND_ACK_TIMEOUT_MS", 500),
+  },
   loginWindowMs: 5 * 60 * 1000,
   loginMaxAttempts: readInt("ROVER_LOGIN_MAX_ATTEMPTS", 10),
 });

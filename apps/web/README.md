@@ -1,9 +1,10 @@
 # RoverX operator console (`apps/web`)
 
-Responsive browser console for the Phase 1 rover. Runs on a phone or a PC and
-uses two independent MQTT links: the telemetry broker is read-only and the
-command broker is publish-only. BLE remains available as an alternate local
-control path for bring-up and bench testing.
+Responsive browser console for the Phase 1 rover. Runs on a phone or a PC. The
+Render API owns two independent MQTT links: telemetry is relayed over a
+same-origin SSE stream and commands are validated/published server-side. BLE
+remains available as an alternate local control path for bring-up and bench
+testing.
 
 The console is a control surface, not a second safety controller. The ESP32
 owns authorization, command validation, motor output, timeouts, and stopping on
@@ -14,7 +15,7 @@ disconnect or fault. The physical motor cut-off is always independent.
 ```text
 src/
   app/          Rover hook + reducer (connection, safety, axes, events)
-  ble/          Web Bluetooth, MQTT, and demo adapters
+  ble/          Web Bluetooth, backend link, and demo adapters
   protocol/     Bounded command encoding and telemetry parsing
   features/
     auth/       Operator sign-in

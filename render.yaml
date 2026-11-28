@@ -25,3 +25,19 @@ services:
         sync: false
       - key: ROVER_CORS_ORIGIN
         sync: false
+      - key: ROVER_MQTT_TELEMETRY_URL
+        sync: false
+      - key: ROVER_MQTT_TELEMETRY_USER
+        sync: false
+      - key: ROVER_MQTT_TELEMETRY_PASS
+        sync: false
+      - key: ROVER_MQTT_TELEMETRY_TOPIC
+        sync: false
+      - key: ROVER_MQTT_COMMAND_URL
+        sync: false
+      - key: ROVER_MQTT_COMMAND_USER
+        sync: false
+      - key: ROVER_MQTT_COMMAND_PASS
+        sync: false
+      - key: ROVER_MQTT_COMMAND_TOPIC
+        sync: false
