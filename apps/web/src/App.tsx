@@ -122,16 +122,19 @@ export default function App() {
     );
   }
 
-  const commandTone = commandOnline
-    ? "live"
-    : state.connectionStatus === "connecting"
-      ? "warn"
-      : "danger";
-  const commandLabel = commandOnline
-    ? "CMD online"
-    : state.connectionStatus === "connecting"
-      ? "CMD connecting"
-      : "CMD offline";
+  let commandTone: "live" | "warn" | "danger" = "danger";
+  let commandLabel = "CMD offline";
+  if (commandOnline) {
+    commandTone = "live";
+    commandLabel = "CMD online";
+  } else if (state.connectionStatus === "connecting") {
+    commandTone = "warn";
+    commandLabel = "CMD connecting";
+  }
+
+  let safetyTone: "live" | "danger" | "neutral" = "neutral";
+  if (state.safetyState === "MANUAL") safetyTone = "live";
+  else if (state.safetyState === "FAULT") safetyTone = "danger";
 
   const screen = (() => {
     switch (tab) {
@@ -272,7 +275,7 @@ export default function App() {
             <div className="ml-auto flex items-center gap-1.5">
               <StatusPill tone={commandTone} label={commandLabel} title="Command MQTT link status" />
               <StatusPill
-                tone={state.safetyState === "MANUAL" ? "live" : state.safetyState === "FAULT" ? "danger" : "neutral"}
+                tone={safetyTone}
                 label={state.safetyState}
                 dot={false}
                 className="hidden xs:inline-flex"

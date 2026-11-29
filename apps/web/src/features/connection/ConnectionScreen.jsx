@@ -64,6 +64,23 @@ export default function ConnectionScreen({
   const telemetryAge = state.telemetry ? formatAge(state.telemetry.ageMs, state.telemetry.receivedAt) : "—";
   const armed = state.safetyState === "MANUAL";
 
+  let overallTone = "neutral";
+  if (connected) overallTone = "live";
+  else if (connecting) overallTone = "warn";
+  else if (errored) overallTone = "danger";
+
+  let overallDot = "bg-danger";
+  if (connected) overallDot = "bg-live";
+  else if (connecting) overallDot = "bg-accent";
+
+  let safetyTone = "neutral";
+  if (armed) safetyTone = "live";
+  else if (state.safetyState === "FAULT") safetyTone = "danger";
+
+  let connectLabel = "Connect";
+  if (connecting) connectLabel = "Connecting…";
+  else if (connected) connectLabel = "Disconnect";
+
   const sendWifiCredentials = async () => {
     if (!wifiSsid.trim() || !wifiPassword) {
       setWifiError("Enter both the WiFi SSID and password.");
@@ -89,14 +106,14 @@ export default function ConnectionScreen({
         meta={
           <>
             <StatusPill
-              tone={connected ? "live" : connecting ? "warn" : errored ? "danger" : "neutral"}
+              tone={overallTone}
               label={connected ? "Rover connected" : state.connectionStatus}
               pulse={connecting}
             />
             <StatusPill tone={commandLink.tone} label={`CMD ${commandLink.text}`} />
             <StatusPill tone={telemetryLink.tone} label={`TLM ${telemetryLink.text}`} />
             <StatusPill
-              tone={armed ? "live" : state.safetyState === "FAULT" ? "danger" : "neutral"}
+              tone={safetyTone}
               label={state.safetyState}
               dot={false}
             />
@@ -114,7 +131,7 @@ export default function ConnectionScreen({
               disabled={connecting}
             >
               <PlugZap size={13} />
-              {connecting ? "Connecting…" : connected ? "Disconnect" : "Connect"}
+              {connectLabel}
             </Button>
             <Button
               variant={armed ? "stop" : "live"}
@@ -133,7 +150,7 @@ export default function ConnectionScreen({
         <Panel className="p-4">
           <div className="micro-label">Overall link</div>
           <div className="mt-2 flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${connected ? "bg-live" : connecting ? "bg-accent" : "bg-danger"}`} />
+            <span className={`h-2 w-2 rounded-full ${overallDot}`} />
             <span className="text-sm font-medium text-ink">{state.connectionStatus}</span>
           </div>
         </Panel>
@@ -159,7 +176,7 @@ export default function ConnectionScreen({
           <div className="micro-label">Safety state</div>
           <div className="mt-2">
             <StatusPill
-              tone={armed ? "live" : state.safetyState === "FAULT" ? "danger" : "neutral"}
+              tone={safetyTone}
               label={state.safetyState}
               dot={false}
             />

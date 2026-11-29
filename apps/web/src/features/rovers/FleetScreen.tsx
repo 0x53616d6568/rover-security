@@ -42,6 +42,12 @@ const roleLabel: Record<UserRole, string> = {
   user: "User",
 };
 
+function roleTone(role: UserRole) {
+  if (role === "superadmin") return "warn" as const;
+  if (role === "admin") return "info" as const;
+  return "neutral" as const;
+}
+
 function shortId(id: string) {
   return id.length > 10 ? `${id.slice(0, 8)}…` : id;
 }
@@ -81,7 +87,7 @@ function UserRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="min-w-0 truncate text-sm font-medium text-ink">{user.name}</span>
-          <StatusPill tone={user.role === "superadmin" ? "warn" : user.role === "admin" ? "info" : "neutral"} label={roleLabel[user.role]} dot={false} />
+          <StatusPill tone={roleTone(user.role)} label={roleLabel[user.role]} dot={false} />
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
             {roverCount} rover{roverCount === 1 ? "" : "s"}
           </span>
@@ -150,6 +156,10 @@ function RoverCard({
   onOpen,
 }: RoverCardProps) {
   const active = rover.activeConnection || rover.connectionCount > 0;
+  let actionLabel = "View only";
+  if (driveable) {
+    actionLabel = connecting ? "Initialising link…" : "Click to open cockpit";
+  }
   return (
     <button
       type="button"
@@ -177,7 +187,7 @@ function RoverCard({
 
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
         <span className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
-          {driveable ? (connecting ? "Initialising link…" : "Click to open cockpit") : "View only"}
+          {actionLabel}
         </span>
         {driveable && <ArrowRight size={14} className="text-accent transition-transform group-hover:translate-x-0.5" />}
       </div>
@@ -334,7 +344,7 @@ export default function FleetScreen({
         description="Manage who can access the console, bind rovers to accounts, and open a live cockpit from the rover card itself."
         meta={
           <>
-            <StatusPill tone={isSuper ? "warn" : isManager ? "info" : "neutral"} label={roleLabel[auth.role]} dot={false} />
+            <StatusPill tone={roleTone(auth.role)} label={roleLabel[auth.role]} dot={false} />
             <StatusPill tone="neutral" label={`${visibleUsers.length} account${visibleUsers.length === 1 ? "" : "s"}`} dot={false} />
             <StatusPill tone="neutral" label={`${allRovers.length} rover${allRovers.length === 1 ? "" : "s"}`} dot={false} />
           </>
