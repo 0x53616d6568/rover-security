@@ -78,6 +78,11 @@ describe("encodeWifi", () => {
     expect(() => encodeWifi("HomeNet", "  ")).toThrow("non-empty");
   });
 
+  it("rejects commas so dashboard, API and firmware parse the same frame", () => {
+    expect(() => encodeWifi("Home,Net", "s3cret!")).toThrow("comma");
+    expect(() => encodeWifi("HomeNet", "s3,cret!")).toThrow("comma");
+  });
+
   it("rejects frames that exceed the firmware BLE frame limit", () => {
     expect(() => encodeWifi("A".repeat(40), "B".repeat(40))).toThrow("64-byte");
   });

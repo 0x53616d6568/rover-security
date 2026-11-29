@@ -91,6 +91,12 @@ export const config = Object.freeze({
       user: process.env.ROVER_MQTT_TELEMETRY_USER ?? "",
       pass: process.env.ROVER_MQTT_TELEMETRY_PASS ?? "",
       topic: process.env.ROVER_MQTT_TELEMETRY_TOPIC ?? "rover/1/telemetry",
+      availabilityTopic:
+        process.env.ROVER_MQTT_AVAILABILITY_TOPIC ??
+        (process.env.ROVER_MQTT_TELEMETRY_TOPIC ?? "rover/1/telemetry").replace(
+          /\/telemetry$/,
+          "/availability",
+        ),
     },
     command: {
       url: process.env.ROVER_MQTT_COMMAND_URL ?? "",

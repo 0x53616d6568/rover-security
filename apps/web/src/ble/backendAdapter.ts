@@ -11,6 +11,7 @@ export class BackendAdapter implements BleAdapter {
   private eventSource: EventSource | null = null;
   private telemetryConnected = false;
   private commandConnected = false;
+  private roverPresent?: boolean;
   private statusListeners = new Set<(raw: string, receivedAt: number) => void>();
   private connectionListeners = new Set<
     (connected: boolean, authorized: boolean, receivedAt: number) => void
@@ -33,6 +34,7 @@ export class BackendAdapter implements BleAdapter {
 
     this.telemetryConnected = false;
     this.commandConnected = false;
+    this.roverPresent = undefined;
     this.emitLinks();
     this.emitConnection();
 
@@ -44,6 +46,7 @@ export class BackendAdapter implements BleAdapter {
         const links = JSON.parse((event as MessageEvent).data) as LinkStates;
         this.telemetryConnected = Boolean(links.telemetry);
         this.commandConnected = Boolean(links.command);
+        this.roverPresent = links.rover;
         this.emitLinks();
         this.emitConnection();
       } catch {
@@ -61,6 +64,7 @@ export class BackendAdapter implements BleAdapter {
     source.onerror = () => {
       this.telemetryConnected = false;
       this.commandConnected = false;
+      this.roverPresent = undefined;
       this.emitLinks();
       this.emitConnection();
     };
@@ -75,6 +79,7 @@ export class BackendAdapter implements BleAdapter {
 
     this.telemetryConnected = false;
     this.commandConnected = false;
+    this.roverPresent = undefined;
     this.emitLinks();
     this.emitConnection();
   }
@@ -112,7 +117,11 @@ export class BackendAdapter implements BleAdapter {
   }
 
   private currentLinks(): LinkStates {
-    return { telemetry: this.telemetryConnected, command: this.commandConnected };
+    return {
+      telemetry: this.telemetryConnected,
+      command: this.commandConnected,
+      rover: this.roverPresent,
+    };
   }
 
   private waitForOpen(source: EventSource): Promise<void> {

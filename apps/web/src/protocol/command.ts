@@ -52,6 +52,9 @@ export function encodeWifi(ssid: string, password: string): string {
   if (!cleanSsid || !cleanPassword) {
     throw new Error("WiFi init requires a non-empty SSID and password.");
   }
+  if (cleanSsid.includes(",") || cleanPassword.includes(",")) {
+    throw new Error("WiFi SSID and password cannot contain a comma.");
+  }
   const frame = ["WIFI", cleanSsid, cleanPassword].join(",");
   if (frame.length > MAX_FRAME_LENGTH) {
     throw new Error(`WiFi init frame exceeds the ${MAX_FRAME_LENGTH}-byte frame limit.`);

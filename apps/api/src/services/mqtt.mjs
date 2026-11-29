@@ -4,7 +4,7 @@ import { config } from "../config.mjs";
 import { parseAck } from "../lib/command.mjs";
 
 const clients = { telemetry: null, command: null };
-const linkState = { telemetry: false, command: false };
+const linkState = { telemetry: false, command: false, rover: false };
 const sseClients = new Set();
 const ackWatchers = new Map();
 let started = false;
@@ -33,9 +33,12 @@ function createClient(kind) {
   client.on("connect", () => {
     linkState[kind] = true;
     if (kind === "telemetry") {
-      client.subscribe(settings.topic, { qos: 1 }, (error) => {
-        if (error) console.error("[mqtt] telemetry subscribe failed:", error.message);
-      });
+      client.subscribe(
+        [{ topic: settings.topic, qos: 1 }, { topic: settings.availabilityTopic, qos: 1 }],
+        (error) => {
+          if (error) console.error("[mqtt] telemetry subscribe failed:", error.message);
+        },
+      );
     }
     for (const res of sseClients) writeLinks(res);
   });
@@ -50,6 +53,11 @@ function createClient(kind) {
 
   if (kind === "telemetry") {
     client.on("message", (topic, payload) => {
+      if (topic === settings.availabilityTopic) {
+        linkState.rover = payload.toString() === "online";
+        for (const res of sseClients) writeLinks(res);
+        return;
+      }
       if (topic !== settings.topic) return;
       broadcastTelemetry(payload.toString());
     });
@@ -159,4 +167,5 @@ export function close() {
     clients[kind] = null;
     linkState[kind] = false;
   }
+  linkState.rover = false;
 }

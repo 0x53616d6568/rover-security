@@ -3,6 +3,8 @@ import type { ConnectionStatus } from "../protocol/types";
 export interface LinkStates {
   telemetry: boolean;
   command: boolean;
+  /** Rover LWT presence from the telemetry broker, when available. */
+  rover?: boolean;
 }
 
 export interface BleAdapter {

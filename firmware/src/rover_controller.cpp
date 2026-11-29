@@ -424,15 +424,17 @@ bool RoverController::acceptFrame(const String& rawFrame, uint32_t nowMs, const 
 }
 
 bool RoverController::handleWifiFrame(const String& frame, uint32_t nowMs) {
-  // Frame format: WIFI,<ssid>,<password>
-  const int separator = frame.indexOf(',', 5);  // first comma after "WIFI,"
-  if (separator < 0) {
-    Serial.println("[WIFI] REJECT_FORMAT: expected WIFI,<ssid>,<password>");
+  // Frame format: WIFI,<ssid>,<password>. A second comma is ambiguous and is
+  // rejected by the API and dashboard too, so all three sides agree.
+  const int separator = frame.indexOf(',', 5);
+  if (separator < 0 || frame.indexOf(',', separator + 1) >= 0) {
+    Serial.println("[WIFI] REJECT_FORMAT: expected WIFI,<ssid>,<password> with no extra commas");
     forceStop(SafetyState::SAFE_STOP, "WIFI_REJECT");
     return false;
   }
-  const String ssid = frame.substring(5, separator);
+  String ssid = frame.substring(5, separator);
   String password = frame.substring(separator + 1);
+  ssid.trim();
   password.trim();
   if (ssid.length() == 0 || password.length() == 0) {
     Serial.printf("[WIFI] REJECT_VALUE: empty ssid='%s' passLen=%d\n", ssid.c_str(), password.length());

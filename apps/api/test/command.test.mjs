@@ -38,6 +38,10 @@ test("accepts a WiFi provisioning frame", () => {
   });
 });
 
+test("rejects WiFi frames with an extra comma", () => {
+  assert.throws(() => validateFrame("WIFI,my,ssid,secret"), /no commas/);
+});
+
 test("extracts ACKs but ignores heartbeats", () => {
   assert.deepEqual(parseAck("STATE=MANUAL;EVENT=ACCEPTED;SEQ=12;VALID=1"), {
     sequence: 12,

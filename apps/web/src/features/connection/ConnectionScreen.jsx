@@ -77,6 +77,10 @@ export default function ConnectionScreen({
   if (armed) safetyTone = "live";
   else if (state.safetyState === "FAULT") safetyTone = "danger";
 
+  let roverPresence = "—";
+  if (state.links.rover === true) roverPresence = "online";
+  else if (state.links.rover === false) roverPresence = "offline";
+
   let connectLabel = "Connect";
   if (connecting) connectLabel = "Connecting…";
   else if (connected) connectLabel = "Disconnect";
@@ -285,6 +289,7 @@ export default function ConnectionScreen({
             {[
               ["Model", "TerraRover X1"],
               ["Selected rover", selectedRoverId ?? "None"],
+              ["Rover presence", roverPresence],
               ["Firmware", readText(raw, "FW", "unknown")],
               ["Last ACK", state.lastAck ? `${state.lastAck.event} #${state.lastAck.sequence}` : "—"],
               ["Telemetry age", telemetryAge],

@@ -15,7 +15,7 @@ export function validateFrame(frame) {
     const ssid = (parts[1] ?? "").trim();
     const password = (parts[2] ?? "").trim();
     if (parts.length !== 3 || !ssid || !password) {
-      throw new Error("WiFi frame requires an SSID and password.");
+      throw new Error("WiFi frame must be WIFI,<ssid>,<password> with no commas in either value.");
     }
     return { kind: "wifi", ssid };
   }

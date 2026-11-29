@@ -79,6 +79,7 @@ Integrate daily on a known-good build. First motor tests are with the wheels lif
 - [System architecture — UA dashboard](docs/system-architecture-ua.md)
 - [User management & fleet access](docs/user-management.md)
 - [ADR-001: Rover control loop and command authority](docs/adr/0001-rover-control-loop.md)
+- [Firmware ↔ console contract](docs/firmware-contract.md)
 - [Operator console: stack, structure, and UI design](apps/web/README.md)
 - [Management API: structure, auth, and environment](apps/api/README.md)
 - [Hosting on Neon, Render, and Vercel](docs/deployment.md)
