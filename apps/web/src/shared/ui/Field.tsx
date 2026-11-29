@@ -12,12 +12,12 @@ interface FieldProps {
 
 export function Field({ label, htmlFor, hint, children, className }: FieldProps) {
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="micro-label text-ink-muted">
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <label htmlFor={htmlFor} className="micro-label wrap-anywhere text-ink-muted">
         {label}
       </label>
       {children}
-      {hint && <p className="text-[11px] leading-relaxed text-ink-faint">{hint}</p>}
+      {hint && <p className="wrap-anywhere text-[11px] leading-relaxed text-ink-faint">{hint}</p>}
     </div>
   );
 }

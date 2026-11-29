@@ -48,13 +48,7 @@ export default function LoginScreen({ onLogin, isLoading }) {
         <section className="relative hidden flex-col justify-between border-r border-line px-10 py-12 lg:flex">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-accent/40 bg-accent-soft font-mono text-[11px] font-semibold text-accent">
-                RX
-              </span>
-              <div>
-                <div className="micro-label">ROVERX</div>
-                <div className="text-sm font-medium text-ink">Field operations</div>
-              </div>
+              <img src="/roverx-logo.svg" alt="RoverX" className="h-9 w-auto" />
             </div>
 
             <h1 className="mt-16 max-w-md text-4xl font-semibold leading-[1.08] tracking-tight text-ink">
@@ -90,9 +84,7 @@ export default function LoginScreen({ onLogin, isLoading }) {
         <section className="flex items-center justify-center px-5 py-10 sm:px-10">
           <div className="w-full max-w-sm">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-accent/40 bg-accent-soft font-mono text-[11px] font-semibold text-accent">
-                RX
-              </span>
+              <img src="/roverx-mark.svg" alt="" className="h-9 w-9 shrink-0" />
               <div>
                 <div className="micro-label">ROVERX</div>
                 <div className="text-sm font-medium text-ink">Rover console</div>

@@ -20,8 +20,6 @@ import {
   Field,
   Input,
   PageHeader,
-  Panel,
-  PanelHeader,
   StatusPill,
 } from "../../shared/ui";
 
@@ -79,10 +77,10 @@ function UserRow({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-line bg-bg-elevated p-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-line py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-ink">{user.name}</span>
+          <span className="min-w-0 truncate text-sm font-medium text-ink">{user.name}</span>
           <StatusPill tone={user.role === "superadmin" ? "warn" : user.role === "admin" ? "info" : "neutral"} label={roleLabel[user.role]} dot={false} />
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
             {roverCount} rover{roverCount === 1 ? "" : "s"}
@@ -92,10 +90,10 @@ function UserRow({
       </div>
 
       {canManage && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
           {editing ? (
             <>
-              <Input value={name} onChange={(event) => setName(event.target.value)} className="h-8 w-40 text-xs" />
+              <Input value={name} onChange={(event) => setName(event.target.value)} className="h-8 w-full text-xs sm:w-40" />
               <Button size="sm" variant="secondary" disabled={busy} onClick={() => void save()}>Save</Button>
               <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setName(user.name); }}>Cancel</Button>
             </>
@@ -161,24 +159,24 @@ function RoverCard({
         active ? "border-live-line bg-live-soft" : "border-line bg-surface-2 hover:border-line-strong hover:bg-surface-3"
       } ${driveable ? "cursor-pointer" : "cursor-default"}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <RadioTower size={15} className={active ? "text-live" : "text-ink-faint"} />
-          <span className="data-value text-sm text-ink">{rover.macMask}</span>
-          {selected && <StatusPill tone="live" label="Selected" />}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <RadioTower size={15} className={active ? "shrink-0 text-live" : "shrink-0 text-ink-faint"} />
+          <span className="data-value min-w-0 truncate text-sm text-ink">{rover.macMask}</span>
+          {selected && <StatusPill tone="live" label="Selected" className="shrink-0" />}
         </div>
-        <StatusPill tone={active ? "live" : "neutral"} label={active ? "Active" : "Idle"} />
+        <StatusPill tone={active ? "live" : "neutral"} label={active ? "Active" : "Idle"} className="shrink-0" />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint sm:grid-cols-4">
-        <span>Backend <span className={active ? "text-live" : "text-ink-muted"}>{active ? "active" : "idle"}</span></span>
-        <span>Links {rover.connectionCount}</span>
-        <span>Id {shortId(rover.roverId)}</span>
-        <span>For {ownerName}</span>
+      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[10px] uppercase leading-tight tracking-[0.08em] text-ink-faint sm:grid-cols-4">
+        <span className="min-w-0">Backend <span className={active ? "text-live" : "text-ink-muted"}>{active ? "active" : "idle"}</span></span>
+        <span className="min-w-0">Links {rover.connectionCount}</span>
+        <span className="min-w-0">Id {shortId(rover.roverId)}</span>
+        <span className="min-w-0 wrap-anywhere">For {ownerName}</span>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+        <span className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
           {driveable ? (connecting ? "Initialising link…" : "Click to open cockpit") : "View only"}
         </span>
         {driveable && <ArrowRight size={14} className="text-accent transition-transform group-hover:translate-x-0.5" />}
@@ -352,28 +350,28 @@ export default function FleetScreen({
       {errors.global && <p className="rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-xs text-danger">{errors.global}</p>}
 
       {isManager && (
-        <Panel>
-          <div className="p-4">
-            <PanelHeader
-              eyebrow={isSuper ? "Access control" : "Team"}
-              title={isSuper ? "Administrators & accounts" : "Managed users"}
-              description={
-                isSuper
-                  ? "Create administrators, promote or demote accounts, and remove access."
-                  : "Create the users who will drive your rovers. You can rename or remove them."
-              }
-            />
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <div className="micro-label">{isSuper ? "Access control" : "Team"}</div>
+            <h2 className="text-sm font-semibold leading-snug text-ink">
+              {isSuper ? "Administrators & accounts" : "Managed users"}
+            </h2>
+            <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
+              {isSuper
+                ? "Create administrators, promote or demote accounts, and remove access."
+                : "Create the users who will drive your rovers. You can rename or remove them."}
+            </p>
           </div>
 
-          <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
-            <Field label={isSuper ? "Account name" : "User name"} htmlFor="new-account-name">
+          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] sm:items-start">
+            <Field label={isSuper ? "Account name" : "User name"} htmlFor="new-account-name" className="min-w-0">
               <Input id="new-account-name" value={accountName} onChange={(event) => setAccountName(event.target.value)} />
             </Field>
-            <Field label="Password" htmlFor="new-account-password" hint="At least 8 characters.">
+            <Field label="Password" htmlFor="new-account-password" hint="At least 8 characters." className="min-w-0">
               <Input id="new-account-password" type="password" value={accountPassword} onChange={(event) => setAccountPassword(event.target.value)} />
             </Field>
             {isSuper && (
-              <Field label="Role" htmlFor="new-account-role">
+              <Field label="Role" htmlFor="new-account-role" className="min-w-0">
                 <select
                   id="new-account-role"
                   value={accountRole}
@@ -387,6 +385,7 @@ export default function FleetScreen({
             )}
             <Button
               variant="primary"
+              className="sm:mt-[21px]"
               disabled={busy === "create-account" || accountName.trim().length < 2 || accountPassword.length < 8}
               onClick={() => void createAccount()}
             >
@@ -394,9 +393,9 @@ export default function FleetScreen({
               {busy === "create-account" ? "Creating…" : "Create account"}
             </Button>
           </div>
-          {errors["create-account"] && <p className="px-4 pb-4 text-xs text-danger">{errors["create-account"]}</p>}
+          {errors["create-account"] && <p className="text-xs text-danger">{errors["create-account"]}</p>}
 
-          <div className="space-y-2 border-t border-line p-4">
+          <div className="border-t border-line">
             {accountRows.length === 0 ? (
               <EmptyState title="No managed accounts yet" description="Create an account above to start assigning rovers." />
             ) : (
@@ -415,16 +414,20 @@ export default function FleetScreen({
               ))
             )}
           </div>
-        </Panel>
+        </section>
       )}
 
       {isManager && manageableUsers.length > 0 && (
-        <Panel>
-          <div className="p-4">
-            <PanelHeader eyebrow="Assignment" title="Bind a rover" description="The MAC is encrypted by the API and shown masked. The assigned account is the only one allowed to drive it." />
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <div className="micro-label">Assignment</div>
+            <h2 className="text-sm font-semibold leading-snug text-ink">Bind a rover</h2>
+            <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
+              The MAC is encrypted by the API and shown masked. The assigned account is the only one allowed to drive it.
+            </p>
           </div>
-          <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <Field label="Assign to" htmlFor="assign-user">
+          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
+            <Field label="Assign to" htmlFor="assign-user" className="min-w-0">
               <select
                 id="assign-user"
                 value={targetUserId}
@@ -437,34 +440,38 @@ export default function FleetScreen({
                 ))}
               </select>
             </Field>
-            <Field label="MAC address" htmlFor="assign-mac" hint="AA:BB:CC:DD:EE:FF">
+            <Field label="MAC address" htmlFor="assign-mac" hint="AA:BB:CC:DD:EE:FF" className="min-w-0">
               <Input id="assign-mac" value={mac} onChange={(event) => setMac(event.target.value)} placeholder="AA:BB:CC:DD:EE:FF" className="font-mono" />
             </Field>
-            <Button variant="secondary" disabled={busy === "assign" || !targetUserId || !mac.trim()} onClick={() => void assignRover()}>
+            <Button variant="secondary" className="sm:mt-[21px]" disabled={busy === "assign" || !targetUserId || !mac.trim()} onClick={() => void assignRover()}>
               {busy === "assign" ? "Binding…" : "Add rover"}
             </Button>
           </div>
-          {errors.assign && <p className="px-4 pb-4 text-xs text-danger">{errors.assign}</p>}
-        </Panel>
+          {errors.assign && <p className="text-xs text-danger">{errors.assign}</p>}
+        </section>
       )}
 
-      <Panel>
-        <div className="p-4">
-          <PanelHeader
-            eyebrow="Live fleet"
-            title={isManager ? "All visible rovers" : "My rovers"}
-            description={isManager ? "Rover state for every account you can see. Only the assigned account can open the cockpit." : "Click a rover to initialise the command link and enter the cockpit."}
-            actions={
-              state.selectedRoverId ? (
-                <Button variant="secondary" size="sm" onClick={() => void disconnect()}>
-                  Close active link
-                </Button>
-              ) : undefined
-            }
-          />
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line pb-3">
+          <div className="min-w-0 space-y-1">
+            <div className="micro-label">Live fleet</div>
+            <h2 className="text-sm font-semibold leading-snug text-ink">
+              {isManager ? "All visible rovers" : "My rovers"}
+            </h2>
+            <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
+              {isManager
+                ? "Rover state for every account you can see. Only the assigned account can open the cockpit."
+                : "Click a rover to initialise the command link and enter the cockpit."}
+            </p>
+          </div>
+          {state.selectedRoverId && (
+            <Button variant="secondary" size="sm" onClick={() => void disconnect()}>
+              Close active link
+            </Button>
+          )}
         </div>
 
-        <div className="space-y-4 border-t border-line p-4">
+        <div className="space-y-4">
           {allRovers.length === 0 ? (
             <EmptyState title="No rovers bound yet" description={isManager ? "Bind a rover to an account above." : "An admin must assign a rover to your account."} />
           ) : (
@@ -473,13 +480,13 @@ export default function FleetScreen({
               if (rovers.length === 0) return null;
               return (
                 <div key={user.id} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="micro-label">{isManager ? user.name : "Assigned to you"}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">{rovers.length} rover{rovers.length === 1 ? "" : "s"}</span>
+                  <div className="flex min-w-0 items-center justify-between gap-3">
+                    <span className="micro-label min-w-0 truncate">{isManager ? user.name : "Assigned to you"}</span>
+                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">{rovers.length} rover{rovers.length === 1 ? "" : "s"}</span>
                   </div>
                   <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
                     {rovers.map((rover) => (
-                      <div key={rover.roverId} className="relative space-y-2">
+                      <div key={rover.roverId} className="space-y-2">
                         <RoverCard
                           rover={rover}
                           ownerName={user.name}
@@ -489,28 +496,30 @@ export default function FleetScreen({
                           error={errors[`open-${rover.roverId}`]}
                           onOpen={() => void openCockpit(rover)}
                         />
-                        {(rover.activeConnection || rover.connectionCount > 0) && rover.userId === auth.id && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="w-full"
-                            disabled={busy === `leave-${rover.roverId}`}
-                            onClick={() => void leaveCockpit(rover)}
-                          >
-                            Disconnect this rover
-                          </Button>
-                        )}
-                        {isManager && manageableUsers.some((candidate) => candidate.id === user.id) && (
-                          <button
-                            type="button"
-                            onClick={() => void unassignRover(user, rover)}
-                            disabled={busy === `unassign-${rover.roverId}`}
-                            className="absolute right-2 top-2 rounded-sm border border-line bg-bg p-1 text-ink-faint hover:text-danger"
-                            aria-label={`Unassign ${rover.macMask}`}
-                          >
-                            <Trash2 size={12} />
-                          </button>
-                        )}
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {isManager && manageableUsers.some((candidate) => candidate.id === user.id) && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busy === `unassign-${rover.roverId}`}
+                              onClick={() => void unassignRover(user, rover)}
+                              aria-label={`Unassign ${rover.macMask}`}
+                            >
+                              <Trash2 size={12} />
+                              Unassign
+                            </Button>
+                          )}
+                          {(rover.activeConnection || rover.connectionCount > 0) && rover.userId === auth.id && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={busy === `leave-${rover.roverId}`}
+                              onClick={() => void leaveCockpit(rover)}
+                            >
+                              Disconnect this rover
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -519,7 +528,7 @@ export default function FleetScreen({
             })
           )}
         </div>
-      </Panel>
+      </section>
     </div>
   );
 }

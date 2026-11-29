@@ -88,11 +88,20 @@ export function useRover() {
   const connect = useCallback(async (roverId?: string) => {
     const adapter = adapterRef.current;
     if (!adapter) return;
+    // Fail closed: a command session must always be tied to a selected binding.
+    const targetId = roverId ?? stateRef.current.selectedRoverId;
+    if (!targetId) {
+      dispatch({
+        type: "PUSH_EVENT",
+        event: createEvent("warn", "Select a rover in Fleet before connecting."),
+      });
+      return;
+    }
     // Ignore repeat clicks while the browser chooser/GATT handshake is running.
     if (stateRef.current.connectionStatus === "connecting") return;
-    dispatch({ type: "SELECT_ROVER", roverId });
+    dispatch({ type: "SELECT_ROVER", roverId: targetId });
     dispatch({ type: "SET_CONNECTION_STATUS", status: "connecting" });
-    console.info("[useRover] connect: adapter", adapter.id, roverId);
+    console.info("[useRover] connect: adapter", adapter.id, targetId);
     try {
       await adapter.connect();
     } catch (error) {
@@ -180,29 +189,32 @@ export function useRover() {
   const setAxes = useCallback(
     (forward: number, turn: number, active: boolean) => {
       const clamped = { forward: clampAxis(forward), turn: clampAxis(turn) };
-      dispatch({ type: "AXES_CHANGED", axes: clamped, active });
       const current = stateRef.current;
-      if (!active) {
-        if (current.safetyState === "MANUAL") {
-          const sequence = nextSequence();
-          void sendCommand({ sequence, arm: true, forward: 0, turn: 0, stop: false });
-        }
-        return;
-      }
-      if (current.safetyState === "MANUAL") {
+      const unchanged =
+        active === current.joystickActive &&
+        Math.abs(clamped.forward - current.axes.forward) < 0.01 &&
+        Math.abs(clamped.turn - current.axes.turn) < 0.01;
+      if (unchanged) return;
+
+      // Movement writes are owned by the cadence loop below. Releasing the
+      // stick sends one neutral frame immediately so motion stops at once.
+      dispatch({ type: "AXES_CHANGED", axes: clamped, active });
+      if (!active && current.safetyState === "MANUAL") {
         const sequence = nextSequence();
-        void sendCommand({ sequence, arm: true, forward: clamped.forward, turn: clamped.turn, stop: false });
+        void sendCommand({ sequence, arm: true, forward: 0, turn: 0, stop: false });
       }
     },
     [nextSequence, sendCommand],
   );
 
-  // Controlled command cadence while driving.
+  // Single cadence loop for the whole armed session. It carries live axes while
+  // driving and neutral keepalives while idle, so the firmware's 500 ms
+  // deadman timer never forces an unexpected SAFE_STOP mid-operation.
   useEffect(() => {
-    if (!state.joystickActive || state.safetyState !== "MANUAL") return;
+    if (state.safetyState !== "MANUAL") return;
     const id = window.setInterval(() => {
       const current = stateRef.current;
-      if (!current.joystickActive || current.safetyState !== "MANUAL") return;
+      if (current.safetyState !== "MANUAL") return;
       const sequence = nextSequence();
       const frameParams: CommandParams = {
         sequence,
@@ -223,7 +235,7 @@ export function useRover() {
         });
     }, 150);
     return () => window.clearInterval(id);
-  }, [nextSequence, state.joystickActive, state.safetyState]);
+  }, [nextSequence, state.safetyState]);
 
   const toggleDemo = useCallback(() => {
     dispatch({ type: "SET_DEMO_MODE", enabled: !stateRef.current.demoMode });

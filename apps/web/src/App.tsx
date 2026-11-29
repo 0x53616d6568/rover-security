@@ -160,6 +160,7 @@ export default function App() {
             disarm={disarm}
             sendWifi={sendWifi}
             selectedRoverId={selectedRoverId}
+            onNavigate={handleNavigate}
           />
         );
       case "telemetry":
@@ -177,9 +178,7 @@ export default function App() {
     <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-screen flex-col border-r border-line bg-bg-elevated/60 px-3 py-4 lg:flex">
         <div className="flex items-center gap-2.5 px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-accent/40 bg-accent-soft font-mono text-[11px] font-semibold text-accent">
-            RX
-          </span>
+          <img src="/roverx-mark.svg" alt="" className="h-9 w-9 shrink-0" />
           <div>
             <div className="micro-label">ROVERX</div>
             <div className="text-sm font-medium text-ink">Rover console</div>
@@ -257,9 +256,7 @@ export default function App() {
         <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
           <div className="flex h-14 items-center gap-3 px-4 lg:px-8">
             <div className="flex items-center gap-2 lg:hidden">
-              <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-accent/40 bg-accent-soft font-mono text-[10px] font-semibold text-accent">
-                RX
-              </span>
+              <img src="/roverx-mark.svg" alt="" className="h-8 w-8 shrink-0" />
               <div>
                 <div className="micro-label leading-none">ROVERX</div>
                 <div className="text-xs font-medium text-ink">{currentLabel}</div>

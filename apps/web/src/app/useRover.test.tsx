@@ -93,7 +93,8 @@ describe("useRover (demo transport)", () => {
 
     const sequenceBeforeReconnect = result.current.state.lastSequence;
     await act(async () => {
-      await result.current.connect();
+      // Reconnecting always targets a selected binding, as the Fleet UI does.
+      await result.current.connect("test-rover-id");
     });
 
     expect(result.current.state.connectionStatus).toBe("connected");
@@ -133,6 +134,31 @@ describe("useRover (demo transport)", () => {
       false,
     );
 
+    unmount();
+  });
+
+  it("refuses a command session when no rover is selected", async () => {
+    const { result } = renderHook(() => useRover());
+    await act(async () => {
+      await result.current.connect();
+    });
+    expect(result.current.state.connectionStatus).toBe("idle");
+    expect(result.current.state.events[0]?.message).toContain("Select a rover");
+  });
+
+  it("keeps an armed session alive while the joystick is idle", async () => {
+    const { result, unmount } = await connectDemo();
+    await act(async () => {
+      await result.current.arm();
+    });
+    const initial = result.current.state.lastSequence;
+
+    await waitFor(() => {
+      expect(result.current.state.lastSequence).toBeGreaterThan(initial);
+    }, { timeout: 2000 });
+
+    expect(result.current.state.safetyState).toBe("MANUAL");
+    expect(result.current.state.events.some((event) => event.message.includes("REJECT_SEQUENCE"))).toBe(false);
     unmount();
   });
 });

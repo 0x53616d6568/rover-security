@@ -22,11 +22,37 @@ export default function ConnectionScreen({
   disarm,
   sendWifi,
   selectedRoverId,
+  onNavigate,
 }) {
   const [wifiSsid, setWifiSsid] = useState("");
   const [wifiPassword, setWifiPassword] = useState("");
   const [wifiBusy, setWifiBusy] = useState(false);
   const [wifiError, setWifiError] = useState("");
+
+  if (!selectedRoverId) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Transport & authority"
+          title="Link"
+          description="The command link is opened from a selected rover binding."
+          meta={<StatusPill tone="danger" label="Locked" />}
+        />
+        <Panel className="p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <h2 className="text-base font-semibold leading-snug text-ink">No rover selected</h2>
+              <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
+                Select a rover in Fleet before opening the link. An unbound session must never hold
+                command authority.
+              </p>
+            </div>
+            <Button variant="primary" onClick={() => onNavigate?.("fleet")}>Open Fleet</Button>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
 
   const ready = connected && Boolean(selectedRoverId);
   const connecting = state.connectionStatus === "connecting";

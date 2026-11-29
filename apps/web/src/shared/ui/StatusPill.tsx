@@ -40,7 +40,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em]",
+        "inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-pill border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.1em]",
         tones[tone],
         className,
       )}
