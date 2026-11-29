@@ -47,7 +47,7 @@ The knowledge graph defines seven layers. They form a pipeline: **docs define th
 
 - `apps/web/src/ble/backendAdapter.ts` consumes the API's SSE telemetry endpoint and posts commands over HTTP; the API's `apps/api/src/services/mqtt.mjs` publishes those frames to MQTT and streams telemetry back.
 - `apps/web/src/protocol/*` and `apps/api/src/lib/command.mjs` implement the same text-frame grammar independently so the console and API agree byte-for-byte; the firmware re-validates frames on device.
-- `apps/web/api/[...path].js` is the Vercel same-origin proxy that lets the console reach the Render API without exposing broker credentials to the browser.
+- `apps/web/vercel.json` rewrites `/api/:path*` to the Render API so the console keeps same-origin API calls without exposing broker credentials.
 - The docs layer contains `documents` edges into the firmware, web, API, and root configuration, i.e. the written contracts precede the code.
 
 ---
@@ -173,7 +173,7 @@ Grouped by layer. Paths are relative to the repository root.
 - `src/styles/base.css` — Tailwind layers, IBM Plex fonts, dark theme, panel/reading/event styles, Leaflet overrides, reduced motion.
 - `src/styles/tokens.css` — Color palette, typography, radii, shadows, motion custom properties.
 - `index.html` — Dark-theme HTML entry mounting React into `#root`.
-- `api/[...path].js` — Vercel catch-all proxy to the upstream API, filtering hop-by-hop headers.
+- `vercel.json` — Web build commands, `dist` output, and the `/api/:path*` rewrite to Render.
 - `public/cockpit.html` — Standalone Three.js HUD with joystick/ARM/DISARM/ESTOP and `postMessage` bridge.
 - `public/manifest.webmanifest`, `public/sw.js` — PWA manifest and offline map-tile service worker.
 - `postcss.config.js`, `tailwind.config.js`, `vite.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `.env.example`, `package.json`, `README.md` — Build/test/type config and env template.
@@ -216,7 +216,7 @@ Grouped by layer. Paths are relative to the repository root.
 - `package.json` — npm workspaces (`apps/*`), Node >= 22, delegated dev/build/lint/test scripts, Neon dependencies.
 - `.env.example` — Root env template for Vercel console and Render API; warns never to commit secrets.
 - `render.yaml` — Render Blueprint for the API: build/start commands, health check, injected secrets with `sync: false`.
-- `vercel.json` — Web build commands, `dist` output, `/api` proxy function duration.
+- `vercel.json` — Web build commands, `dist` output, and `/api` rewrite (no serverless proxy function).
 - `neon.ts` — Neon branch policy: auth disabled, non-default branches expire after seven days.
 - `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md` — Contribution templates.
 

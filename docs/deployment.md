@@ -10,14 +10,16 @@
 | API / database health | https://rover-security.onrender.com/api/health |
 
 ```
-Browser ──► Vercel (static React app + /api proxy function)
+Browser ──► Vercel (static React app + /api rewrite)
                  │
                  └──► Render (Express API) ──► Neon PostgreSQL
 ```
 
-The browser only talks to its own Vercel origin. `apps/web/api/[...path].js`
-forwards `/api/*` to the Render service, so the session cookie stays
-same-origin and no CORS or `SameSite=None` configuration is required.
+The browser only talks to its own Vercel origin. A Vercel rewrite in
+`apps/web/vercel.json` forwards every `/api/*` path to the Render service, so
+the session cookie stays same-origin and no CORS or `SameSite=None`
+configuration is required. A serverless catch-all function was unreliable for
+multi-segment paths such as `/api/auth/me`, so it was replaced by the rewrite.
 
 ## 1. Neon (PostgreSQL)
 
@@ -76,7 +78,7 @@ Set these environment variables in Render:
 | `ROVER_BACKEND_ENCRYPTION_KEY` | generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
 | `ROVER_COOKIE_SECURE` | `1` |
 | `ROVER_COOKIE_SAMESITE` | `lax` |
-| `ROVER_CORS_ORIGIN` | leave empty when using the Vercel proxy |
+| `ROVER_CORS_ORIGIN` | leave empty when using the Vercel rewrite |
 | `ROVER_MQTT_TELEMETRY_URL` / `_USER` / `_PASS` / `_TOPIC` | telemetry broker (subscribe-only) |
 | `ROVER_MQTT_COMMAND_URL` / `_USER` / `_PASS` / `_TOPIC` | command broker (publish-only) |
 | `ROVER_COMMAND_ACK_TIMEOUT_MS` | `500` |
@@ -94,14 +96,13 @@ to boot in production without `ROVER_BACKEND_ENCRYPTION_KEY`.
 
 1. Import the GitHub repository and set **Root Directory** to `apps/web`.
    Vercel then reads `apps/web/vercel.json`, which sets `npm ci`, `npm run build`,
-   and `dist` as the output directory (relative to `apps/web`). The proxy
-   function lives at `apps/web/api/[...path].js` and is served at `/api/*`.
- 2. Add the `ROVER_API_ORIGIN` environment variable �
-    `https://rover-security.onrender.com` (no trailing slash). There are no
-    MQTT variables in Vercel; the backend owns both brokers.
+   `dist` as the output directory, and a rewrite from `/api/:path*` to
+   `https://rover-security.onrender.com/api/:path*`.
+2. No `ROVER_API_ORIGIN` or MQTT variables are needed in Vercel. The rewrite
+   targets Render directly, and the backend owns both MQTT brokers.
 
-3. Deploy. The console is served from the Vercel domain and `/api/*` is handled
-   by the proxy function.
+3. Deploy. The console is served from the Vercel domain and every `/api/*` path
+   is forwarded to Render by the rewrite.
 
 If you prefer a direct cross-origin API instead of the proxy, set
 `VITE_API_BASE=https://rover-security.onrender.com`, set
