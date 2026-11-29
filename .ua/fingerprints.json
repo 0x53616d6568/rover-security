@@ -1,16 +1,16 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "b7f145d05fa0534314321fb6c4f2fa424149aed4",
-  "generatedAt": "2026-11-28T23:25:00.731Z",
+  "gitCommitHash": "c96e97fcf6ab0e3f7065fcf528482e38cdd6805e",
+  "generatedAt": "2026-11-29T01:59:41.609Z",
   "files": {
     ".env.example": {
       "filePath": ".env.example",
-      "contentHash": "d100dc28bb7f07836c80e5a08b7e7e432ce6f8349ed2435d8f852fad5c90d05e",
+      "contentHash": "3861fd4af16b23aee325c1725bb27b0da16b58a2213f6f6b8e3987985e80ea0e",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 38,
+      "totalLines": 43,
       "hasStructuralAnalysis": false
     },
     ".github/ISSUE_TEMPLATE/task.yml": {
@@ -33,66 +33,6 @@
       "totalLines": 16,
       "hasStructuralAnalysis": false
     },
-    ".opencode/skills/embedded-systems/SKILL.md": {
-      "filePath": ".opencode/skills/embedded-systems/SKILL.md",
-      "contentHash": "fa8932a811ae93d67c861477a24733acc2e6deb829360f6442cc7384580088fe",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 177,
-      "hasStructuralAnalysis": false
-    },
-    ".opencode/skills/neon-postgres/SKILL.md": {
-      "filePath": ".opencode/skills/neon-postgres/SKILL.md",
-      "contentHash": "d928dcb4d71cef4ff2844271aec7012087311ffd3b424b890f13df29e2705c3a",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 140,
-      "hasStructuralAnalysis": false
-    },
-    ".opencode/skills/neon/SKILL.md": {
-      "filePath": ".opencode/skills/neon/SKILL.md",
-      "contentHash": "bee57e0fa1a82a2589c83d810afcc8b5a8ca891c33c03604ad8396b0772a20f9",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 129,
-      "hasStructuralAnalysis": false
-    },
-    ".opencode/skills/platformio/SKILL.md": {
-      "filePath": ".opencode/skills/platformio/SKILL.md",
-      "contentHash": "27b74701573ed146b031ee081664f657c6188f2438efae9ae116a2e11cad2998",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 462,
-      "hasStructuralAnalysis": false
-    },
-    ".opencode/skills/secure-code-guardian/SKILL.md": {
-      "filePath": ".opencode/skills/secure-code-guardian/SKILL.md",
-      "contentHash": "2d206d0acbd378d7c17f0a50f5d8bdd1847790e4c62f9eaf8f4995d67997bc85",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 197,
-      "hasStructuralAnalysis": false
-    },
-    ".opencode/skills/test-master/SKILL.md": {
-      "filePath": ".opencode/skills/test-master/SKILL.md",
-      "contentHash": "f7ee2fc109e09e0e40aac1ce70be8a2e558e0884e7615eeb3b1d8edfdb24264b",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 100,
-      "hasStructuralAnalysis": false
-    },
     "CONTRIBUTING.md": {
       "filePath": "CONTRIBUTING.md",
       "contentHash": "5bc5a2d3058dc99edcfe9d2b1c04460a15ee3a9586d5f1a002a2d1fca3061e0d",
@@ -105,12 +45,12 @@
     },
     "README.md": {
       "filePath": "README.md",
-      "contentHash": "e3b57e37246abcfb6c8274430424bc0927f5d03a9cfa3f79e9986e61e2740271",
+      "contentHash": "d99814c8297a768672914206cf01199dc003109eb09d71c48d8c0c0e7d8dbdd9",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 89,
+      "totalLines": 94,
       "hasStructuralAnalysis": false
     },
     "SECURITY.md": {
@@ -125,22 +65,22 @@
     },
     "apps/api/.env.example": {
       "filePath": "apps/api/.env.example",
-      "contentHash": "25afef4eb978bc7ce60a8aa69dd962538a8720d6e0d9b25a0641d32a8ebd7d8f",
+      "contentHash": "a42f10b097b9284bd85d54ae49c54603b74923b27d6070a7fd16c62801902940",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 44,
+      "totalLines": 46,
       "hasStructuralAnalysis": false
     },
     "apps/api/README.md": {
       "filePath": "apps/api/README.md",
-      "contentHash": "2dcb620ea42c662a8f26dfeeb0c0154b76d421b7778ed19e732c4ff10b894f10",
+      "contentHash": "75cbed660984caa011748715d3cf8e288f9b14de37a8307aecf6fc31d484105b",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 74,
+      "totalLines": 79,
       "hasStructuralAnalysis": false
     },
     "apps/api/package.json": {
@@ -256,7 +196,7 @@
     },
     "apps/api/src/config.mjs": {
       "filePath": "apps/api/src/config.mjs",
-      "contentHash": "9fd39b0c7339793e10cf02808e2e9bb8d214a5161c67a48a1a79bf312439224a",
+      "contentHash": "b91d40a6214540b1b07dd16231e5e8a5b9b4388268a26ade009b6744bc620c58",
       "functions": [
         {
           "name": "readInt",
@@ -314,12 +254,12 @@
       "exports": [
         "config"
       ],
-      "totalLines": 106,
+      "totalLines": 112,
       "hasStructuralAnalysis": true
     },
     "apps/api/src/db/migrate.mjs": {
       "filePath": "apps/api/src/db/migrate.mjs",
-      "contentHash": "4f2bac231b892bee7141aa16f12317aa362c3f53e3d987596b76969e05c117c3",
+      "contentHash": "b7e586a3f6e0f392cd18ec94f4ca338192110d5efaab206719c7442dc3b8ee79",
       "functions": [
         {
           "name": "migrate",
@@ -341,7 +281,7 @@
       "exports": [
         "migrate"
       ],
-      "totalLines": 36,
+      "totalLines": 47,
       "hasStructuralAnalysis": true
     },
     "apps/api/src/db/pool.mjs": {
@@ -458,7 +398,7 @@
     },
     "apps/api/src/lib/command.mjs": {
       "filePath": "apps/api/src/lib/command.mjs",
-      "contentHash": "0021e1e8e8c78bb94eb4019e006d16e35f714c23e03663aeb7e621f3c3802c67",
+      "contentHash": "d3c81769d1088f29bc124eee73313bb62de7ec7d0dcb691543c252f5d03feca9",
       "functions": [
         {
           "name": "validateFrame",
@@ -888,7 +828,7 @@
     },
     "apps/api/src/repositories/users.mjs": {
       "filePath": "apps/api/src/repositories/users.mjs",
-      "contentHash": "17203bff9e1cc7d9dda0d00b496253941932573c5ce1338224382f2e56dafd1b",
+      "contentHash": "c5bbbfa9aff13b9795f939ba8fc177f4e867eeda980cb45b99a89b0933e17b44",
       "functions": [
         {
           "name": "findUserById",
@@ -913,10 +853,34 @@
           "lineCount": 4
         },
         {
+          "name": "listUsersByManager",
+          "params": [
+            "managerId"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
           "name": "createUser",
           "params": [],
           "exported": true,
-          "lineCount": 7
+          "lineCount": 8
+        },
+        {
+          "name": "updateUser",
+          "params": [
+            "id"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "deleteUser",
+          "params": [
+            "id"
+          ],
+          "exported": true,
+          "lineCount": 3
         },
         {
           "name": "setActiveRover",
@@ -941,10 +905,13 @@
         "findUserById",
         "findUserByName",
         "listUsers",
+        "listUsersByManager",
         "createUser",
+        "updateUser",
+        "deleteUser",
         "setActiveRover"
       ],
-      "totalLines": 32,
+      "totalLines": 58,
       "hasStructuralAnalysis": true
     },
     "apps/api/src/routes/auth.mjs": {
@@ -1160,8 +1127,23 @@
     },
     "apps/api/src/routes/users.mjs": {
       "filePath": "apps/api/src/routes/users.mjs",
-      "contentHash": "5013eb559bfd52a07f9f0c012f398ea17da826782238d3797b64a3a2ea41ad5f",
-      "functions": [],
+      "contentHash": "62a40ab389ebc399d1234b71726ff9253f5bc87ea8d9181b7872c27c0c75441c",
+      "functions": [
+        {
+          "name": "forbidden",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "loadTarget",
+          "params": [
+            "req"
+          ],
+          "exported": false,
+          "lineCount": 5
+        }
+      ],
       "classes": [],
       "imports": [
         {
@@ -1201,11 +1183,32 @@
           ]
         },
         {
+          "source": "../services/authorization.mjs",
+          "specifiers": [
+            "canAssignRover",
+            "canChangeRole",
+            "canManageUser",
+            "canViewUser",
+            "isManager",
+            "roleForNewUser"
+          ]
+        },
+        {
+          "source": "../services/serializers.mjs",
+          "specifiers": [
+            "encryptMac",
+            "roverView",
+            "userView"
+          ]
+        },
+        {
           "source": "../repositories/users.mjs",
           "specifiers": [
             "createUser",
+            "deleteUser",
             "findUserById",
-            "listUsers"
+            "listUsers",
+            "updateUser"
           ]
         },
         {
@@ -1216,20 +1219,104 @@
             "listRoversForUser",
             "upsertRover"
           ]
-        },
-        {
-          "source": "../services/serializers.mjs",
-          "specifiers": [
-            "encryptMac",
-            "roverView",
-            "userView"
-          ]
         }
       ],
       "exports": [
         "usersRouter"
       ],
-      "totalLines": 104,
+      "totalLines": 197,
+      "hasStructuralAnalysis": true
+    },
+    "apps/api/src/services/authorization.mjs": {
+      "filePath": "apps/api/src/services/authorization.mjs",
+      "contentHash": "5683fc45e158cf16c1bf9ad2eb94d6a35db88d1727b61d87c777250d5e0a2c49",
+      "functions": [
+        {
+          "name": "roleOf",
+          "params": [
+            "actor"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "canViewUser",
+          "params": [
+            "actor",
+            "target"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "canManageUser",
+          "params": [
+            "actor",
+            "target"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "canAssignRover",
+          "params": [
+            "actor",
+            "target"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "canDriveRover",
+          "params": [
+            "actor",
+            "binding"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "roleForNewUser",
+          "params": [
+            "actor",
+            "requestedRole"
+          ],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "canChangeRole",
+          "params": [
+            "actor",
+            "target",
+            "newRole"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "isManager",
+          "params": [
+            "actor"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "ROLES",
+        "roleOf",
+        "canViewUser",
+        "canManageUser",
+        "canAssignRover",
+        "canDriveRover",
+        "roleForNewUser",
+        "canChangeRole",
+        "isManager"
+      ],
+      "totalLines": 76,
       "hasStructuralAnalysis": true
     },
     "apps/api/src/services/loginGuard.mjs": {
@@ -1290,7 +1377,7 @@
     },
     "apps/api/src/services/mqtt.mjs": {
       "filePath": "apps/api/src/services/mqtt.mjs",
-      "contentHash": "4bc8c503a1bedee780a167b6861c1be23ae64974eb204dd5f36debd156b2ec72",
+      "contentHash": "a6be3ba017432ae124873f751d1710c9e2cb1ec0dd93d6c88d44d6ef112d7db1",
       "functions": [
         {
           "name": "requireUrl",
@@ -1306,7 +1393,7 @@
             "kind"
           ],
           "exported": false,
-          "lineCount": 39
+          "lineCount": 47
         },
         {
           "name": "start",
@@ -1364,7 +1451,7 @@
           "name": "close",
           "params": [],
           "exported": true,
-          "lineCount": 12
+          "lineCount": 13
         }
       ],
       "classes": [],
@@ -1397,12 +1484,12 @@
         "broadcastTelemetry",
         "close"
       ],
-      "totalLines": 163,
+      "totalLines": 172,
       "hasStructuralAnalysis": true
     },
     "apps/api/src/services/serializers.mjs": {
       "filePath": "apps/api/src/services/serializers.mjs",
-      "contentHash": "6862612097ff677d0a8b2eefcfcb30ac133b668a4f3557e9e3215f7ba086cee2",
+      "contentHash": "c79cdb2a24ba16e8ceabca408c080e78e750e56e01db82eea2cf237ec7ca6b5d",
       "functions": [
         {
           "name": "userView",
@@ -1410,7 +1497,7 @@
             "row"
           ],
           "exported": true,
-          "lineCount": 9
+          "lineCount": 11
         },
         {
           "name": "roverView",
@@ -1450,7 +1537,7 @@
         "roverView",
         "encryptMac"
       ],
-      "totalLines": 38,
+      "totalLines": 40,
       "hasStructuralAnalysis": true
     },
     "apps/api/src/services/session.mjs": {
@@ -1512,9 +1599,43 @@
       "totalLines": 31,
       "hasStructuralAnalysis": true
     },
+    "apps/api/test/authorization.test.mjs": {
+      "filePath": "apps/api/test/authorization.test.mjs",
+      "contentHash": "0ca7c1aca8d6db682290e27801930a8b5ab85ff5f9858d7085ff70ff97056b1e",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:assert/strict",
+          "specifiers": [
+            "assert"
+          ]
+        },
+        {
+          "source": "node:test",
+          "specifiers": [
+            "test"
+          ]
+        },
+        {
+          "source": "../src/services/authorization.mjs",
+          "specifiers": [
+            "canAssignRover",
+            "canChangeRole",
+            "canDriveRover",
+            "canManageUser",
+            "canViewUser",
+            "roleForNewUser"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": true
+    },
     "apps/api/test/command.test.mjs": {
       "filePath": "apps/api/test/command.test.mjs",
-      "contentHash": "0980e1f3730fcd0781b3949d36d06eb304f9d83e578de549e7131d402ff74173",
+      "contentHash": "0b561c6603c2b49443bb517b6a1ba179781e0efac54ee40afdab988e21997603",
       "functions": [],
       "classes": [],
       "imports": [
@@ -1539,7 +1660,7 @@
         }
       ],
       "exports": [],
-      "totalLines": 49,
+      "totalLines": 53,
       "hasStructuralAnalysis": true
     },
     "apps/api/test/crypto.test.mjs": {
@@ -1579,7 +1700,7 @@
     },
     "apps/web/.env.example": {
       "filePath": "apps/web/.env.example",
-      "contentHash": "a8c84c62a2767bab1b50f58e2d79922cb55aa676bc2e2e08517589837758ead8",
+      "contentHash": "f56d601cb32f370a412a2229db81c79df4cd58213cb8ffa58078de38b9d0116a",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -1589,7 +1710,7 @@
     },
     "apps/web/README.md": {
       "filePath": "apps/web/README.md",
-      "contentHash": "257cf37e527174f13111f329e8866326c4bb534b3391d71b9ee0c2c62983aa2a",
+      "contentHash": "bef5a5be09cd8f85eb337b1fff3f1d43b4220cf42b88588c174784750919c554",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -1597,39 +1718,9 @@
       "totalLines": 89,
       "hasStructuralAnalysis": false
     },
-    "apps/web/api/[...path].js": {
-      "filePath": "apps/web/api/[...path].js",
-      "contentHash": "997921205f741545fe6b624d25d4a880ad303907526c550e877e96ad67eb15a4",
-      "functions": [
-        {
-          "name": "handler",
-          "params": [
-            "req",
-            "res"
-          ],
-          "exported": true,
-          "lineCount": 72
-        }
-      ],
-      "classes": [],
-      "imports": [
-        {
-          "source": "node:stream",
-          "specifiers": [
-            "Readable"
-          ]
-        }
-      ],
-      "exports": [
-        "config",
-        "handler"
-      ],
-      "totalLines": 97,
-      "hasStructuralAnalysis": true
-    },
     "apps/web/index.html": {
       "filePath": "apps/web/index.html",
-      "contentHash": "23317ee7f50df15f692156ae971231406e06625dd891d9a4650284ca0ddd02ed",
+      "contentHash": "7bd7b7336fbaed1357ec50b67e5f7c9a10af11d1da6ef776143e20beea18fdca",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -1659,22 +1750,22 @@
     },
     "apps/web/public/cockpit.html": {
       "filePath": "apps/web/public/cockpit.html",
-      "contentHash": "54861c1079e246a1443604357444baf35e0ab3cac6c92f40fa6afedb6e5b8b14",
+      "contentHash": "f20cb280dcfd340a35f984670cd1f92f2f5238ee41a5c5ea171cfe7bf97599e3",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 1554,
+      "totalLines": 1561,
       "hasStructuralAnalysis": false
     },
     "apps/web/public/manifest.webmanifest": {
       "filePath": "apps/web/public/manifest.webmanifest",
-      "contentHash": "f00354d8cdbef0a37c4525fe8b9058b69deb3e8f50ad209c229d945f1b780d85",
+      "contentHash": "db2ee4d46e0d08af4ac71ff32bc3f0b996fa0fc23c498f524eb899fde8bbd7eb",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 17,
+      "totalLines": 23,
       "hasStructuralAnalysis": false
     },
     "apps/web/public/sw.js": {
@@ -1689,7 +1780,7 @@
     },
     "apps/web/src/App.tsx": {
       "filePath": "apps/web/src/App.tsx",
-      "contentHash": "7b0a87e51180b028d3ee9d69624872dbbe7a77e05f17c9dc77e4e514e5e0dec9",
+      "contentHash": "7c75fb73d4d1165a15b2987d382f3200cacd397f08de5b9f213bd85a4f3e942a",
       "functions": [
         {
           "name": "isTabId",
@@ -1703,7 +1794,7 @@
           "name": "App",
           "params": [],
           "exported": true,
-          "lineCount": 313
+          "lineCount": 309
         }
       ],
       "classes": [],
@@ -1817,7 +1908,7 @@
       "exports": [
         "App"
       ],
-      "totalLines": 363,
+      "totalLines": 359,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/app/state.test.ts": {
@@ -1928,7 +2019,7 @@
     },
     "apps/web/src/app/useRover.test.tsx": {
       "filePath": "apps/web/src/app/useRover.test.tsx",
-      "contentHash": "f1fb6e20bab63ab5225b94675cf0a444dd7c3b066b7d9ba994a11061889eb1c4",
+      "contentHash": "c828c2b6c4ef226688acb76b6e6ee68d4069e24be2fdba064a38db0a6881e1b7",
       "functions": [
         {
           "name": "connectDemo",
@@ -1965,18 +2056,18 @@
         }
       ],
       "exports": [],
-      "totalLines": 139,
+      "totalLines": 165,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/app/useRover.ts": {
       "filePath": "apps/web/src/app/useRover.ts",
-      "contentHash": "8387f44bb19653d27074b7022b1b265587cc147aebaa3fdd9e55542447e7b989",
+      "contentHash": "35806eafa915db7bceb94be6af7c44f08d23974ea6b1c82cbdbd3dea12defb23",
       "functions": [
         {
           "name": "useRover",
           "params": [],
           "exported": true,
-          "lineCount": 235
+          "lineCount": 247
         }
       ],
       "classes": [],
@@ -2041,12 +2132,12 @@
       "exports": [
         "useRover"
       ],
-      "totalLines": 249,
+      "totalLines": 261,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/ble/backendAdapter.ts": {
       "filePath": "apps/web/src/ble/backendAdapter.ts",
-      "contentHash": "41857eca06bee0b346d20ccd47847c691d58f0e3bca9d91e588ab54b3514977c",
+      "contentHash": "d19c874840095acb77578e88f762ff30f7f520c28d7f59494ce7150c11a62e4e",
       "functions": [],
       "classes": [
         {
@@ -2070,12 +2161,13 @@
             "eventSource",
             "telemetryConnected",
             "commandConnected",
+            "roverPresent",
             "statusListeners",
             "connectionListeners",
             "linkListeners"
           ],
           "exported": true,
-          "lineCount": 150
+          "lineCount": 159
         }
       ],
       "imports": [
@@ -2090,7 +2182,7 @@
       "exports": [
         "BackendAdapter"
       ],
-      "totalLines": 158,
+      "totalLines": 167,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/ble/demoAdapter.test.ts": {
@@ -2203,7 +2295,7 @@
     },
     "apps/web/src/ble/types.ts": {
       "filePath": "apps/web/src/ble/types.ts",
-      "contentHash": "4fcdfb6222c40269ef3dee1961b84dd9af056613b469b4ab7a5b532eee81b141",
+      "contentHash": "ee630260d56fa2bf98ade839abe26800244dfc560c90e7e6e992dc958359c01e",
       "functions": [],
       "classes": [],
       "imports": [
@@ -2217,7 +2309,7 @@
       "exports": [
         "ConnectionStatus"
       ],
-      "totalLines": 22,
+      "totalLines": 24,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/ble/webBluetooth.test.ts": {
@@ -2316,13 +2408,13 @@
     },
     "apps/web/src/features/auth/LoginScreen.jsx": {
       "filePath": "apps/web/src/features/auth/LoginScreen.jsx",
-      "contentHash": "04bf3a844b25d51c00e1d08e5ca15059ca0a7c6746f2c1c90c29f792b8cc88f8",
+      "contentHash": "7c643e7aee26d7758cdca291b02087e55b5198ad8ae2daad270398a77ef95354",
       "functions": [
         {
           "name": "LoginScreen",
           "params": [],
           "exported": true,
-          "lineCount": 147
+          "lineCount": 139
         }
       ],
       "classes": [],
@@ -2355,7 +2447,7 @@
       "exports": [
         "LoginScreen"
       ],
-      "totalLines": 171,
+      "totalLines": 163,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/features/camera/CameraScreen.jsx": {
@@ -2404,7 +2496,7 @@
     },
     "apps/web/src/features/connection/ConnectionScreen.jsx": {
       "filePath": "apps/web/src/features/connection/ConnectionScreen.jsx",
-      "contentHash": "843f84caaa552526b730b12923976e580f5ea796fa2ef59586408c6eb10fd547",
+      "contentHash": "e25a134dc31dc9a6570de1665629f0385e83269de9179743fa15c402aaaa2c2b",
       "functions": [
         {
           "name": "linkState",
@@ -2420,7 +2512,7 @@
           "name": "ConnectionScreen",
           "params": [],
           "exported": true,
-          "lineCount": 246
+          "lineCount": 294
         }
       ],
       "classes": [],
@@ -2471,18 +2563,18 @@
       "exports": [
         "ConnectionScreen"
       ],
-      "totalLines": 261,
+      "totalLines": 309,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/features/control/CockpitScreen.jsx": {
       "filePath": "apps/web/src/features/control/CockpitScreen.jsx",
-      "contentHash": "b86223d3b89c4f8c022dc87719f7835d1e995c8884750b49dc61ee9006cd95ce",
+      "contentHash": "ed607f79e51981ace8a22e3947a15102fd93822a7d5f765c8627c220e35b4806",
       "functions": [
         {
           "name": "CockpitScreen",
           "params": [],
           "exported": true,
-          "lineCount": 191
+          "lineCount": 193
         }
       ],
       "classes": [],
@@ -2520,7 +2612,7 @@
       "exports": [
         "CockpitScreen"
       ],
-      "totalLines": 207,
+      "totalLines": 209,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/features/control/ControlScreen.jsx": {
@@ -2710,15 +2802,49 @@
       "totalLines": 136,
       "hasStructuralAnalysis": true
     },
-    "apps/web/src/features/rovers/FleetScreen.jsx": {
-      "filePath": "apps/web/src/features/rovers/FleetScreen.jsx",
-      "contentHash": "669dec17683fc510a41b3178dae27fc404495bb90353087ce553ab3cd9297235",
+    "apps/web/src/features/rovers/FleetScreen.tsx": {
+      "filePath": "apps/web/src/features/rovers/FleetScreen.tsx",
+      "contentHash": "b669a0b4f994d94a1b6c04a739abdc7aa6fd057d2ed360bfed2e5aee35a2fdf6",
       "functions": [
         {
+          "name": "roleTone",
+          "params": [
+            "role"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "shortId",
+          "params": [
+            "id"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "UserRow",
+          "params": [
+            "{\n  user,\n  roverCount,\n  canManage,\n  canRoleChange,\n  busy,\n  onRename,\n  onDelete,\n  onRoleChange,\n}"
+          ],
+          "exported": false,
+          "lineCount": 72
+        },
+        {
+          "name": "RoverCard",
+          "params": [
+            "{\n  rover,\n  ownerName,\n  driveable,\n  selected,\n  connecting,\n  error,\n  onOpen,\n}"
+          ],
+          "exported": false,
+          "lineCount": 50
+        },
+        {
           "name": "FleetScreen",
-          "params": [],
+          "params": [
+            "{\n  connect,\n  disconnect,\n  state,\n  auth,\n  onLogout,\n  onNavigate,\n}"
+          ],
           "exported": true,
-          "lineCount": 340
+          "lineCount": 345
         }
       ],
       "classes": [],
@@ -2735,6 +2861,7 @@
         {
           "source": "lucide-react",
           "specifiers": [
+            "ArrowRight",
             "LogOut",
             "Plus",
             "RadioTower",
@@ -2744,12 +2871,28 @@
         {
           "source": "./management",
           "specifiers": [
-            "addRover",
-            "addUser",
             "connectRover",
-            "deleteRover",
+            "createManagedUser",
+            "deleteManagedUser",
+            "disconnectRover",
             "getUsers",
-            "getUserRovers"
+            "getUserRovers",
+            "addRover",
+            "deleteRover",
+            "updateManagedUser"
+          ]
+        },
+        {
+          "source": "./managementTypes",
+          "specifiers": [
+            "ManagementUser",
+            "UserRole"
+          ]
+        },
+        {
+          "source": "./managementTypes",
+          "specifiers": [
+            "RoverBinding"
           ]
         },
         {
@@ -2760,8 +2903,6 @@
             "Field",
             "Input",
             "PageHeader",
-            "Panel",
-            "PanelHeader",
             "StatusPill"
           ]
         }
@@ -2769,12 +2910,12 @@
       "exports": [
         "FleetScreen"
       ],
-      "totalLines": 356,
+      "totalLines": 545,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/features/rovers/management.ts": {
       "filePath": "apps/web/src/features/rovers/management.ts",
-      "contentHash": "2ad8c6b8723a539ba8470e5fcb16b5132a26acb85fe33c79742b54befd7c1674",
+      "contentHash": "888b29f5503deae16bad722f828840b4405438e61258d941b314819d4982c26b",
       "functions": [
         {
           "name": "nowIso",
@@ -2787,7 +2928,7 @@
           "params": [],
           "returnType": "FallbackStore",
           "exported": false,
-          "lineCount": 13
+          "lineCount": 14
         },
         {
           "name": "fallbackStore",
@@ -2869,14 +3010,32 @@
           "lineCount": 8
         },
         {
-          "name": "addUser",
+          "name": "createManagedUser",
           "params": [
-            "name",
-            "password"
+            "input"
           ],
           "returnType": "Promise<ManagementUser>",
           "exported": true,
-          "lineCount": 20
+          "lineCount": 26
+        },
+        {
+          "name": "updateManagedUser",
+          "params": [
+            "id",
+            "patch"
+          ],
+          "returnType": "Promise<ManagementUser>",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "deleteManagedUser",
+          "params": [
+            "id"
+          ],
+          "returnType": "Promise<void>",
+          "exported": true,
+          "lineCount": 10
         },
         {
           "name": "loginUser",
@@ -2908,7 +3067,7 @@
             "userId"
           ],
           "exported": true,
-          "lineCount": 9
+          "lineCount": 15
         },
         {
           "name": "addRover",
@@ -2969,7 +3128,9 @@
       ],
       "exports": [
         "getUsers",
-        "addUser",
+        "createManagedUser",
+        "updateManagedUser",
+        "deleteManagedUser",
         "loginUser",
         "logoutUser",
         "getMe",
@@ -2980,17 +3141,17 @@
         "connectRover",
         "disconnectRover"
       ],
-      "totalLines": 268,
+      "totalLines": 321,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/features/rovers/managementTypes.ts": {
       "filePath": "apps/web/src/features/rovers/managementTypes.ts",
-      "contentHash": "24985b3da77e15b7de52be5364520cb47ade19feaa2dbbe2f43ad34cab2948a1",
+      "contentHash": "26864ff2195134f1544bfb423cef79c1ec1d25f660ea6a74c832015a6c669b7f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 19,
+      "totalLines": 23,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/features/telemetry/TelemetryScreen.jsx": {
@@ -3400,7 +3561,7 @@
     },
     "apps/web/src/protocol/command.test.ts": {
       "filePath": "apps/web/src/protocol/command.test.ts",
-      "contentHash": "3f41c78c18338e98aa4168b3ce98c21bda7a556aa90ee11be4750479dd89faf2",
+      "contentHash": "1489d369575a2f25db5a88b633edcf72d4bf00d7f71a929deaf5fab928cc2aa7",
       "functions": [],
       "classes": [],
       "imports": [
@@ -3423,12 +3584,12 @@
         }
       ],
       "exports": [],
-      "totalLines": 96,
+      "totalLines": 101,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/protocol/command.ts": {
       "filePath": "apps/web/src/protocol/command.ts",
-      "contentHash": "ac9a5ae48edf5065b5d2b6d79bb9ba439a322692157b7283ce43a93d5ea001f9",
+      "contentHash": "4aa872e1f8c285c7039247a006169b9113319a99e7d64f1bd047551215b21620",
       "functions": [
         {
           "name": "clamp",
@@ -3475,7 +3636,7 @@
           ],
           "returnType": "string",
           "exported": true,
-          "lineCount": 12
+          "lineCount": 15
         }
       ],
       "classes": [],
@@ -3494,7 +3655,7 @@
         "MAX_FRAME_LENGTH",
         "encodeWifi"
       ],
-      "totalLines": 60,
+      "totalLines": 63,
       "hasStructuralAnalysis": true
     },
     "apps/web/src/protocol/telemetry.test.ts": {
@@ -3744,7 +3905,7 @@
     },
     "apps/web/src/shared/ui/Field.tsx": {
       "filePath": "apps/web/src/shared/ui/Field.tsx",
-      "contentHash": "f9bb01783d55c347fac1539188fab3a437ed50e17ad97e84c8fa1fcadf2c6f12",
+      "contentHash": "90397956a37ab993b7483262cb7c191af611111f4a957d899b267663d73c4adc",
       "functions": [
         {
           "name": "Field",
@@ -3909,7 +4070,7 @@
     },
     "apps/web/src/shared/ui/StatusPill.tsx": {
       "filePath": "apps/web/src/shared/ui/StatusPill.tsx",
-      "contentHash": "8b3a8f16625a98552475f45d658bb893dc67f153eb8d70d4f1dfc95c7988137b",
+      "contentHash": "4c343826805645cfbc30055e5e0e7adcf33967114498e9cce988eeb224d43d31",
       "functions": [
         {
           "name": "StatusPill",
@@ -4025,12 +4186,12 @@
     },
     "apps/web/vercel.json": {
       "filePath": "apps/web/vercel.json",
-      "contentHash": "4e7c0b60c93328caeb8d02f86740804e6aafd61b4e2a42f207a1f3ed276b6a1e",
+      "contentHash": "51933cc5c5908a1526d5c902ab62f4dd3290ac1f90428b1e0b493cf34de7ac0b",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 12,
+      "totalLines": 13,
       "hasStructuralAnalysis": false
     },
     "apps/web/vite.config.ts": {
@@ -4116,6 +4277,16 @@
       "totalLines": 135,
       "hasStructuralAnalysis": false
     },
+    "docs/Phase 1 Rover – Illustrative System Overview.html": {
+      "filePath": "docs/Phase 1 Rover – Illustrative System Overview.html",
+      "contentHash": "62894e04d69c22bb9b5c974b079d056e061a421cc4fcde6ac28c0596652b04f1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 311,
+      "hasStructuralAnalysis": false
+    },
     "docs/Rover blueprint.md": {
       "filePath": "docs/Rover blueprint.md",
       "contentHash": "d821f63185ce2b9b699b1d5d19435a703163a1e13a905f978af0916cde1eba36",
@@ -4124,6 +4295,26 @@
       "imports": [],
       "exports": [],
       "totalLines": 61,
+      "hasStructuralAnalysis": false
+    },
+    "docs/UA_ONBOARDING.md": {
+      "filePath": "docs/UA_ONBOARDING.md",
+      "contentHash": "2a9a0aca98c537d2f32f78efd6b60ce8c1968035d6daceb0516b033ae04316af",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 251,
+      "hasStructuralAnalysis": false
+    },
+    "docs/adr/0001-rover-control-loop.md": {
+      "filePath": "docs/adr/0001-rover-control-loop.md",
+      "contentHash": "2aec92adb6e9c7fefd0e3f52fb47fa99942b201ef534e04002aeb7911798effa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 91,
       "hasStructuralAnalysis": false
     },
     "docs/ai-powered-broker-and-illogical-command-defense.md": {
@@ -4168,12 +4359,22 @@
     },
     "docs/deployment.md": {
       "filePath": "docs/deployment.md",
-      "contentHash": "1580ac54ef2d638336a3ef68842ac4e319f5453cb48fb3c24a23bb26f7a38830",
+      "contentHash": "99c5e1cf056a006ae3faae43c72be5c3db884b7af442b817bf993877a79fdfd4",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 148,
+      "totalLines": 149,
+      "hasStructuralAnalysis": false
+    },
+    "docs/firmware-contract.md": {
+      "filePath": "docs/firmware-contract.md",
+      "contentHash": "47ae3f3085f92e8312bc129e19e9a56e47971be7026d58f6a1e311570a9da36a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 107,
       "hasStructuralAnalysis": false
     },
     "docs/firmware-dashboard-todo.md": {
@@ -4224,6 +4425,16 @@
       "imports": [],
       "exports": [],
       "totalLines": 39,
+      "hasStructuralAnalysis": false
+    },
+    "docs/system-architecture-ua.md": {
+      "filePath": "docs/system-architecture-ua.md",
+      "contentHash": "f6b0cd62ac051373a3d119a3c272acc93e3be41014f6a5f4280f6c2ced4102a6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 120,
       "hasStructuralAnalysis": false
     },
     "docs/typst-source/.typst-build-plan.json": {
@@ -4304,6 +4515,16 @@
       "imports": [],
       "exports": [],
       "totalLines": 87,
+      "hasStructuralAnalysis": false
+    },
+    "docs/user-management.md": {
+      "filePath": "docs/user-management.md",
+      "contentHash": "4e906db5a57642c1112092a961a0fadc5cbed26e5cdb07cc6adc008212409200",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 86,
       "hasStructuralAnalysis": false
     },
     "docs/wiring-schematic.md": {
@@ -5396,7 +5617,7 @@
     },
     "firmware/src/rover_controller.cpp": {
       "filePath": "firmware/src/rover_controller.cpp",
-      "contentHash": "f762d57c765ebfde652c280309513f93cd5095322941b1ae9f6fb57fb1e46b96",
+      "contentHash": "5efb5cac17056ba62196146df4b617f6ee0af0d64c5ada633c7e5333ef046a7b",
       "functions": [
         {
           "name": "parseFloat",
@@ -5488,7 +5709,7 @@
           ],
           "returnType": "bool",
           "exported": true,
-          "lineCount": 32
+          "lineCount": 34
         },
         {
           "name": "onConnection",
@@ -5603,7 +5824,7 @@
         "handleFrame",
         "handleConnection"
       ],
-      "totalLines": 493,
+      "totalLines": 495,
       "hasStructuralAnalysis": true
     },
     "firmware/src/safety_state.cpp": {
@@ -5807,12 +6028,12 @@
     },
     "package.json": {
       "filePath": "package.json",
-      "contentHash": "040fca6aa33b51a68be457b8fe72551102f1ab92efa5fba6f0e3cf53349375e8",
+      "contentHash": "e71f3983d32ce37e2159454eecb4a16df497fa3bdf685864a4f77afd5e577655",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 28,
+      "totalLines": 29,
       "hasStructuralAnalysis": false
     },
     "render.yaml": {
@@ -5824,6 +6045,35 @@
       "exports": [],
       "totalLines": 44,
       "hasStructuralAnalysis": false
+    },
+    "scripts/bootstrap-admin.mjs": {
+      "filePath": "scripts/bootstrap-admin.mjs",
+      "contentHash": "c578c816e86086f9354d74961cde4e8c8e19db84bf75e7d7a41b288ef2354134",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:crypto",
+          "specifiers": [
+            "crypto"
+          ]
+        },
+        {
+          "source": "pg",
+          "specifiers": [
+            "pg"
+          ]
+        },
+        {
+          "source": "../apps/api/src/lib/crypto.mjs",
+          "specifiers": [
+            "hashPassword"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
     },
     "security-model/README.md": {
       "filePath": "security-model/README.md",

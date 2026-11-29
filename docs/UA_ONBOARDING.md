@@ -2,9 +2,9 @@
 
 # RoverX Security — Onboarding Guide
 
-> **Freshness note.** This guide is generated from the repository knowledge graph in `.ua/knowledge-graph.json`, produced at commit `b7f145d`. The current HEAD is `1d7de9a`; the only project-scoped change since the graph was built is `.gitignore` (plus generated `.ua/` artifacts). Content is therefore effectively current, but re-run `/understand` after substantive source changes to refresh it.
+> **Freshness note.** This guide and `.ua/knowledge-graph.json` were generated from the source tree at commit `c96e97f` (full hash `c96e97fcf6ab0e3f7065fcf528482e38cdd6805e`). The only later changes are the generated artifacts themselves and this guide, so no application source has drifted since analysis. Re-run `/understand` after substantive source changes to refresh the graph and this guide.
 
-> **Scope note.** RoverX is a security-research baseline and supervised demonstration, not a hardened product. Several documents describe *planned* defenses or *concept* hardware; this guide labels those as such rather than treating them as implemented guarantees.
+> **Scope note.** RoverX is a security-research baseline and supervised demonstration, not a hardened product. Several documents describe *planned* defenses or *concept* hardware; this guide labels those as such rather than treating them as implemented guarantees. In particular, firmware MQTT TLS currently uses `setInsecure()` pending hardware CA validation — see [Known gaps](#known-gaps-and-planned-defenses).
 
 ---
 
@@ -13,237 +13,233 @@
 | Field | Value |
 | --- | --- |
 | Repository / graph name | `roverx-security` |
-| Languages | C, C++, CSS, HTML, JavaScript, JSON, Markdown, PlantUML (puml), Python, TypeScript, Typst, YAML, plus config/webmanifest/txt |
+| Graph produced | 2026-11-29 at commit `c96e97f` (= HEAD) |
+| Graph size | 400 nodes (113 file, 221 function, 30 document, 18 class, 18 config), 818 edges, 10 layers, 15 tour steps |
+| Languages | C, C++, CSS, HTML, JavaScript, JSON, Markdown, PlantUML (`puml`), Python, TypeScript, Typst, YAML, plus config/webmanifest/txt |
 | Frameworks / tooling | Express, React, Vite, Tailwind CSS, Vitest; also PlatformIO, NimBLE, TinyGPSPlus, PubSubClient, Leaflet, Three.js, Neon/PostgreSQL, pytest |
 
-**Description (from project metadata):** *"RoverX is a security research repository containing ESP32 rover firmware, an operator web console, and a management API for owner, session, and device binding."* The graph also warns that the project has over 100 source files, so analysis is best approached layer by layer.
+**Description (from project metadata):** *"RoverX is a security research repository containing ESP32 rover firmware, an operator web console, and a management API for owner, session, and device binding."* The graph warns the project has over 100 source files, so analysis is best approached layer by layer.
 
-**What the project actually is:** a Phase 1 planning-and-demonstration baseline for a supervised, one-week rover project. The confirmed scope is **BLE-only manual control with a single ESP32 as the sole motion authority**; autonomous navigation and waypoints are explicitly out of scope. The repository contains four executable layers plus documentation and test suites:
+**What the project actually is.** `README.md` is the Phase 1 planning baseline — a supervised, one-week rover demonstration, explicitly *not* a finished firmware, phone app, or dashboard, with behavior to be verified on hardware (`CONTRIBUTING.md`). The implemented contract has since evolved: `docs/adr/0001-rover-control-loop.md` (accepted 2026-11-29) defines a **backend-owned MQTT control loop** with an SSE telemetry stream, while BLE remains a local manual transport. Autonomous navigation and waypoints remain out of scope (`docs/navigation.md`). The executable surfaces are:
 
-- **Operator console** (`apps/web`) — React/Vite PWA for driving, telemetry, fleet management, and connection setup.
-- **Management API** (`apps/api`) — Express service for owners, sessions, rover bindings, MQTT command relay, and telemetry streaming.
-- **Rover firmware** (`firmware/`) — PlatformIO C++ for the real ESP32 rover; `firmware2/` is a separate attacker-side ESP32 used for BLE enumeration exercises.
+- **Management API** (`apps/api`) — Express service for identity, rover bindings, MQTT command publishing with ACK guard, and SSE telemetry/link streaming.
+- **Operator console** (`apps/web`) — React/Vite PWA with a Fleet-first entry flow, driving cockpit, telemetry cards, and interchangeable transport adapters.
+- **Rover firmware** (`firmware/`) — PlatformIO C++ for the primary ESP32 rover; `firmware2/` is a separate read-only BLE scanner used for enumeration exercises.
 - **Security model** (`security-model/`) — Python simulator and windowed feature extractor for researching illogical-command defenses, explicitly offline and hardware-unvalidated.
 
-The root `package.json` declares an npm `apps/*` workspace with Node >= 22; deployment spans Vercel (web + same-origin proxy), Render (API), and Neon PostgreSQL, with MQTT handled by the API.
+The root `package.json` declares an npm `apps/*` workspace with Node >= 22. Deployment spans Vercel (web + same-origin `/api/:path*` rewrite), Render (API and both MQTT broker clients), and Neon PostgreSQL.
 
 ---
 
 ## 2. Architecture Layers
 
-The knowledge graph defines seven layers. They form a pipeline: **docs define the contract → web console encodes commands → adapters choose a transport → API/MQTT or BLE carries frames → firmware validates and drives motors → telemetry flows back to the console**, while the Python layer experiments with defenses offline.
+The fresh graph defines **10 layers**. They form a pipeline: **docs define the contract → console encodes commands → adapters choose a transport → the API publishes over MQTT (or BLE writes locally) → firmware validates and drives motors → telemetry flows back through the API's SSE stream → Python experiments with defenses offline**.
 
-| Layer | Purpose | Key entry points |
+| Layer | Purpose (from graph) | Key files |
 | --- | --- | --- |
-| **Management API** | Express backend for owner authentication, session/device binding, rover command relay over MQTT, HTTP routes, middleware, and PostgreSQL repositories. | `apps/api/src/app.mjs`, `apps/api/src/index.mjs` |
-| **Operator Web Console** | React/Vite console with driver-assistance screens, BLE/backend/demo adapters, telemetry protocol, UI kit, styles, and a serverless API proxy. | `apps/web/src/main.tsx`, `apps/web/src/App.tsx`, `apps/web/src/app/useRover.ts` |
-| **ESP32 Rover Firmware** | PlatformIO C++ for the primary rover (`firmware/`) and the firmware2 variant (`firmware2/`): controller, drive, BLE control, GPS, MQTT link, safety state. | `firmware/src/main.cpp`, `firmware/src/rover_controller.cpp` |
-| **Security Model & Simulation** | Python safety-model and driving simulator: derives features from command frames and validates illogical-action defenses offline. | `security-model/sim/simulate_driving.py`, `security-model/rover_guard/features.py` |
-| **Security Research Documentation** | Architecture notes, threat models, attack write-ups, UML misuse/abuse cases, Typst report sources, and editorial skill guides. | `README.md`, `docs/mqtt-architecture.md`, `docs/attack-types.md` |
-| **Configuration & Build** | Environment templates, package manifests, TypeScript/Vite/Tailwind/PlatformIO settings, Render descriptor, Neon helper. | `package.json`, `.env.example`, `render.yaml`, `firmware/platformio.ini` |
-| **Test Suites** | API crypto/command tests, web protocol/BLE/state tests, and the Python simulator test suite. | `apps/api/test/crypto.test.mjs`, `apps/web/src/protocol/command.test.ts`, `security-model/tests/test_simulation_and_features.py` |
+| **API Layer** | Express HTTP surface of the management API: application assembly, server bootstrap, route definitions, and authentication/security/error-handling middleware. | `apps/api/src/app.mjs`, `apps/api/src/index.mjs`, `apps/api/src/middleware/{auth,errors,security}.mjs`, `apps/api/src/routes/{auth,health,link,rovers,users}.mjs` |
+| **API Core & Data Layer** | Business services, repositories, the Postgres pool and migrations, and shared crypto/HTTP/command helpers, plus environment-driven configuration. | `apps/api/src/config.mjs`, `apps/api/src/db/{migrate,pool}.mjs`, `apps/api/src/lib/{command,crypto,http}.mjs`, `apps/api/src/repositories/{rovers,users}.mjs`, `apps/api/src/services/{authorization,loginGuard,mqtt,serializers,session}.mjs` |
+| **Operator Console UI** | React screens and components for the console, including telemetry and control panels, shared UI widgets, app shell, styles, and static PWA assets. | `apps/web/src/main.tsx`, `apps/web/src/App.tsx`, `apps/web/src/features/{rovers,control,telemetry,connection}/*`, `apps/web/src/shared/ui/*`, `apps/web/src/styles/{base,tokens}.css`, `apps/web/public/cockpit.html` |
+| **Web Runtime & Protocol Layer** | Client-side state/hooks, BLE transport adapters (backend, Web Bluetooth, demo), and shared command/telemetry protocol definitions. | `apps/web/src/app/{state.ts,useRover.ts}`, `apps/web/src/ble/{types,backendAdapter,webBluetooth,demoAdapter,index}.*`, `apps/web/src/protocol/{command,telemetry,types}.*` |
+| **Utility & Tooling Layer** | Cross-cutting helpers such as class-name and telemetry-parsing utilities, plus the one-off administrator bootstrap script. | `apps/web/src/shared/lib/{cn.ts,readings.js}`, `scripts/bootstrap-admin.mjs` |
+| **ESP32 Firmware** | C/C++ firmware for the main rover controller and auxiliary ESP32-CAM auditing sketch, with headers, implementations, and entry points. | `firmware/src/{main,rover_controller,ble_control,mqtt_link,drive,gps_module,safety_state}.cpp`, `firmware/include/*.h`, `firmware2/src/main.cpp` |
+| **Security Model & Simulation** | Python package that decodes rover command frames into validation features and generates seeded synthetic driving command streams for the security dataset. | `security-model/rover_guard/{features,config}.py`, `security-model/sim/simulate_driving.py` |
+| **Test Layer** | Unit and integration tests covering API crypto/authorization, web state/hooks/protocol and BLE adapters, and the Python simulation/feature pipeline. | `apps/api/test/*.test.mjs`, `apps/web/src/{app,ble,protocol}/*.test.*`, `security-model/tests/test_simulation_and_features.py` |
+| **Configuration & Build** | Workspace manifests, env templates, TypeScript/Vite/Tailwind/Vitest build settings, Render/Vercel deployment configs, PlatformIO project files, and the Neon branch policy. | `package.json`, `.env.example`, `apps/{api,web}/package.json`, `render.yaml`, `apps/web/vercel.json`, `firmware{2,}/platformio.ini`, `neon.ts`, `docs/typst-source/.typst-*.json` |
+| **Documentation** | README and security/team policies, architecture and firmware guides, threat-model diagrams, ADRs, attack write-ups, and Typst report sources. | `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/adr/0001-rover-control-loop.md`, `docs/{firmware-contract,mqtt-architecture,user-management,deployment,attack-types}.md`, `docs/typst-source/*` |
 
 **Cross-layer wiring worth knowing:**
 
-- `apps/web/src/ble/backendAdapter.ts` consumes the API's SSE telemetry endpoint and posts commands over HTTP; the API's `apps/api/src/services/mqtt.mjs` publishes those frames to MQTT and streams telemetry back.
-- `apps/web/src/protocol/*` and `apps/api/src/lib/command.mjs` implement the same text-frame grammar independently so the console and API agree byte-for-byte; the firmware re-validates frames on device.
-- `apps/web/vercel.json` rewrites `/api/:path*` to the Render API so the console keeps same-origin API calls without exposing broker credentials.
-- The docs layer contains `documents` edges into the firmware, web, API, and root configuration, i.e. the written contracts precede the code.
+- `apps/web/src/ble/backendAdapter.ts` consumes the API's SSE telemetry/link stream and posts commands to `/api/link/command`; `apps/api/src/services/mqtt.mjs` publishes those frames to the command broker and streams telemetry back to SSE clients.
+- The text-frame grammar is implemented independently in `apps/web/src/protocol/command.ts`, `apps/api/src/lib/command.mjs`, and the firmware's `acceptFrame` — all three must agree byte-for-byte.
+- `apps/web/vercel.json` rewrites `/api/:path*` to the Render API so browser calls stay same-origin and broker credentials never reach the bundle.
+- The docs layer has `documents` edges into firmware, web, API, and root configuration: the written contracts precede the code.
 
 ---
 
 ## 3. Key Concepts
 
-**One protocol, three transports.** The `BleAdapter` interface (`apps/web/src/ble/types.ts`) is satisfied structurally by `webBluetooth.ts` (real GATT), `demoAdapter.ts` (synthetic telemetry, no hardware), and `backendAdapter.ts` (HTTP commands + SSE telemetry). `useRover.ts` selects among them, so the same UI runs against hardware, simulation, or the management backend.
+**Backend-owned MQTT with SSE telemetry.** ADR-001 puts both long-lived broker clients in the Render API. The browser uses same-origin `/api/link/stream` (SSE) and `/api/link/command`; broker credentials never enter the bundle. `useRover.ts` drives a 150 ms armed command loop through `BackendAdapter`, while `services/mqtt.mjs` publishes validated frames with ACK watchers and broadcasts telemetry to SSE clients. Browser-direct MQTT was explicitly rejected because it exposes command credentials and cannot enforce per-owner authority.
 
-**Text-frame command/telemetry contract.** Commands and Wi-Fi credentials are serialized as pipe-delimited ASCII frames with version, sequence, arm flag, clamped forward/turn axes, and stop flag (`apps/web/src/protocol/command.ts`), mirrored by strict token/range/length validation and ACK parsing in the API (`apps/api/src/lib/command.mjs`). Telemetry frames are parsed back into typed fields with explicit validity tokens (`apps/web/src/protocol/telemetry.ts`, `types.ts`). Clamping and validation at both ends keep malformed or out-of-range commands away from motors.
+**Rover LWT presence.** The firmware registers an MQTT last-will-and-testament on `rover/1/availability`: `offline` on abnormal disconnect and a retained `online` on connect. The API subscribes to that topic and includes rover presence in its SSE `links` event; the console surfaces it as **Rover presence**. Presence is distinct from command-link state and never grants drive authority by itself.
 
-**Split MQTT planes and dead-man behavior.** Architecture docs (`docs/mqtt-architecture.md`, `docs/connectivity.md`) define separate publish-only telemetry and subscribe-only command brokers with their own credentials, topic/payload conventions, and dead-man timeout. The firmware's `mqtt_link.cpp` and the API's `mqtt.mjs` realize the two planes; the API tracks ACKs with timeouts and broadcasts telemetry to SSE clients.
+**Comma-rejected WiFi frames.** Wi-Fi provisioning uses `WIFI,<ssid>,<password>`. SSID and password are trimmed and **may not contain a comma**: extra commas are rejected by the web encoder (`protocol/command.ts`), the API validator (`lib/command.mjs`), and the firmware parser (`rover_controller.cpp`). A valid frame stores credentials in NVS, restarts networking, and forces `DISARMED`; credential changes are refused while `MANUAL` or `FAULT`.
 
-**Safety state machine.** `safety_state.h` defines `BOOT_SAFE`, `DISARMED`, `MANUAL`, `SAFE_STOP`, and `FAULT`. `rover_controller.cpp` validates frame structure, sequence, authorization, and current state before applying commands; command timeouts and failsafe paths drive the rover to a safe state. The web console gates motion by connection state and `MANUAL` mode, with Space as emergency stop.
+**150 ms cadence, 500 ms deadman and ACK timeout.** While `safetyState === MANUAL`, the client publishes a bounded frame every 150 ms — idle means a neutral keepalive, not silence — and releasing the joystick sends one immediate neutral frame. STOP and disarm are explicit and end the loop. Firmware falls back to `SAFE_STOP` after 500 ms without a command (`board::COMMAND_TIMEOUT_MS`); the API emits `SAFE_STOP` telemetry with `EVENT=COMMAND_TIMEOUT` if no ACK arrives within 500 ms (`ROVER_COMMAND_ACK_TIMEOUT_MS`). Sequences are allocated synchronously by the client and must be strictly increasing; replayed or malformed frames are rejected on device.
 
-**Honest telemetry.** `docs/dashboard.md` and `apps/web/src/shared/lib/readings.js` distinguish *unavailable*, *invalid*, *stale*, and *simulated* readings. UI cards (`TelemetryCard`, `Metric`, `validityTone`) deliberately show placeholders instead of inventing values; missing GPS, IMU, or camera data is labelled.
+**Telemetry validity tokens.** Every periodic frame carries `VALID` plus per-sensor tokens (`SENSOR_DATA`, `GPS_VALIDITY`, `HEADING_VALIDITY`, `BATTERY_VALIDITY`, `ENV_VALIDITY`, `IMU_VALIDITY`, `PRESSURE_VALIDITY`, `WIND_VALIDITY`, `CAMERA_VALIDITY`, `STORAGE_VALIDITY`). `parseTelemetry` validates safety state, sequence, and validity tokens; `readings.js` coerces fields and maps validity to UI tones. Uninstrumented sensors are sent as the literal `unavailable`, never as `0` or a fabricated plausible value (`docs/firmware-contract.md`, `docs/dashboard.md`).
 
-**Identity, crypto, and ownership.** `apps/api/src/lib/crypto.mjs` centralizes MAC normalization/encryption (AES-GCM), scrypt password hashing with random salt and constant-time comparison, and HMAC-SHA256 signed expiring session tokens. `services/session.mjs` issues/verifies cookies, `middleware/auth.mjs` resolves them (strict or optional), `services/loginGuard.mjs` throttles failed logins, and route helpers such as `ownedBinding` enforce per-user rover ownership.
+**Fleet-first rover selection.** The Link tab is locked until a rover is selected and `connect()` without a rover id is rejected. The Fleet tab is the single entry point to a drive session: clicking your own rover card calls `/api/rover/connect`, initializes the selected transport, and navigates explicitly to the cockpit; there is no automatic tab switch on connection state, and the cockpit's back action returns to Fleet. Disconnected rovers keep controls disabled.
 
-**Reduce-driven UI state.** `apps/web/src/app/state.ts` holds a bounded event log and actions for connection, telemetry, safety, commands, links, and errors; `useRover.ts` turns protocol frames into state and user-visible events.
+**Three-tier RBAC.** `docs/user-management.md` and `services/authorization.mjs` define **superadmin → admin → user**, stored via `users.created_by`. Only the bootstrap script can create the first superadmin, and additional superadmins cannot be granted through the API. Managers can create/manage users and bind rovers but **cannot drive someone else's rover**: `canDriveRover` grants authority only to the binding owner. Role changes are superadmin-only; only the binding owner may call `/api/rover/connect` or `disconnect`. Identity is carried by HMAC-signed expiring `HttpOnly`/`SameSite=Lax` cookies; passwords use per-user scrypt salts; MAC addresses are AES-GCM encrypted at rest and masked in responses.
 
-**Offline/demo fallbacks.** `apps/web/src/features/rovers/management.ts` mirrors API calls into a `localStorage` fallback store so fleet management works without a backend; `public/sw.js` caches map tiles for offline use. These are demo affordances, not data-authority features.
+**One protocol, three transports.** `BleAdapter` is satisfied structurally by `webBluetooth.ts` (real GATT), `demoAdapter.ts` (synthetic telemetry), and `backendAdapter.ts` (HTTP commands + SSE). `useRover.ts` selects among them so the same UI works against hardware, simulation, or the management backend.
 
-**Browser bridge and HMR.** `public/cockpit.html` is a standalone Three.js HUD that exchanges commands/state with the React parent via `postMessage`; `vite.config.ts` adds a plugin that broadcasts an HMR event so the iframe reloads without dropping the MQTT session. `CockpitScreen.jsx` hosts that iframe.
+**Safety state machine.** `safety_state.h` defines `BOOT_SAFE`, `DISARMED`, `MANUAL`, `SAFE_STOP`, and `FAULT`, mapped to stable serializable names by `safety_state.cpp`. `rover_controller.cpp` validates frame structure, bounds, sequence, source authorization, and current state before engaging motors; reconnect always lands in `DISARMED` with `EVENT=CONNECTED_REARM_REQUIRED`, and motion never resumes automatically. The console gates motion on connection and `MANUAL` state, with a software STOP (also sent on `visibilitychange`) that does not replace the physical cut-off.
 
-**Planned vs implemented defenses.** `docs/ai-powered-broker-and-illogical-command-defense.md` specifies a layered heuristic/kinematic/ML broker with signed `SHIFT_BROKER` migration frames — a design, not shipped code. `security-model/README.md` marks all generator output as **SIMULATED with no hardware validation**, and `security-model/data/sim/README.md` forbids feeding simulated CSV into detector training. UML abuse/misuse cases and the audit findings likewise record requirements and risks, not verified guarantees.
+**Identity, crypto, and ownership.** `lib/crypto.mjs` centralizes MAC normalization/derivation/masking, AES-GCM MAC encryption, scrypt password hashing, and HMAC-signed session tokens; `services/session.mjs` issues/verifies cookies; `middleware/auth.mjs` resolves them; `services/loginGuard.mjs` applies per-IP/per-name exponential backoff; `ownedBinding` enforces per-user rover ownership in the routers.
 
-**Attacker-side material is part of the repo.** `firmware2/src/main.cpp` is an ESP32 that scans for the ROVERX peripheral, connects unpaired, and enumerates GATT; `manual mode firmware security/` holds read-only procedures and a static audit. `docs/attack-types.md` indexes BLE GATT enumeration, illogical MQTT injection, and ESP32 flash/NVS credential recovery with status and mitigations.
+**Reduce-driven UI state.** `apps/web/src/app/state.ts` holds a bounded event log and a pure reducer for connection, telemetry, command, link, and error actions; `useRover.ts` turns frames into state and user-visible events.
+
+**Offline/demo fallbacks.** `features/rovers/management.ts` mirrors API calls into a `localStorage` fallback store so fleet management works without a backend; `public/sw.js` caches OpenStreetMap tiles only. These are demo affordances, not data-authority features.
+
+**Browser bridge and HMR.** `public/cockpit.html` is a standalone Three.js HUD exchanging ARM/STOP/AXES and state with React via `postMessage`; `vite.config.ts` hot-reloads the iframe without dropping the MQTT session. This is a second UI surface with its own trust boundary.
+
+**Known gaps and planned defenses.** `docs/firmware-contract.md` records that `MqttLink` uses `setInsecure()` for TLS: the Let's Encrypt CA must be pinned before production, and the 2026-11-09 audit flags MQTT TLS identity verification as a finding. `docs/ai-powered-broker-and-illogical-command-defense.md` specifies a layered heuristic/kinematic/ML broker with signed `SHIFT_BROKER` migration frames — a design, not shipped code. `security-model/README.md` marks all generated data as **SIMULATED with no hardware validation**, and `data/sim/README.md` forbids feeding simulated CSV into detector training. UML abuse/misuse cases and audit findings record requirements and risks, not verified guarantees.
+
+**Attacker-side material is part of the repo.** `firmware2/src/main.cpp` scans for the `ROVERX` advertisement, connects unpaired, enumerates GATT characteristics, and reads readable ones without writes. `manual mode firmware security/` holds the black-box procedure and a static audit; `docs/attack-types.md` indexes BLE GATT enumeration, illogical MQTT injection, and ESP32 flash/NVS credential recovery.
 
 ---
 
 ## 4. Guided Tour
 
-Follow the graph's recommended 15-step learning path:
+The graph's recommended learning path, in order (15 steps):
 
-1. **Project Overview** — `README.md`. Start here: Phase 1 scope, npm workspace layout (`apps/web`, `apps/api`), BLE-only manual control with a single ESP32, five-day milestones, and team responsibilities.
-2. **Workspace & Configuration** — `package.json`, `.env.example`. See how the workspaces are wired and where secrets (database URLs, encryption key, cookie/CORS policy, MQTT broker credentials) are expected to come from. Never commit real values.
-3. **Connectivity & Architecture Docs** — `docs/mqtt-architecture.md`, `docs/connectivity.md`, `docs/dashboard.md`. Learn the split command/telemetry planes, BLE fallback, dead-man timeout, topic/payload conventions, and telemetry data-quality rules *before* reading code.
-4. **Shared Command & Telemetry Protocol** — `apps/web/src/protocol/command.ts`, `types.ts`, `telemetry.ts`, `apps/api/src/lib/command.mjs`. The contract becomes concrete: framing, clamping, safety validation, parsing, and ACKs.
-5. **Web Console Bootstrap** — `apps/web/src/main.tsx`, `App.tsx`. React root plus the high-fan-out shell that wires auth, the rover hook, tabs, and feature screens.
-6. **Rover State & Hook** — `apps/web/src/app/useRover.ts`, `state.ts`. The central hook and reducer: connection state, telemetry subscriptions, safety heartbeats, command callbacks, bounded event log.
-7. **Interchangeable BLE Adapters** — `apps/web/src/ble/types.ts`, `webBluetooth.ts`, `demoAdapter.ts`, `backendAdapter.ts`. Understand structural typing: any object with the required methods satisfies `BleAdapter` without an `implements` clause.
-8. **API Composition & Entry Point** — `apps/api/src/app.mjs`, `index.mjs`. Express factory and process lifecycle: MQTT startup, migration retry, readiness-gated listener, graceful shutdown.
-9. **Identity, Crypto & Sessions** — `apps/api/src/lib/crypto.mjs`, `services/session.mjs`, `middleware/auth.mjs`, `services/loginGuard.mjs`. The API's highest fan-in/fan-out cluster; HMAC token lesson and scrypt password protection.
-10. **Persistence Layer** — `apps/api/src/db/pool.mjs`, `repositories/rovers.mjs`, `repositories/users.mjs`. Connection pools, owner/rover lookup, upserts, and connection-state updates.
-11. **MQTT Command Relay & Telemetry** — `apps/api/src/services/mqtt.mjs`, `routes/link.mjs`. Dual broker clients, link state, command publishing with ACK tracking, and SSE telemetry — the server-side realization of step 3.
-12. **ESP32 Rover Firmware** — `firmware/src/main.cpp`, `rover_controller.cpp`, `ble_control.cpp`, `include/board_config.h`. Entry point → controller → NimBLE GATT server, with compile-time pin/UUID/version constants in one header.
-13. **Security Model & Simulation** — `security-model/rover_guard/features.py`, `security-model/sim/simulate_driving.py`, `security-model/README.md`. Reproducible synthetic command streams and 14-feature window extraction; outputs explicitly simulated.
-14. **Threat Model & Attack Workbench** — `docs/attack-types.md`, `docs/ai-powered-broker-and-illogical-command-defense.md`, `attacks/esp32-firmware-extraction/README.md`, `firmware2/src/main.cpp`. Connect the simulator to concrete adversaries; distinguish planned from implemented defenses.
-15. **Deployment & Build** — `render.yaml`, `apps/web/vercel.json`, `firmware/platformio.ini`, `docs/deployment.md`. How the pieces ship across Neon, Render, Vercel, and PlatformIO, with post-deploy verification.
+1. **Project Overview and Scope** — `README.md`, `CONTRIBUTING.md`. The Phase 1 planning baseline: a supervised one-week demonstration, not finished firmware, phone app, or dashboard; npm workspace layout (`apps/web`, `apps/api`), BLE-only manual scope with one main ESP32 plus auxiliary ESP32-CAM, five-day safety-driven schedule, and the rule that behavior must be verified on hardware before being claimed.
+2. **Control Loop and Wire Contract** — `docs/adr/0001-rover-control-loop.md`, `docs/firmware-contract.md`, `docs/connectivity.md`. Anchor on the contracts before implementations: backend-owned MQTT, 150 ms armed cadence, fail-closed owner authority, server-side ACK guard, pipe-delimited frames, topics, sequence handling, telemetry fields, and loss-of-control behavior.
+3. **Workspaces and Configuration** — `package.json`, `apps/api/package.json`, `apps/web/package.json`, `.env.example`. Node >= 22, centralized dev/build/lint/test scripts, ESM API entry point, React/Vite/Vitest toolchain, and the split between server-side secrets and browser-safe `VITE_*` values. *Lesson: one root install links workspaces; a single `npm run` script delegates to each.*
+4. **Firmware Entry and Board Setup** — `firmware/src/main.cpp`, `firmware/platformio.ini`, `firmware/include/board_config.h`, `firmware/include/secrets.h.example`. Small entry point delegating to `RoverController`; compile-time identity/UUIDs/timings/pins; PlatformIO board and libraries; gitignored credential header. *Lesson: headers declare interfaces, `.cpp` files implement them; `*.h.example` keeps real credentials out of git.*
+5. **Firmware Safety and Drive Core** — `firmware/src/rover_controller.cpp`, `firmware/include/safety_state.h`, `firmware/src/safety_state.cpp`, `firmware/src/drive.cpp`. Boot, link maintenance, frame validation, explicit safety states, and two BTS7960 PWM channels with fail-safe stop. *Lesson: an enum plus a name mapping makes fail-safe transitions serializable for telemetry.*
+6. **Firmware Links and Sensors** — `firmware/src/ble_control.cpp`, `firmware/src/mqtt_link.cpp`, `firmware/src/gps_module.cpp`, `docs/mqtt-architecture.md`. NimBLE server with MAC-based central authorization; publish-only telemetry and subscribe-only command TLS clients with LWT; NMEA fix validity/freshness; separate broker credentials.
+7. **API Bootstrap and Middleware** — `apps/api/src/index.mjs`, `apps/api/src/app.mjs`, `apps/api/src/config.mjs`, `apps/api/src/middleware/security.mjs`. MQTT startup, migration retry, readiness-gated listener, graceful shutdown; middleware ordering in the app factory; origin allowlist. *Lesson: middleware order matters — headers and CORS before auth, terminal error handling last.*
+8. **Authentication and Session Security** — `apps/api/src/routes/auth.mjs`, `services/loginGuard.mjs`, `services/session.mjs`, `lib/crypto.mjs`, `middleware/auth.mjs`. Login/logout with backoff, signed cookies, scrypt hashing, MAC encryption, and request-user resolution. *Lesson: HMAC-signed cookies give stateless integrity; scrypt makes stolen hashes expensive to crack.*
+9. **Fleet Ownership and Authorization** — `docs/user-management.md`, `routes/users.mjs`, `routes/rovers.mjs`, `services/authorization.mjs`, `repositories/rovers.mjs`. Three-tier RBAC, manager scoping, `ownedBinding`, parameterized SQL, and owner-only connect/disconnect.
+10. **Command Frames and MQTT Bridge** — `apps/api/src/lib/command.mjs`, `services/mqtt.mjs`, `routes/link.mjs`, `routes/health.mjs`. Frame validation, ACK watchers with 500 ms timeout, SSE telemetry/link streaming, and DB/MQTT readiness — the server half of ADR-001.
+11. **Console Shell and Design System** — `apps/web/README.md`, `apps/web/index.html`, `src/main.tsx`, `src/App.tsx`, `public/manifest.webmanifest`. Graphite/amber design system, honest telemetry policy, PWA bootstrap, auth gating, and tab navigation. *Lesson: StrictMode double-invokes development effects, so connection setup must be idempotent.*
+12. **Console State and Transport Adapters** — `apps/web/src/app/state.ts`, `app/useRover.ts`, `ble/types.ts`, `ble/webBluetooth.ts`, `ble/backendAdapter.ts`. Pure reducer, imperative connection hook, and interchangeable adapters. *Lesson: the adapter pattern hides transport differences behind one interface.*
+13. **Driving UI and Telemetry Display** — `apps/web/src/protocol/command.ts`, `protocol/telemetry.ts`, `features/control/ControlScreen.jsx`, `features/telemetry/TelemetryScreen.jsx`, `shared/lib/readings.js`. Encoding/clamping, validity-token parsing, joystick/keyboard driving, and telemetry cards. *Lesson: parsing is a boundary — raw strings become typed readings plus validity, so the UI can say "unavailable".*
+14. **Security Research and Simulated Data** — `docs/attack-types.md`, `firmware2/src/main.cpp`, `manual mode firmware security/ble-unauthenticated-discovery-and-gatt-enumeration.md`, `security-model/sim/simulate_driving.py`, `security-model/rover_guard/features.py`. Read-only BLE enumeration, registered attack types, seeded synthetic streams, and windowed features. *Lesson: seeding makes datasets reproducible; neither the simulator nor the extractor validates hardware or makes an accept/drop decision.*
+15. **Deployment and Verification** — `render.yaml`, `apps/web/vercel.json`, `docs/deployment.md`, `apps/web/vitest.config.ts`, `security-model/pytest.ini`. Render API with `/api/health`, same-origin Vercel rewrite, Neon/Render/Vercel verification, and test runners for web and Python. *Lesson: a same-origin rewrite avoids CORS/credential issues; production secrets are synced separately, never committed.*
 
 ---
 
 ## 5. File Map
 
-Grouped by layer. Paths are relative to the repository root.
+Grouped by the fresh graph layers. Paths are relative to the repository root; `[complex]` / `[moderate]` are the graph's file-level complexity ratings (unmarked files are `simple`).
 
-### Management API (`apps/api`)
+### API Layer (`apps/api`)
 
-- `src/app.mjs` — Express factory composing security headers, JSON parsing, auth, health/feature routers, and DB readiness probe.
-- `src/config.mjs` — Environment-driven config: HTTP, CORS/cookie policy, DB SSL, and MAC/session encryption keys.
-- `src/index.mjs` — Process entry: starts MQTT, retries migration, launches readiness-gated HTTP server, graceful shutdown.
-- `src/db/migrate.mjs` — Startup schema migration through a dedicated pool; flags DB ready on success.
-- `src/db/pool.mjs` — Application and migration `pg` pools with readiness tracking, ping, graceful close.
-- `src/lib/command.mjs` — Command-frame validation and ACK parsing with strict token/range/length rules.
-- `src/lib/crypto.mjs` — MAC normalization/encryption, scrypt hashing, HMAC-signed expiring session tokens.
-- `src/lib/http.mjs` — JSON responses, API error class, async route wrapper, validated field readers, cookie parsing.
-- `src/middleware/auth.mjs` — Resolves signed session cookie into a request user (strict or optional).
-- `src/middleware/errors.mjs` — 404 and central error middleware mapping API/validation errors to JSON.
-- `src/middleware/security.mjs` — Security response headers and CORS origin allow-listing.
-- `src/repositories/users.mjs` — Account lookup/creation/listing and active-rover assignment.
-- `src/repositories/rovers.mjs` — Rover lookup, owner listing, upsert, deletion, connection-state updates.
-- `src/routes/auth.mjs` — Login, logout, session endpoints with brute-force throttling and serialization.
-- `src/routes/health.mjs` — Public liveness endpoint.
-- `src/routes/link.mjs` — Rover linking and live telemetry over SSE; forwards validated command frames to MQTT.
-- `src/routes/rovers.mjs` — Rover CRUD/connection operations with per-user ownership enforcement.
-- `src/routes/users.mjs` — User administration: listing, creation, active-rover changes, rover binding.
-- `src/services/loginGuard.mjs` — In-memory failed-login throttling and temporary locks.
-- `src/services/mqtt.mjs` — Dual broker clients, link state, command publish with ACK tracking, telemetry broadcast, SSE clients.
-- `src/services/serializers.mjs` — Strips sensitive user fields; decrypts/masks rover MACs; MAC encryption helper.
-- `src/services/session.mjs` — Issues, verifies, and clears HMAC-based signed-cookie sessions.
-- `test/command.test.mjs` — Command validation/ACK tests: malformed frames, bounds, valid inputs.
-- `test/crypto.test.mjs` — MAC crypto, password hashing/verification, and signed token tests.
-- `.env.example`, `package.json`, `README.md` — API env template, `@rover/api` manifest, and API contract/run guide.
+- `src/app.mjs` [moderate] — Express factory composing security headers, CORS, auth, and error handling before mounting the auth, health, link, rovers, and users routers.
+- `src/index.mjs` [moderate] — Starts the MQTT bridge, retries migration until ready, boots HTTP, graceful shutdown.
+- `src/middleware/auth.mjs` — Resolves the signed session/user (required or optional).
+- `src/middleware/errors.mjs` — Terminal 404/JSON error mapper.
+- `src/middleware/security.mjs` — Security headers and CORS origin allowlist.
+- `src/routes/auth.mjs` [moderate] — Login/logout with brute-force checks and session issuance.
+- `src/routes/health.mjs` — Public endpoint reporting DB and MQTT readiness.
+- `src/routes/link.mjs` [moderate] — Publishes validated command frames over MQTT; streams telemetry and link status via SSE.
+- `src/routes/rovers.mjs` [moderate] — Rover CRUD with `ownedBinding` ownership checks.
+- `src/routes/users.mjs` [complex] — Role-based user management; managers restricted to their own reports, role changes guarded.
 
-### Operator Web Console (`apps/web`)
+### API Core & Data Layer (`apps/api`)
 
-**App shell and state**
-- `src/main.tsx` — Mounts React root, renders `App`, imports base/token stylesheets.
-- `src/App.tsx` — Top-level shell: auth state, rover hook, tab navigation, active screen, responsive nav/more menu.
-- `src/app/useRover.ts` — Core hook: connection state, telemetry subscriptions, safety heartbeats, all command callbacks.
-- `src/app/state.ts` — Reducer state model with bounded event log and connection/telemetry/safety/command/link/error actions.
+- `src/config.mjs` [moderate] — Environment-driven ports, keys, cookie flags, CORS, DB SSL; most-depended-on API module.
+- `src/db/migrate.mjs`, `src/db/pool.mjs` — One-shot schema migration and pooled/direct DB access with readiness.
+- `src/lib/command.mjs` [moderate] — Command-frame format, validation, and ACK parsing shared with the bridge.
+- `src/lib/crypto.mjs` [complex] — MAC normalization/AES-GCM, scrypt hashing, HMAC session tokens.
+- `src/lib/http.mjs` [moderate] — `ApiError`, JSON senders, async handler wrapper, input parsing.
+- `src/repositories/rovers.mjs`, `src/repositories/users.mjs` [moderate] — Parameterized SQL for rover/user records and manager relationships.
+- `src/services/authorization.mjs` [moderate] — Central roles: visibility, management, rover assignment, drive authority, role changes.
+- `src/services/loginGuard.mjs` — In-memory per-IP/per-name backoff.
+- `src/services/mqtt.mjs` [complex] — Dual broker clients, URL validation, ACK watchers, telemetry broadcast to SSE.
+- `src/services/serializers.mjs`, `src/services/session.mjs` — Safe API views with masked/encrypted MACs; signed-cookie lifecycle.
 
-**Protocol and adapters**
-- `src/protocol/command.ts` — Drive/Wi-Fi command serialization with axis clamping and safety validation.
-- `src/protocol/telemetry.ts` — Telemetry frame parsing, validity normalization, human-readable age formatting.
-- `src/protocol/types.ts` — Shared telemetry fields, validity tokens, safety states, payload types.
-- `src/ble/types.ts` — BLE status types and the `BleAdapter` contract.
-- `src/ble/index.ts` — Barrel re-export of adapters and contract.
-- `src/ble/webBluetooth.ts` — Real Web Bluetooth GATT adapter.
-- `src/ble/demoAdapter.ts` — In-browser simulated adapter emitting synthetic telemetry and enforcing command frames.
-- `src/ble/backendAdapter.ts` — Adapter over API SSE telemetry and HTTP command endpoints.
+### Operator Console UI (`apps/web`)
 
-**Feature screens**
-- `src/features/welcome/WelcomeScreen.jsx` — Landing screen: readiness, telemetry freshness, recent events, navigation shortcuts.
-- `src/features/auth/LoginScreen.jsx` — Name/password login form with validation, busy/error feedback.
-- `src/features/connection/ConnectionScreen.jsx` — BLE/MQTT link state, rover identity, arm/disarm/demo controls, Wi-Fi credential form.
-- `src/features/control/ControlScreen.jsx` — Primary drive cockpit: camera, map, joystick, compass, battery, telemetry; WASD/arrows and Space ESTOP, gated by `MANUAL`.
-- `src/features/control/CockpitScreen.jsx` — Hosts the Three.js HUD iframe; forwards arm/stop/axes via `postMessage`; keyboard shortcuts with HMR handling.
-- `src/features/control/components/Joystick.tsx` — Pointer-driven virtual joystick with circular clamping and neutral reset.
-- `src/features/control/components/Compass.jsx` — Rotating compass needle with cardinal labels and N/A fallback.
-- `src/features/camera/CameraScreen.jsx` — Camera stream/storage/resolution/last-capture status from telemetry.
-- `src/features/telemetry/TelemetryScreen.jsx` — Sensor card grid, validity/age pills, severity-styled event log.
-- `src/features/telemetry/components/`: `GpsCard.jsx` (map + fix data), `ImuCard.jsx` (heading/pitch/roll), `EnvironmentCard.jsx` (temp/humidity/pressure/wind), `PowerCard.jsx` (charge/voltage/current), `CameraCard.jsx` (stream/storage), `MapView.jsx` (Leaflet + Esri imagery), `TelemetryCard.jsx` (shared validity-aware tile).
-- `src/features/rovers/FleetScreen.jsx` — Admin screen for users and rovers: create/delete/connect/refresh.
-- `src/features/rovers/management.ts` — API client for auth/users/rovers with `localStorage` fallback store.
-- `src/features/rovers/managementTypes.ts` — Types for users, rover records, fallback store shape.
-- `src/features/help/HelpScreen.jsx` — Operator reference: shortcuts, safety rules, transport model.
+- `index.html`, `src/main.tsx` — PWA HTML entry; service-worker registration, styles, StrictMode React root.
+- `src/App.tsx` [complex] — Auth gate, tab navigation, and screen switching sharing `useRover` state.
+- `src/features/rovers/FleetScreen.tsx` [complex], `management.ts` [complex], `managementTypes.ts` — Fleet-first CRUD, role-aware controls, API client with `localStorage` fallback, shared types.
+- `src/features/control/ControlScreen.jsx` [complex], `CockpitScreen.jsx` [moderate], `components/Joystick.tsx` [moderate], `components/Compass.jsx` — Driving cockpit, iframe HUD bridge, clamped axes, heading with N/A fallback.
+- `src/features/telemetry/TelemetryScreen.jsx` [moderate] and `components/{CameraCard,EnvironmentCard,GpsCard,ImuCard,MapView,PowerCard,TelemetryCard}.jsx` — Validity-aware sensor cards and Leaflet map.
+- `src/features/connection/ConnectionScreen.jsx` [complex] — Link state, arm/disarm/demo toggles, Wi-Fi credential provisioning, rover diagnostics.
+- `src/features/welcome/WelcomeScreen.jsx` [complex] — Readiness, link status, telemetry age, security posture, event log.
+- `src/features/auth/LoginScreen.jsx` [moderate], `src/features/camera/CameraScreen.jsx` [moderate], `src/features/help/HelpScreen.jsx` [moderate] — Login, camera status, operator reference.
+- `src/shared/ui/*` — `Button`, `EmptyState`, `Field`, `Metric`, `PageHeader`, `Panel`, `StatusPill` [moderate], `index.ts`.
+- `src/styles/base.css` [complex], `tokens.css` [moderate] — Tailwind layers, panel/reading classes, Leaflet overrides; graphite/amber design tokens.
+- `public/cockpit.html` [complex] — Standalone Three.js HUD with `postMessage` bridge.
+- `public/manifest.webmanifest`, `public/sw.js` — Installable PWA shell and cache-first OSM tile service worker.
 
-**Shared UI, styles, assets, tests**
-- `src/shared/lib/readings.js` — Safe telemetry value extraction and validity→tone mapping.
-- `src/shared/lib/cn.ts` — Conditional class-name joiner used by all shared components.
-- `src/shared/ui/index.ts` — Barrel for the UI kit; components: `Button.tsx`, `EmptyState.tsx`, `Field.tsx` (Field/Input), `Metric.tsx`, `PageHeader.tsx`, `Panel.tsx` (Panel/PanelHeader), `StatusPill.tsx`.
-- `src/styles/base.css` — Tailwind layers, IBM Plex fonts, dark theme, panel/reading/event styles, Leaflet overrides, reduced motion.
-- `src/styles/tokens.css` — Color palette, typography, radii, shadows, motion custom properties.
-- `index.html` — Dark-theme HTML entry mounting React into `#root`.
-- `vercel.json` — Web build commands, `dist` output, and the `/api/:path*` rewrite to Render.
-- `public/cockpit.html` — Standalone Three.js HUD with joystick/ARM/DISARM/ESTOP and `postMessage` bridge.
-- `public/manifest.webmanifest`, `public/sw.js` — PWA manifest and offline map-tile service worker.
-- `postcss.config.js`, `tailwind.config.js`, `vite.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `.env.example`, `package.json`, `README.md` — Build/test/type config and env template.
-- Tests: `src/app/state.test.ts`, `src/app/useRover.test.tsx`, `src/ble/demoAdapter.test.ts`, `src/ble/webBluetooth.test.ts`, `src/protocol/command.test.ts`, `src/protocol/telemetry.test.ts`.
+### Web Runtime & Protocol Layer (`apps/web/src`)
 
-### ESP32 Rover Firmware (`firmware/`, `firmware2/`)
+- `app/state.ts` [moderate] — State shape, initial state, event model, pure reducer with bounded log.
+- `app/useRover.ts` [complex] — Connection state, adapter selection, command sequencing, 150 ms armed loop.
+- `ble/types.ts`, `ble/index.ts` — Shared `ConnectionStatus`/adapter contract and barrel.
+- `ble/backendAdapter.ts`, `ble/demoAdapter.ts`, `ble/webBluetooth.ts` [moderate] — HTTP/SSE, simulated, and real GATT transports.
+- `protocol/command.ts`, `protocol/telemetry.ts` [moderate], `protocol/types.ts` — Frame encoders/validation, validity-token parsing, shared types.
 
-- `firmware/src/main.cpp` — Arduino entry: disables brownout detector, delegates to controller lifecycle.
-- `firmware/src/rover_controller.cpp` — Central controller: validates BLE/MQTT frames, state machine/sequence rules, drives motors, emits telemetry.
-- `firmware/src/ble_control.cpp` — NimBLE GATT server: command/status characteristics, callbacks, authorization gate.
-- `firmware/src/drive.cpp` — LEDC PWM setup; converts axes to per-side outputs with fail-safe stop.
-- `firmware/src/mqtt_link.cpp` — WiFi credentials and TLS MQTT link: reconnect, telemetry publish, inbound topic dispatch.
-- `firmware/src/gps_module.cpp` — TinyGPS++ wrapper with fix validity/age helpers.
-- `firmware/src/safety_state.cpp` — Canonical safety-state string mapping for logs/telemetry.
-- `firmware/include/`: `rover_controller.h`, `ble_control.h`, `drive.h`, `mqtt_link.h`, `gps_module.h`, `safety_state.h`, `board_config.h` (compile-time pins/UUIDs/timings), `secrets.h.example` (credential placeholders).
-- `firmware/platformio.ini` — ESP32 platform, Arduino framework, upload settings, NimBLE/TinyGPSPlus/PubSubClient/DHT/sensor libraries.
-- `firmware2/src/main.cpp` — Attacker-side ESP32: scans for ROVERX, connects unpaired, enumerates GATT, logs readable characteristics.
-- `firmware2/platformio.ini` — Build config for the attacker-side variant.
+### Utility & Tooling Layer
+
+- `apps/web/src/shared/lib/cn.ts` — Conditional class-name joiner.
+- `apps/web/src/shared/lib/readings.js` — Safe field coercion, validity flags, and tone mapping.
+- `scripts/bootstrap-admin.mjs` [moderate] — One-off superadmin creation/update with scrypt hash.
+
+### ESP32 Firmware (`firmware/`, `firmware2/`)
+
+- `firmware/src/main.cpp` — Brownout detector disabled; delegates setup/loop to `RoverController`.
+- `firmware/src/rover_controller.cpp` [complex] — Boots sensors, maintains BLE/MQTT links, validates frames, enforces timeouts, assembles telemetry with availability flags.
+- `firmware/src/ble_control.cpp` [moderate] — NimBLE server, MAC-based authorization, bounded command forwarding.
+- `firmware/src/mqtt_link.cpp` [complex] — Two static TLS links (publish-only telemetry, subscribe-only command), NVS Wi-Fi credentials, LWT, throttled reconnect, inbound dispatch.
+- `firmware/src/drive.cpp` [moderate] — LEDC PWM mixing of axes with safe stop; `gps_module.cpp`, `safety_state.cpp` — NMEA fix validity and stable state names.
+- `firmware/include/mqtt_link.h` [complex], `rover_controller.h` [moderate], `board_config.h` [moderate], `ble_control.h`, `drive.h`, `gps_module.h`, `safety_state.h`, `secrets.h.example` — Declarations, compile-time identity/timing/pins, credential template.
+- `firmware2/src/main.cpp` [moderate] — Read-only BLE scanner enumerating the `ROVERX` peripheral; `firmware2/platformio.ini` — its build config.
 
 ### Security Model & Simulation (`security-model/`)
 
-- `sim/simulate_driving.py` — Reproducible synthetic driving streams with jitter/slew/phases; CSV CLI.
-- `sim/__init__.py` — Package marker; never connects to hardware.
-- `rover_guard/features.py` — Windowed feature extraction (`CommandFrame`, `FeatureWindow`, `WindowFeatureExtractor`) and CSV CLI.
-- `rover_guard/config.py` — Frozen, validated `GuardConfig` tuning parameters.
-- `rover_guard/__init__.py` — Package marker with hardware-validation disclaimer.
-- `tests/test_simulation_and_features.py` — Offline pytest suite: reproducibility, slew limits, config validation, feature correctness, CSV round-trips.
-- `pytest.ini`, `requirements-dev.txt`, `README.md`, `data/sim/README.md` — Test config, dev dependency pin, 14-feature documentation, and "simulated data only" notice.
+- `sim/simulate_driving.py` [moderate], `sim/__init__.py` — Seeded, jittered, slew-limited synthetic streams to CSV; no hardware connection.
+- `rover_guard/features.py` [moderate] — `CommandFrame` decoding and 14 windowed features; `config.py` — validated `GuardConfig`; `__init__.py` — offline disclaimer.
+- `tests/test_simulation_and_features.py` [moderate] — Determinism, slew limits, feature math, frame rejection, CSV round-trips; `pytest.ini`, `requirements-dev.txt`, READMEs.
 
-### Security Research Documentation
+### Test Layer
 
-- Root: `README.md` (Phase 1 baseline), `CONTRIBUTING.md` (workflow/safety rules), `SECURITY.md` (safety and disclosure policy).
-- Architecture/contracts: `docs/Rover blueprint.md` (concept hardware blueprint), `docs/connectivity.md`, `docs/mqtt-architecture.md`, `docs/dashboard.md`, `docs/firmware.md`, `docs/wiring-schematic.md`, `docs/navigation.md`, `docs/firmware-dashboard-todo.md` (gap checklist), `docs/deployment.md`.
-- Threat/attack research: `docs/security.md`, `docs/attack-types.md`, `docs/ai-powered-broker-and-illogical-command-defense.md` (planned broker defense), `attacks/esp32-firmware-extraction/README.md`, `manual mode firmware security/ble-unauthenticated-discovery-and-gatt-enumeration.md`, `manual mode firmware security/rover-security-audit-2026-11-09.md`.
-- Diagrams/reports: `docs/umlsec/.../abuse-cases-rover.puml`, `docs/umlsec/.../misuse-cases-rover.puml`, `docs/typst-source/main.typ`, `report-theme.typ`, `.typst-*.json`, `README.md`, and `docs/Phase 1 Rover – Illustrative System Overview.html` (concept illustration, not verified wiring).
-- Package docs: `apps/api/README.md`, `apps/web/README.md`; editor guides under `.opencode/skills/`; GitHub templates `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md`.
+- `apps/api/test/crypto.test.mjs`, `command.test.mjs` — Crypto/token and frame/ACK validation; `authorization.test.mjs` [moderate] — superadmin/admin/user rules.
+- `apps/web/src/app/state.test.ts`, `useRover.test.tsx`, `ble/demoAdapter.test.ts`, `ble/webBluetooth.test.ts` [complex], `protocol/command.test.ts`, `protocol/telemetry.test.ts` — reducer/hook/adapter/protocol suites.
+- `security-model/tests/test_simulation_and_features.py` [moderate] — Offline Python pipeline checks.
 
-### Configuration & Build (root)
+### Configuration & Build
 
-- `package.json` — npm workspaces (`apps/*`), Node >= 22, delegated dev/build/lint/test scripts, Neon dependencies.
-- `.env.example` — Root env template for Vercel console and Render API; warns never to commit secrets.
-- `render.yaml` — Render Blueprint for the API: build/start commands, health check, injected secrets with `sync: false`.
-- `vercel.json` — Web build commands, `dist` output, and `/api` rewrite (no serverless proxy function).
-- `neon.ts` — Neon branch policy: auth disabled, non-default branches expire after seven days.
-- `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md` — Contribution templates.
+- Root `package.json`, `.env.example` — `apps/*` workspaces, Node >= 22, delegated scripts; server secrets vs browser-safe values.
+- `apps/api/package.json`, `apps/api/.env.example` — ESM entry and server-side env; `apps/web/package.json`, `apps/web/.env.example` — React 19/Vite/Tailwind/Leaflet/Vitest deps and `VITE_*` values.
+- `apps/web/tsconfig*.json`, `postcss.config.js`, `tailwind.config.js` [moderate], `vite.config.ts`, `vitest.config.ts` — Build/type/test settings and cockpit HMR plugin.
+- `render.yaml` — Render API blueprint with `/api/health` and `sync: false` secrets; `apps/web/vercel.json` — `/api/:path*` same-origin rewrite.
+- `firmware/platformio.ini`, `firmware2/platformio.ini` — ESP32 DevKit/Arduino builds; `neon.ts` — 7-day TTL for non-default branches; `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md`; `docs/typst-source/.typst-*.json`.
+
+### Documentation
+
+- Root: `README.md` [moderate], `CONTRIBUTING.md`, `SECURITY.md`.
+- Contracts & guides: `docs/adr/0001-rover-control-loop.md` [moderate], `docs/firmware-contract.md` [moderate], `docs/mqtt-architecture.md` [complex], `docs/connectivity.md` [moderate], `docs/dashboard.md`, `docs/user-management.md` [moderate], `docs/deployment.md` [moderate], `docs/firmware.md` [moderate], `docs/navigation.md`, `docs/wiring-schematic.md`.
+- Threat research: `docs/security.md`, `docs/attack-types.md`, `docs/ai-powered-broker-and-illogical-command-defense.md` [complex], `attacks/esp32-firmware-extraction/README.md` [moderate], `manual mode firmware security/*.md` [moderate], `docs/firmware-dashboard-todo.md` [moderate].
+- Diagrams & reports: `docs/umlsec/.../{abuse,misuse}-cases-rover.puml` [moderate], `docs/typst-source/{main,report-theme}.typ` [moderate], `docs/Phase 1 Rover – Illustrative System Overview.html` [complex] (concept illustration, not a verified schematic).
+- Package docs: `apps/api/README.md` [moderate], `apps/web/README.md` [moderate], `docs/system-architecture-ua.md` [moderate], `security-model/README.md` [moderate], `security-model/data/sim/README.md`.
 
 ---
 
 ## 6. Complexity Hotspots
 
-The graph rates 16 file-level nodes as `complex` (66 `moderate`, 78 `simple`). Approach these carefully; read their tests and the related docs first.
+The fresh graph rates **17 of 113 file-level nodes as `complex`** (45 `moderate`, 51 `simple`). Across all node types the counts are 35 complex, 103 moderate, 262 simple. Approach these carefully; read their tests and related docs first.
 
-| Hotspot | Why it needs care |
-| --- | --- |
-| `apps/web/src/app/useRover.ts` | Core hook owning connections, telemetry, heartbeats, and every command callback across adapters — high fan-in/fan-out. |
-| `apps/web/src/App.tsx` | Top-level shell wiring auth, hook, tabs, and screens; high fan-out makes it the UI hub. |
-| `apps/web/src/features/control/ControlScreen.jsx` | Drive cockpit combining panels, key bindings, and `MANUAL`-gated emergency stop. |
-| `apps/web/src/features/connection/ConnectionScreen.jsx` | Link state, identity, arm/disarm, demo mode, and inline Wi-Fi credential validation. |
-| `apps/web/src/features/welcome/WelcomeScreen.jsx` | Aggregates readiness, telemetry freshness, and events into navigation decisions. |
-| `apps/web/src/features/rovers/FleetScreen.jsx` + `management.ts` | User/rover CRUD with API-plus-localStorage fallback paths; dual code paths must stay consistent. |
-| `apps/web/src/ble/webBluetooth.test.ts` | Mocks the Web Bluetooth API across discovery, GATT setup, notifications, and writes. |
-| `apps/web/public/cockpit.html` | Standalone Three.js HUD with `postMessage` bridge — a second UI surface with its own trust boundary. |
-| `firmware/src/rover_controller.cpp` | Validates frames from two ingress paths, enforces state/sequence rules, drives motors, emits telemetry. |
-| `firmware/src/ble_control.cpp` | NimBLE GATT callbacks with MTU/read/write/subscribe handling and a callback-level authorization gate. |
-| `firmware/src/mqtt_link.cpp` | WiFi persistence, TLS setup, reconnect logic, inbound dispatch on a second link. |
-| `docs/mqtt-architecture.md` + `docs/ai-powered-broker-and-illogical-command-defense.md` | Define the split-broker contract and a planned defense with signed `SHIFT_BROKER` frames — dense, and part of it is design rather than implementation. |
-| `docs/Phase 1 Rover – Illustrative System Overview.html` | Large interactive concept illustration; explicitly not a verified schematic. |
-| `.opencode/skills/platformio/SKILL.md` | Extensive build/reference material; consult selectively rather than reading end-to-end. |
+| Hotspot (file-level) | Rating | Why it needs care |
+| --- | --- | --- |
+| `apps/api/src/lib/crypto.mjs` | complex | MAC encryption, scrypt hashing, and HMAC session signing — the security-critical primitives. |
+| `apps/api/src/routes/users.mjs` | complex | Role-based user CRUD with manager scoping and guarded role changes/rover assignment. |
+| `apps/api/src/services/mqtt.mjs` | complex | Dual broker clients, ACK watchers with 500 ms timeout, SSE broadcasting, shutdown cleanup. |
+| `apps/web/src/app/useRover.ts` | complex | Owns connections, adapter selection, telemetry, command sequencing, and the armed control loop — high fan-in/fan-out. |
+| `apps/web/src/ble/webBluetooth.test.ts` | complex | Mocks the Web Bluetooth API across discovery, GATT setup, notifications, and writes. |
+| `apps/web/src/App.tsx` | complex | Root shell wiring auth, hook, tabs, and screens; the UI hub. |
+| `apps/web/src/features/connection/ConnectionScreen.jsx` | complex | Link status, arm/disarm/demo toggles, Wi-Fi credential validation, rover diagnostics. |
+| `apps/web/src/features/rovers/FleetScreen.tsx` + `management.ts` | complex | Fleet CRUD with role-aware controls and dual API/localStorage paths that must stay consistent. |
+| `apps/web/src/features/welcome/WelcomeScreen.jsx` | complex | Aggregates readiness, link state, telemetry age, security posture, and events into navigation decisions. |
+| `apps/web/src/features/control/ControlScreen.jsx` | complex | Joystick/keyboard input, arming, emergency stop, compass, and live status. |
+| `apps/web/src/styles/base.css` | complex | Global style layers, component classes, Leaflet overrides, reduced-motion handling. |
+| `apps/web/public/cockpit.html` | complex | Standalone Three.js HUD with a `postMessage` bridge — a second UI surface and trust boundary. |
+| `firmware/include/mqtt_link.h` | complex | Declares `MqttEndpoint`/`MqttLink` with publish/subscribe separation, TLS, and LWT. |
+| `firmware/src/mqtt_link.cpp` | complex | NVS Wi-Fi credentials, TLS setup with `setInsecure()`, reconnect gating, inbound dispatch. |
+| `firmware/src/rover_controller.cpp` | complex | Validates both ingress paths, enforces state/sequence/timeout rules, drives motors, emits telemetry. |
+| `docs/Phase 1 Rover – Illustrative System Overview.html` | complex | Large interactive concept illustration; explicitly not a verified schematic. |
 
-**Moderate-risk areas worth a careful pass:** the API's `app.mjs`/`index.mjs`/`config.mjs`/`crypto.mjs`/`command.mjs`/`mqtt.mjs` and `routes/{auth,rovers,users}.mjs`; the protocol modules `command.ts`/`telemetry.ts`; `state.ts` and the other adapter tests; `board_config.h`/`mqtt_link.h`/`rover_controller.h`; and the Python `features.py`/`simulate_driving.py` pair. These encode the security-relevant contracts (validation, authorization, configuration, and data quality) even when individually rated moderate.
+The FleetScreen/`management.ts` row covers two complex files, so these 16 rows account for all 17 complex file-level nodes.
+
+The graph also rates these **documents** `complex`: `docs/mqtt-architecture.md` (split-broker contract, credentials, topics, safety behavior) and `docs/ai-powered-broker-and-illogical-command-defense.md` (planned heuristic/kinematic/ML defense with signed `SHIFT_BROKER` migration frames — design, not implementation). Representative `complex` functions include `useRover`, `App`, `ControlScreen`, `CockpitScreen`, `FleetScreen`, `ConnectionScreen`, `WelcomeScreen`, `mqtt.createClient`, `rover_controller.{begin,update,sendTelemetry,acceptFrame}`, `mqtt_link.begin`, and `firmware2.enumerateAndRead`.
+
+**Moderate-risk areas worth a careful pass:** API `app.mjs`/`index.mjs`/`config.mjs`/`command.mjs` and `routes/{auth,link,rovers}.mjs`; the protocol modules `command.ts`/`telemetry.ts`; `state.ts`, the other adapters and reducer/hook tests; `board_config.h`/`rover_controller.h`/`ble_control.cpp`; `features.py`/`simulate_driving.py`; and contract docs `firmware-contract.md`/`user-management.md`/`adr/0001-rover-control-loop.md`. These encode the security-relevant contracts (validation, authorization, timing, configuration, data quality) even when individually rated moderate.
 
 ---
 
