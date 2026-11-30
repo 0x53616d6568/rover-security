@@ -79,6 +79,9 @@ Paths below are relative to `security-model/`.
 | `rover_guard/experiment.py` | Baseline dataset generation, fitting, calibration, evaluation |
 | `rover_guard/rules.py` | Experimental rule configuration and stateful monitor |
 | `rover_guard/defense_experiment.py` | Fixed-model replay, bypass, flag union, comparison reports |
+| `tools/export_csv_data.py` | CSV/ZIP packaging, fitting/calibration matrices, manifest and reconstructed-feature verification |
+| `tools/export_excel.py` | Optional formatted Excel export of datasets and results |
+| `tools/validate_excel.py` | Workbook integrity, source row counts, filters, frozen panes and numeric checks |
 | `tests/test_simulation_and_features.py` | Simulator and feature invariants |
 | `tests/test_model_pipeline.py` | Split isolation, calibration, scoring, artifacts, baseline run |
 | `tests/test_rules_and_defense.py` | Rule state, safety bypass, normal controls, comparison run |
