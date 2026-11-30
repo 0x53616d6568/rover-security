@@ -106,6 +106,13 @@ export const config = Object.freeze({
     },
     ackTimeoutMs: readInt("ROVER_COMMAND_ACK_TIMEOUT_MS", 500),
   },
+  // Optional TURN relay for WebRTC camera sessions that cannot connect peer to
+  // peer. STUN is always on; TURN credentials are supplied by the deployment.
+  camera: {
+    turnUrl: process.env.ROVER_TURN_URL ?? "",
+    turnUser: process.env.ROVER_TURN_USER ?? "",
+    turnPass: process.env.ROVER_TURN_PASS ?? "",
+  },
   loginWindowMs: 5 * 60 * 1000,
   loginMaxAttempts: readInt("ROVER_LOGIN_MAX_ATTEMPTS", 10),
 });
