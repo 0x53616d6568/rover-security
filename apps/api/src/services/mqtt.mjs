@@ -33,8 +33,11 @@ function createClient(kind) {
   client.on("connect", () => {
     linkState[kind] = true;
     if (kind === "telemetry") {
+      // mqtt v5 validates every element of the topic list with `topic.split('/')`,
+      // so pass topic strings plus shared options — not {topic, qos} objects.
       client.subscribe(
-        [{ topic: settings.topic, qos: 1 }, { topic: settings.availabilityTopic, qos: 1 }],
+        [settings.topic, settings.availabilityTopic],
+        { qos: 1 },
         (error) => {
           if (error) console.error("[mqtt] telemetry subscribe failed:", error.message);
         },
