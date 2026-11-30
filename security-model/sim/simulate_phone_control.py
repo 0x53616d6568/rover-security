@@ -10,9 +10,9 @@ from .simulate_driving import simulate_driving
 def simulate_phone_control(duration_s=60.0, seed=475, config=None):
     """A normal-control stress test, not a recording or full app emulator.
 
-    The app has a 150 ms heartbeat and sends clamped axes immediately on joystick
-    changes, with no slew limiter. This hypothesis uses that heartbeat, quantized
-    axis steps, and the existing phase template. Additional event-driven sends,
+    The app has a 150 ms armed-session cadence and sends neutral immediately on
+    joystick release, with no axis slew limiter. This hypothesis uses that cadence,
+    quantized axis steps, and the existing phase template. Neutral-release writes,
     BLE queueing, packet loss, and actual human behavior are not reproduced.
     """
     cfg = replace(config or GuardConfig(), sample_rate_hz=1 / .15, timing_jitter_std_s=0)

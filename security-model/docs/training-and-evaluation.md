@@ -184,7 +184,7 @@ rule reasons are joined by `|`; reason totals are not exclusive frame counts.
 Reports retain per-session first-flag latency, while group aggregates retain
 session entries rather than reporting an overall average latency.
 
-Generated runs under `security-model/runs/` are ignored by Git. The checked-in
+Generated runs under `security-model/runs/` are ignored by Git. The versioned
 [results snapshot](results/verified-results.json) preserves summary evidence
 without committing raw datasets or binary estimators. Local full reports remain
 the source for detailed session analysis.

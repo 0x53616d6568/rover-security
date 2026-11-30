@@ -91,7 +91,7 @@ It bypasses the base generator's smooth axis trajectory, allowing legitimate
 intent steps. STOP/disarm remain zero-axis commands.
 
 This control tests a mismatch with the original smooth, 20 Hz training profile.
-It does not model additional joystick-event sends, actual operator behavior,
+It does not model the app's immediate neutral-release writes, actual operator behavior,
 packet loss, queueing, or hardware arrival timestamps.
 
 ## Attack generators

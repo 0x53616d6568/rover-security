@@ -1,4 +1,4 @@
-# ENISOLAR offline command anomaly model
+# RoverX offline command anomaly model
 
 **Status as of 2026-11-30:** offline simulation and shadow evaluation; no live
 rover enforcement or hardware validation. The current suite has 82 passing tests.
@@ -253,8 +253,9 @@ From `security-model`, evaluate the saved model without retraining:
 
 This uses new normal seeds 401-404, periodic controls 451-452, phone-style controls
 475-476, and attack seeds 501-502. The phone-style control models a 150 ms heartbeat,
-three-decimal axes, and abrupt legitimate intent changes. The real app also sends
-joystick-triggered commands; this control is a hypothesis, not a full app emulator.
+three-decimal axes, and abrupt legitimate intent changes. The current app uses
+the cadence loop for movement and sends neutral immediately on joystick release;
+this control is a hypothesis, not a full app emulator.
 
 The new run bundles the unchanged model, raw inputs, per-command scores and rule
 reasons, and a report comparing model, rules, and their union. All-command metrics

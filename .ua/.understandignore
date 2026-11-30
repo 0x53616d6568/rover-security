@@ -1,0 +1,115 @@
+# .understandignore — patterns for files/dirs to exclude from analysis
+# Syntax: same as .gitignore (globs, # comments, ! negation, trailing / for dirs)
+# Lines below are suggestions — uncomment to activate.
+# Use ! prefix to force-include something excluded by defaults.
+#
+# Built-in defaults (always excluded unless negated):
+#   node_modules/, .git/, dist/, build/, obj/, *.lock, *.min.js, etc.
+#
+
+# --- From .gitignore (uncomment to exclude) ---
+
+# *.elf
+# *.bin
+# *.o
+# *.a
+# .pio/
+# .platformio_core/
+# backup_before_update/
+# secrets.h
+# .env
+# .env.*
+# !.env.example
+# *.key
+# *.pem
+# *.p12
+# *.pfx
+# raw-captures/
+# private-evidence/
+# backend/rover-users.db
+# apps/api/rover-users.db
+# apps/api/*.db
+# *.db
+# .agents/
+# .claude/
+# attacks/esp32-firmware-extraction/workbench/evidence/
+# attacks/esp32-firmware-extraction/workbench/extracted/
+# attacks/esp32-firmware-extraction/workbench/reports/
+# attacks/esp32-firmware-extraction/workbench/config.json
+# attacks/esp32-firmware-extraction/workbench/*_case/
+# nvs_decoded*.txt
+# app0_candidates*.txt
+# strings_report.json
+# .DS_Store
+# *.local
+# *.py[cod]
+# .neon
+
+# --- Detected directories (uncomment to exclude) ---
+
+# docs/
+
+# --- Test file patterns (uncomment to exclude) ---
+
+# JS / TS
+# *.test.*
+# *.spec.*
+# *.snap
+# C# / .NET
+# **/*Tests.cs
+# **/*Test.cs
+# **/*Fixture.cs
+# **/*.Tests.csproj
+# Java / Kotlin
+# **/src/test/**
+# **/*Test.java
+# **/*IT.java
+# **/*Spec.kt
+# Go
+# **/*_test.go
+# C++
+# **/*_test.cc
+# **/*_test.cpp
+# **/*_test.cxx
+# **/*Test.cc
+# **/*Test.cpp
+# **/*_unittest.cc
+# **/*_unittest.cpp
+# **/*_browsertest.cc
+# **/*_benchmark.cc
+# **/*Benchmark.cpp
+# Python
+# **/test_*.py
+# **/*_test.py
+# **/tests.py
+# **/conftest.py
+# Rust
+# **/tests.rs
+# **/test_*.rs
+# **/*_test.rs
+# **/bench_*.rs
+# **/*_bench.rs
+# Ruby
+# **/*_spec.rb
+# **/*_test.rb
+# **/test_*.rb
+# **/spec_helper.rb
+# **/test_helper.rb
+# **/rails_helper.rb
+# Swift
+# **/Tests/**/*.swift
+
+# --- Active exclusions for this repo (generated build/evidence artifacts) ---
+.pio/
+attacks/esp32-firmware-extraction/workbench/
+.ua/
+*.pdf
+*.glb
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.woff
+*.woff2
+*.ttf
+# **/Specs/**/*.swift

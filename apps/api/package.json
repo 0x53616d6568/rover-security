@@ -1,0 +1,19 @@
+{
+  "name": "@rover/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Rover owner, binding, and session API (Express + PostgreSQL).",
+  "main": "src/index.mjs",
+  "scripts": {
+    "start": "node --env-file-if-exists=../../.env.local src/index.mjs",
+    "start:api": "npm run start",
+    "dev": "node --env-file-if-exists=../../.env.local --watch src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mqtt": "^5.16.1",
+    "pg": "^8.16.3"
+  }
+}

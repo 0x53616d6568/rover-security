@@ -1,6 +1,36 @@
-# ENISOLAR Rover — Phase 1 Plan (v1.2)
+# RoverX — Phase 1 Plan (v1.2)
 
 This repository is the planning baseline for a supervised, one-week rover demonstration. It is **not** a completed firmware, phone app, or dashboard implementation. The team must record only behavior that has been built and tested on the actual hardware.
+
+## Repository layout
+
+The browser console and management API are npm workspaces:
+
+```text
+apps/
+  web/   Operator console (React + Vite, installable PWA, 3D cockpit iframe)
+  api/   Owner/session/binding API (Express + PostgreSQL)
+firmware/       Main ESP32 firmware
+firmware2/      Auxiliary firmware
+attacks/        Security research workbench (unredacted evidence is gitignored)
+docs/           Requirements, architecture, and acceptance notes
+```
+
+From the repository root:
+
+```powershell
+npm install
+npm run dev            # console (https on localhost by default, port 5173)
+npm run dev:api        # API on 127.0.0.1:8080
+npm run build          # type-check + static build of apps/web
+npm run lint
+npm test               # web unit tests + API crypto tests
+```
+
+PostgreSQL is optional in development: the API still starts and reports degraded
+health while it retries migrations. The console then falls back to a
+browser-local owner store (`rover-users-fallback`). Never commit `.env.local`,
+database files, broker credentials, or encryption keys.
 
 ## Confirmed Phase 1 scope
 
@@ -38,7 +68,7 @@ Integrate daily on a known-good build. First motor tests are with the wheels lif
 - [Offline security model documentation](security-model/README.md): simulation,
   features, Isolation Forest training, rules, verified results, reproduction and
   limitations. This is a later-extension experiment, not Phase 1 live enforcement.
-- [Revised ENISOLAR requirements and risk analysis v1.2](docs/Cahier_des_charges_Rover_ENISOLAR_v1.2.pdf)
+- [Revised RoverX requirements and risk analysis v1.2](docs/Cahier_des_charges_RoverX_v1.2.pdf)
 - [Five-day project plan PDF](docs/project-plan.pdf)
 - [Editable Typst source for the project plan](docs/typst-source/main.typ)
 - [Rover blueprint and confirmed-vs-unconfirmed hardware](docs/Rover%20blueprint.md)
@@ -47,7 +77,15 @@ Integrate daily on a known-good build. First motor tests are with the wheels lif
 - [Connectivity and loss-of-control behavior](docs/connectivity.md)
 - [MQTT split architecture and broker topics](docs/mqtt-architecture.md)
 - [Dashboard and telemetry contract](docs/dashboard.md)
-- [Phone app stack and BLE interface](phone-app/README.md)
+- [Firmware TODO — align telemetry and commands with the dashboard](docs/firmware-dashboard-todo.md)
+- [Understand Anything onboarding guide](docs/UA_ONBOARDING.md)
+- [System architecture — UA dashboard](docs/system-architecture-ua.md)
+- [User management & fleet access](docs/user-management.md)
+- [ADR-001: Rover control loop and command authority](docs/adr/0001-rover-control-loop.md)
+- [Firmware ↔ console contract](docs/firmware-contract.md)
+- [Operator console: stack, structure, and UI design](apps/web/README.md)
+- [Management API: structure, auth, and environment](apps/api/README.md)
+- [Hosting on Neon, Render, and Vercel](docs/deployment.md)
 - [Navigation scope and future gate](docs/navigation.md)
 - [Security and test checklist](docs/security.md)
 - [Attack type registry](docs/attack-types.md)

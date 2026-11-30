@@ -24,6 +24,16 @@ secrets.h
 raw-captures/
 private-evidence/
 
+# Local backend state/security material
+backend/rover-users.db
+apps/api/rover-users.db
+apps/api/*.db
+*.db
+
+# Locally installed agent skills (downloaded to a temp directory, not committed)
+.agents/
+.claude/
+
 # ESP32 flash/NVS attack workbench artifacts are unredacted; never commit them
 attacks/esp32-firmware-extraction/workbench/evidence/
 attacks/esp32-firmware-extraction/workbench/extracted/
@@ -33,6 +43,15 @@ attacks/esp32-firmware-extraction/workbench/*_case/
 nvs_decoded*.txt
 app0_candidates*.txt
 strings_report.json
+
+# Local agent tooling (installed per-machine, not project source)
+.opencode/
+
+# Understand Anything scratch (commit the graph, not local analysis scratch)
+.ua/intermediate/
+.ua/tmp/
+.ua/.trash-*/
+.ua/diff-overlay.json
 
 # Editor and OS files
 .DS_Store
@@ -47,6 +66,7 @@ dist/
 # Python tooling
 __pycache__/
 *.py[cod]
+.neon
 
 # Reproducible offline model runs (datasets, model binaries, and reports)
 /security-model/runs/

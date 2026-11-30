@@ -1,0 +1,3955 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "roverx-security",
+    "languages": [
+      "c",
+      "config",
+      "cpp",
+      "css",
+      "example",
+      "html",
+      "javascript",
+      "json",
+      "markdown",
+      "puml",
+      "python",
+      "txt",
+      "typ",
+      "typescript",
+      "webmanifest",
+      "yaml"
+    ],
+    "frameworks": [
+      "express",
+      "react",
+      "tailwindcss",
+      "vite",
+      "vitest"
+    ],
+    "description": "RoverX is a supervised security-research rover platform: owner and role management govern a fleet of bound rovers, a backend-owned MQTT bridge carries validated driving commands with ACK guard and fail-closed safety, and an operator console drives the rover over BLE or the backend link while displaying validity-aware telemetry. A separate Python workbench simulates driving commands for illogical-command defense research, and Neon, Render and Vercel host the management stack.",
+    "analyzedAt": "2026-11-29T02:04:14.419Z",
+    "gitCommitHash": "c96e97fcf6ab0e3f7065fcf528482e38cdd6805e"
+  },
+  "nodes": [
+    {
+      "id": "domain:fleet-identity-access",
+      "type": "domain",
+      "name": "Fleet Identity & Access Management",
+      "summary": "Governs operator identities, the three-tier superadmin/admin/user role hierarchy, HMAC-signed sessions and brute-force protection, and the owner-scoped authorization that grants drive authority only to the user bound to a rover. It connects the HTTP login and management endpoints to the Postgres user and rover repositories.",
+      "tags": [
+        "identity",
+        "authorization",
+        "user-management",
+        "session-security",
+        "roles",
+        "rover-binding"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "User",
+          "ManagerRelationship",
+          "Role",
+          "SessionToken",
+          "RoverBinding",
+          "DriveAuthority"
+        ],
+        "businessRules": [
+          "Only superadmins may change another account to admin or user; self-changes and new superadmins are blocked",
+          "Managers see and modify only accounts they created, while users see only themselves",
+          "Drive authority belongs to the user bound to the rover, independent of management role",
+          "A rover binding is visible only to its verified owner"
+        ],
+        "crossDomainInteractions": [
+          "Supplies the authenticated actor and drive authority consumed by the MQTT command bridge",
+          "Feeds rover ownership state into fleet onboarding and the console fleet screen",
+          "Shares MAC normalization and encryption helpers with privacy-preserving deployment configuration"
+        ]
+      }
+    },
+    {
+      "id": "flow:operator-login-session",
+      "type": "flow",
+      "name": "Operator Login and Session Issuance",
+      "summary": "Authenticates an operator through the console, applies per-IP and per-name brute-force backoff, verifies the scrypt password hash, and issues an HMAC-signed session cookie that downstream routers resolve into a user.",
+      "tags": [
+        "authentication",
+        "session",
+        "login",
+        "brute-force",
+        "console"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "POST /api/auth/login",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "step:operator-login-session:collect-credentials",
+      "type": "step",
+      "name": "Collect Operator Credentials",
+      "summary": "The login screen gathers and trims the username and password, surfaces errors, and presents the product security guarantees before delegating to onLogin.",
+      "tags": [
+        "authentication",
+        "form",
+        "console"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/features/auth/LoginScreen.jsx",
+      "lineRange": [
+        24,
+        162
+      ]
+    },
+    {
+      "id": "step:operator-login-session:send-login-request",
+      "type": "step",
+      "name": "Send Credentialed Login Request",
+      "summary": "The console API client posts credentials with a fetch wrapper and records the local session in the offline fallback store on success.",
+      "tags": [
+        "api-client",
+        "login",
+        "fallback"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/features/rovers/management.ts",
+      "lineRange": [
+        190,
+        207
+      ]
+    },
+    {
+      "id": "step:operator-login-session:check-attempt-backoff",
+      "type": "step",
+      "name": "Check Login Attempt Backoff",
+      "summary": "The login guard records attempts per IP and name and applies exponential backoff after repeated failures.",
+      "tags": [
+        "brute-force",
+        "rate-limiting",
+        "security"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/loginGuard.mjs",
+      "lineRange": [
+        16,
+        35
+      ]
+    },
+    {
+      "id": "step:operator-login-session:verify-password",
+      "type": "step",
+      "name": "Verify Scrypt Password",
+      "summary": "The stored salt and hash are verified with scrypt using a constant-time comparison.",
+      "tags": [
+        "cryptography",
+        "password",
+        "security"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/lib/crypto.mjs",
+      "lineRange": [
+        69,
+        83
+      ]
+    },
+    {
+      "id": "step:operator-login-session:issue-session-cookie",
+      "type": "step",
+      "name": "Issue Signed Session Cookie",
+      "summary": "A new expiring session token is signed with HMAC and returned as a secure cookie.",
+      "tags": [
+        "session",
+        "token",
+        "security"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/session.mjs",
+      "lineRange": [
+        19,
+        21
+      ]
+    },
+    {
+      "id": "step:operator-login-session:resolve-user",
+      "type": "step",
+      "name": "Resolve User From Session",
+      "summary": "The requireAuth middleware verifies the session, rejects anonymous requests, and attaches the loaded user to the request.",
+      "tags": [
+        "middleware",
+        "session",
+        "authorization"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/middleware/auth.mjs",
+      "lineRange": [
+        6,
+        19
+      ]
+    },
+    {
+      "id": "step:operator-login-session:clear-attempts",
+      "type": "step",
+      "name": "Clear Failed Attempts",
+      "summary": "Recorded login failures are cleared once a valid login completes.",
+      "tags": [
+        "brute-force",
+        "cleanup",
+        "security"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/loginGuard.mjs",
+      "lineRange": [
+        37,
+        39
+      ]
+    },
+    {
+      "id": "flow:role-based-user-management",
+      "type": "flow",
+      "name": "Role-Based User Management",
+      "summary": "Enforces the three-tier role hierarchy when listing, creating, editing and deleting accounts: superadmins see all, admins see only their reports, and role changes are guarded against escalation.",
+      "tags": [
+        "authorization",
+        "roles",
+        "user-management",
+        "api"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "GET /api/users",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "step:role-based-user-management:normalize-role",
+      "type": "step",
+      "name": "Normalize Actor Role",
+      "summary": "The actor role is normalized to a known value, defaulting missing or unknown roles to user.",
+      "tags": [
+        "authorization",
+        "roles"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/authorization.mjs",
+      "lineRange": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "step:role-based-user-management:enforce-visibility",
+      "type": "step",
+      "name": "Enforce User Visibility",
+      "summary": "canViewUser limits superadmins to all accounts, admins to themselves and their reports, and users to themselves.",
+      "tags": [
+        "authorization",
+        "access-control"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/services/authorization.mjs",
+      "lineRange": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "step:role-based-user-management:list-scoped-users",
+      "type": "step",
+      "name": "List Scoped Users",
+      "summary": "The users repository lists either all users or only those reporting to the acting manager using parameterized SQL.",
+      "tags": [
+        "repository",
+        "database"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/users.mjs",
+      "lineRange": [
+        21,
+        27
+      ]
+    },
+    {
+      "id": "step:role-based-user-management:validate-new-role",
+      "type": "step",
+      "name": "Validate New User Role",
+      "summary": "The requested role for a new account is resolved and rejected on unknown roles or privilege escalation.",
+      "tags": [
+        "authorization",
+        "validation"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/services/authorization.mjs",
+      "lineRange": [
+        41,
+        63
+      ]
+    },
+    {
+      "id": "step:role-based-user-management:guard-role-change",
+      "type": "step",
+      "name": "Guard Role Change",
+      "summary": "Only superadmins may change another account to admin or user; self-changes and creation of new superadmins are blocked.",
+      "tags": [
+        "authorization",
+        "security"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/authorization.mjs",
+      "lineRange": [
+        66,
+        70
+      ]
+    },
+    {
+      "id": "step:role-based-user-management:persist-user-change",
+      "type": "step",
+      "name": "Persist User Change",
+      "summary": "The mutable fields of the target account are updated in Postgres.",
+      "tags": [
+        "repository",
+        "database"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/users.mjs",
+      "lineRange": [
+        38,
+        49
+      ]
+    },
+    {
+      "id": "step:role-based-user-management:project-safe-view",
+      "type": "step",
+      "name": "Project Safe User View",
+      "summary": "The user row is mapped to a response object that omits sensitive fields.",
+      "tags": [
+        "serialization",
+        "privacy"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/serializers.mjs",
+      "lineRange": [
+        6,
+        16
+      ]
+    },
+    {
+      "id": "flow:rover-ownership-binding",
+      "type": "flow",
+      "name": "Rover Ownership Binding and Fleet Onboarding",
+      "summary": "Onboards a rover into a user fleet by normalizing and encrypting its MAC, deriving a stable rover id, verifying assignment authority, and enforcing ownership checks on every later binding access.",
+      "tags": [
+        "rover-binding",
+        "fleet",
+        "ownership",
+        "privacy"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "POST /api/users/:id/rovers (addRover)",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "step:rover-ownership-binding:normalize-mac",
+      "type": "step",
+      "name": "Normalize Rover MAC",
+      "summary": "The MAC address is canonicalized to colon-separated uppercase form from either compact or colon input.",
+      "tags": [
+        "crypto",
+        "normalization"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/lib/crypto.mjs",
+      "lineRange": [
+        8,
+        20
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:encrypt-mac",
+      "type": "step",
+      "name": "Encrypt MAC For Storage",
+      "summary": "The normalized MAC is encrypted with the derived AES-GCM cipher before it is stored.",
+      "tags": [
+        "cryptography",
+        "privacy"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/serializers.mjs",
+      "lineRange": [
+        39,
+        39
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:derive-rover-id",
+      "type": "step",
+      "name": "Derive Stable Rover Id",
+      "summary": "A stable rover identifier is derived by hashing the normalized MAC with SHA-256.",
+      "tags": [
+        "crypto",
+        "identity"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/lib/crypto.mjs",
+      "lineRange": [
+        23,
+        25
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:check-assignment-authority",
+      "type": "step",
+      "name": "Check Assignment Authority",
+      "summary": "canAssignRover enforces ownership rules and prevents a superadmin from assigning a rover to themselves.",
+      "tags": [
+        "authorization",
+        "ownership"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/authorization.mjs",
+      "lineRange": [
+        28,
+        34
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:upsert-binding",
+      "type": "step",
+      "name": "Upsert Rover Binding",
+      "summary": "The rover record is inserted or updated with parameterized SQL.",
+      "tags": [
+        "repository",
+        "database"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/repositories/rovers.mjs",
+      "lineRange": [
+        16,
+        28
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:verify-owned-binding",
+      "type": "step",
+      "name": "Verify Owned Binding",
+      "summary": "The ownedBinding guard confirms the requested rover exists and belongs to the authenticated user before access is granted.",
+      "tags": [
+        "authorization",
+        "rover",
+        "middleware"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/routes/rovers.mjs",
+      "lineRange": [
+        18,
+        31
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:set-active-rover",
+      "type": "step",
+      "name": "Set Active Rover",
+      "summary": "The user currently active rover pointer is updated to the bound rover.",
+      "tags": [
+        "repository",
+        "fleet"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/users.mjs",
+      "lineRange": [
+        55,
+        57
+      ]
+    },
+    {
+      "id": "step:rover-ownership-binding:mask-mac",
+      "type": "step",
+      "name": "Mask MAC For Display",
+      "summary": "All but the last MAC octets are masked before the rover view is returned to the console.",
+      "tags": [
+        "privacy",
+        "serialization"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/lib/crypto.mjs",
+      "lineRange": [
+        28,
+        32
+      ]
+    },
+    {
+      "id": "flow:administrator-bootstrap",
+      "type": "flow",
+      "name": "Administrator Bootstrap",
+      "summary": "A one-off maintenance script creates or updates the initial administrator account so a fresh deployment has a superadmin able to perform first-time fleet and role management.",
+      "tags": [
+        "bootstrap",
+        "administration",
+        "cli",
+        "security"
+      ],
+      "complexity": "simple",
+      "domainMeta": {
+        "entryPoint": "node scripts/bootstrap-admin.mjs",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "step:administrator-bootstrap:read-bootstrap-credentials",
+      "type": "step",
+      "name": "Read Bootstrap Credentials",
+      "summary": "The maintenance script reads the administrator name and password supplied for the initial account.",
+      "tags": [
+        "script",
+        "administration"
+      ],
+      "complexity": "simple",
+      "filePath": "scripts/bootstrap-admin.mjs",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:administrator-bootstrap:hash-bootstrap-password",
+      "type": "step",
+      "name": "Hash Bootstrap Password",
+      "summary": "The supplied password is hashed with scrypt and a random salt before storage.",
+      "tags": [
+        "cryptography",
+        "password"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/lib/crypto.mjs",
+      "lineRange": [
+        63,
+        67
+      ]
+    },
+    {
+      "id": "step:administrator-bootstrap:persist-administrator",
+      "type": "step",
+      "name": "Persist Administrator Account",
+      "summary": "The administrator record is created or updated in the users repository.",
+      "tags": [
+        "repository",
+        "database"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/users.mjs",
+      "lineRange": [
+        29,
+        36
+      ]
+    },
+    {
+      "id": "domain:mqtt-command-bridge",
+      "type": "domain",
+      "name": "MQTT Command Bridge & Safety",
+      "summary": "Implements the backend-owned MQTT control loop: commands are validated and published with sequence ACK tracking and fail-closed timeouts, rover links are streamed to the console over SSE, and the firmware reception path rejects malformed, out-of-range and replayed frames. Command and telemetry traffic use split brokers and separate credentials.",
+      "tags": [
+        "mqtt",
+        "command-link",
+        "ack",
+        "safety",
+        "sse",
+        "fail-closed"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "CommandFrame",
+          "AckFrame",
+          "SequenceNumber",
+          "LinkState",
+          "MqttClient",
+          "SseClient"
+        ],
+        "businessRules": [
+          "A command is published only after frame validation and sequence assignment",
+          "A publish resolves on a matching ACK or fails closed on timeout",
+          "Telemetry publishes only through the telemetry broker, never the command broker",
+          "Only the bound owner may exercise drive authority over a rover"
+        ],
+        "crossDomainInteractions": [
+          "Consumes the authenticated actor and canDriveRover decision from Fleet Identity & Access Management",
+          "Delivers validated frames to the firmware safety validator in Live Driving Control & Connectivity",
+          "Streams ACK and telemetry frames into the Telemetry & Sensor Validity domain"
+        ]
+      }
+    },
+    {
+      "id": "flow:publish-command-with-ack",
+      "type": "flow",
+      "name": "Publish Validated Command With ACK",
+      "summary": "Accepts a command from the console route, validates the wire frame, publishes it over MQTT with a sequence number, and resolves the pending publish when the rover ACK arrives or the wait times out.",
+      "tags": [
+        "mqtt",
+        "command",
+        "ack",
+        "validation"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "POST /api/link/command",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "step:publish-command-with-ack:accept-command-request",
+      "type": "step",
+      "name": "Accept Link Command Request",
+      "summary": "The link router receives a command request from the console and forwards it to the MQTT bridge after authentication.",
+      "tags": [
+        "api-handler",
+        "routing"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/routes/link.mjs",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:publish-command-with-ack:validate-frame",
+      "type": "step",
+      "name": "Validate Command Frame",
+      "summary": "The shared frame validator checks structure, length, numeric ranges and safety constraints before publishing.",
+      "tags": [
+        "protocol",
+        "validation"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/lib/command.mjs",
+      "lineRange": [
+        6,
+        52
+      ]
+    },
+    {
+      "id": "step:publish-command-with-ack:publish-and-await-ack",
+      "type": "step",
+      "name": "Publish And Await ACK",
+      "summary": "The bridge publishes the frame and waits for the matching rover ACK, failing closed on timeout.",
+      "tags": [
+        "mqtt",
+        "safety"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        112,
+        142
+      ]
+    },
+    {
+      "id": "step:publish-command-with-ack:parse-ack",
+      "type": "step",
+      "name": "Parse ACK Event",
+      "summary": "An ACK telemetry frame is parsed into its event name and sequence number.",
+      "tags": [
+        "protocol",
+        "ack"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/lib/command.mjs",
+      "lineRange": [
+        65,
+        73
+      ]
+    },
+    {
+      "id": "step:publish-command-with-ack:resolve-pending",
+      "type": "step",
+      "name": "Resolve Pending Publish",
+      "summary": "Inbound telemetry resolves pending publishes by sequence and is forwarded to SSE subscribers.",
+      "tags": [
+        "mqtt",
+        "sse"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        145,
+        157
+      ]
+    },
+    {
+      "id": "step:publish-command-with-ack:return-error",
+      "type": "step",
+      "name": "Return Standardized Error",
+      "summary": "Validation or publish failures are mapped to a consistent JSON error response.",
+      "tags": [
+        "error-handling",
+        "api"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/middleware/errors.mjs",
+      "lineRange": [
+        8,
+        27
+      ]
+    },
+    {
+      "id": "flow:firmware-command-reception-safety",
+      "type": "flow",
+      "name": "Firmware Command Reception and Safety Guard",
+      "summary": "The ESP32 subscribes on a command-only TLS link, bridges inbound payloads into the controller, validates structure and monotonic sequence numbers, enforces timeouts and link liveness, and forces a safe stop on any rejection.",
+      "tags": [
+        "firmware",
+        "mqtt",
+        "safety",
+        "sequence",
+        "fail-closed"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "MQTT command topic subscription",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "step:firmware-command-reception-safety:configure-client",
+      "type": "step",
+      "name": "Configure MQTT Client",
+      "summary": "The bridge client is configured with reconnect handling, subscriptions and telemetry and link callbacks.",
+      "tags": [
+        "mqtt",
+        "configuration"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        21,
+        67
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:bring-up-links",
+      "type": "step",
+      "name": "Bring Up Split Firmware Links",
+      "summary": "The controller configures a publish-only telemetry link and a subscribe-only command link against separate brokers.",
+      "tags": [
+        "firmware",
+        "mqtt"
+      ],
+      "complexity": "complex",
+      "filePath": "firmware/src/mqtt_link.cpp",
+      "lineRange": [
+        98,
+        149
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:subscribe-with-last-will",
+      "type": "step",
+      "name": "Subscribe With Last Will",
+      "summary": "The command link connects with TLS credentials, registers an offline last will, and subscribes to the command topic.",
+      "tags": [
+        "mqtt",
+        "tls",
+        "security"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/mqtt_link.cpp",
+      "lineRange": [
+        151,
+        184
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:bridge-payload",
+      "type": "step",
+      "name": "Bridge Inbound Payload",
+      "summary": "An inbound MQTT command payload is forwarded to the controller frame acceptance routine.",
+      "tags": [
+        "firmware",
+        "mqtt"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        302,
+        304
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:validate-frame-sequence",
+      "type": "step",
+      "name": "Validate Frame And Sequence",
+      "summary": "Frames are checked for length, prefix, field count, numeric ranges and monotonic sequence numbers before motion is engaged.",
+      "tags": [
+        "validation",
+        "safety"
+      ],
+      "complexity": "complex",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        306,
+        424
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:enforce-timeout",
+      "type": "step",
+      "name": "Enforce Timeout And Link Liveness",
+      "summary": "The main tick enforces command timeouts and control-link liveness and emits telemetry on schedule.",
+      "tags": [
+        "firmware",
+        "safety"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        114,
+        183
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:force-safe-stop",
+      "type": "step",
+      "name": "Force Safe Stop On Rejection",
+      "summary": "A rejected or stale command stops the drive, clears setpoints, and transitions to the requested safety state.",
+      "tags": [
+        "safety",
+        "fail-closed"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        479,
+        486
+      ]
+    },
+    {
+      "id": "step:firmware-command-reception-safety:report-outcome",
+      "type": "step",
+      "name": "Report Command Outcome",
+      "summary": "The last event, state and sequence are emitted in a compact telemetry message.",
+      "tags": [
+        "telemetry",
+        "event"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        473,
+        477
+      ]
+    },
+    {
+      "id": "flow:link-status-streaming",
+      "type": "flow",
+      "name": "Link Status Streaming to the Console",
+      "summary": "Registers console SSE clients, publishes link and telemetry snapshots, and keeps rover connection state in the repository in sync with MQTT link readiness.",
+      "tags": [
+        "sse",
+        "link-state",
+        "monitoring",
+        "api"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "GET /api/link/events (SSE)",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "step:link-status-streaming:register-sse-client",
+      "type": "step",
+      "name": "Register SSE Client",
+      "summary": "An SSE response stream is registered and immediately receives the current link state.",
+      "tags": [
+        "sse",
+        "streaming"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        95,
+        109
+      ]
+    },
+    {
+      "id": "step:link-status-streaming:snapshot-link-state",
+      "type": "step",
+      "name": "Snapshot Link State",
+      "summary": "The current rover link-state snapshot is returned to the caller.",
+      "tags": [
+        "link-state",
+        "api"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        82,
+        84
+      ]
+    },
+    {
+      "id": "step:link-status-streaming:stream-telemetry",
+      "type": "step",
+      "name": "Stream Telemetry To Clients",
+      "summary": "Telemetry frames and ACK events are broadcast to all connected SSE clients.",
+      "tags": [
+        "sse",
+        "telemetry"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        145,
+        157
+      ]
+    },
+    {
+      "id": "step:link-status-streaming:mark-connected",
+      "type": "step",
+      "name": "Record Rover Connected",
+      "summary": "A rover is recorded as connected with its session details.",
+      "tags": [
+        "repository",
+        "connection"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/rovers.mjs",
+      "lineRange": [
+        41,
+        50
+      ]
+    },
+    {
+      "id": "step:link-status-streaming:mark-disconnected",
+      "type": "step",
+      "name": "Record Rover Disconnected",
+      "summary": "A rover is recorded as disconnected and its session details are cleared.",
+      "tags": [
+        "repository",
+        "connection"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/rovers.mjs",
+      "lineRange": [
+        52,
+        61
+      ]
+    },
+    {
+      "id": "step:link-status-streaming:check-readiness",
+      "type": "step",
+      "name": "Check MQTT Readiness",
+      "summary": "Readiness is reported only when both command and telemetry MQTT clients are connected.",
+      "tags": [
+        "monitoring",
+        "mqtt"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        86,
+        88
+      ]
+    },
+    {
+      "id": "domain:live-driving-control",
+      "type": "domain",
+      "name": "Live Driving Control & Connectivity",
+      "summary": "Covers the operator driving loop from joystick, keyboard and 3D cockpit input through command encoding to the firmware motor mixer and safety-state transitions, together with the BLE manual control link and Wi-Fi credential provisioning. The ESP32 remains the safety authority: arming is explicit, loss of link forces a safe stop, and credential changes disarm motion.",
+      "tags": [
+        "driving",
+        "cockpit",
+        "ble",
+        "wifi-provisioning",
+        "motor-control",
+        "safety-state"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "DriveAxes",
+          "ArmState",
+          "SafetyState",
+          "BleCentral",
+          "WifiCredentials",
+          "EmergencyStop"
+        ],
+        "businessRules": [
+          "Motion requires an explicit ARM; connection or authorization loss forces SAFE_STOP",
+          "Axis values are clamped to the supported range before being mixed into motor duty",
+          "Wi-Fi credential changes are refused while drive authority is active and always disarm motion",
+          "The ESP32, not the console, is the final safety authority"
+        ],
+        "crossDomainInteractions": [
+          "Consumes bound-owner drive authority from Fleet Identity & Access Management",
+          "Feeds encoded command frames into the MQTT Command Bridge & Safety domain",
+          "Emits status events and telemetry rendered by Telemetry & Sensor Validity",
+          "Exposes BLE GATT characteristics and WIFI frames targeted by Security Research & Simulation"
+        ]
+      }
+    },
+    {
+      "id": "flow:armed-driving-session",
+      "type": "flow",
+      "name": "Armed Driving Session",
+      "summary": "Translates joystick and keyboard input into clamped axis commands, encodes them on the wire, mixes them into differential motor duty on the ESP32, and keeps the console state in sync while an emergency stop remains available.",
+      "tags": [
+        "driving",
+        "joystick",
+        "motor-control",
+        "arming",
+        "e-stop"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "Joystick or keyboard input in ControlScreen",
+        "entryType": "manual"
+      }
+    },
+    {
+      "id": "step:armed-driving-session:initialize-state",
+      "type": "step",
+      "name": "Initialize Rover State",
+      "summary": "The central hook owns connection state, adapter selection, telemetry subscriptions and periodic control loops.",
+      "tags": [
+        "state-management",
+        "hook"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/web/src/app/useRover.ts",
+      "lineRange": [
+        15,
+        261
+      ]
+    },
+    {
+      "id": "step:armed-driving-session:read-axes",
+      "type": "step",
+      "name": "Read Joystick Axes",
+      "summary": "Pointer drag on the circular pad is converted into clamped forward and turn axes.",
+      "tags": [
+        "input",
+        "joystick"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/features/control/components/Joystick.tsx",
+      "lineRange": [
+        9,
+        78
+      ]
+    },
+    {
+      "id": "step:armed-driving-session:map-input",
+      "type": "step",
+      "name": "Map Input To Commands",
+      "summary": "The control screen wires keyboard and joystick input to arm, disarm, stop and setAxes commands and shows live status.",
+      "tags": [
+        "control-panel",
+        "input"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/web/src/features/control/ControlScreen.jsx",
+      "lineRange": [
+        23,
+        300
+      ]
+    },
+    {
+      "id": "step:armed-driving-session:encode-command",
+      "type": "step",
+      "name": "Encode Command Frame",
+      "summary": "A CMD text frame is built from sequence, arm, axes and stop parameters with fixed-precision fields.",
+      "tags": [
+        "protocol",
+        "encoding"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/protocol/command.ts",
+      "lineRange": [
+        20,
+        33
+      ]
+    },
+    {
+      "id": "step:armed-driving-session:mix-motor-duty",
+      "type": "step",
+      "name": "Mix Axes Into Motor Duty",
+      "summary": "Forward and turn axes are mixed into left and right BTS7960 PWM duties with direction pins.",
+      "tags": [
+        "firmware",
+        "motor-control"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/drive.cpp",
+      "lineRange": [
+        71,
+        110
+      ]
+    },
+    {
+      "id": "step:armed-driving-session:apply-stop",
+      "type": "step",
+      "name": "Apply Emergency Stop",
+      "summary": "All PWM channels are driven to zero and both motor drivers are disabled.",
+      "tags": [
+        "safety",
+        "motor-control"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/drive.cpp",
+      "lineRange": [
+        44,
+        54
+      ]
+    },
+    {
+      "id": "step:armed-driving-session:commit-state",
+      "type": "step",
+      "name": "Commit Console State",
+      "summary": "The pure reducer applies connection, telemetry, command and event actions while keeping the log bounded.",
+      "tags": [
+        "state-management",
+        "reducer"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/app/state.ts",
+      "lineRange": [
+        79,
+        166
+      ]
+    },
+    {
+      "id": "flow:three-d-cockpit-driving",
+      "type": "flow",
+      "name": "Three-Dimensional Cockpit Driving",
+      "summary": "Drives the rover through a standalone WebGL cockpit iframe that integrates axes into motion and exchanges ARM, STOP and AXES messages with the React parent via postMessage, with hot reload that does not drop the MQTT session.",
+      "tags": [
+        "cockpit",
+        "webgl",
+        "postmessage",
+        "iframe",
+        "ui"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "Cockpit iframe postMessage ARM/STOP/AXES",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "step:three-d-cockpit-driving:mount-shell",
+      "type": "step",
+      "name": "Mount React Shell",
+      "summary": "The entry point registers the service worker, imports global styles and mounts the React root in StrictMode.",
+      "tags": [
+        "bootstrap",
+        "frontend"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/main.tsx",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:three-d-cockpit-driving:render-hud",
+      "type": "step",
+      "name": "Render Three-Dimensional HUD",
+      "summary": "The animation loop integrates joystick and keyboard axes into motion, updates camera modes and renders the WebGL scenes.",
+      "tags": [
+        "webgl",
+        "visualization"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/web/public/cockpit.html",
+      "lineRange": [
+        1325,
+        1400
+      ]
+    },
+    {
+      "id": "step:three-d-cockpit-driving:bridge-state",
+      "type": "step",
+      "name": "Bridge State To Iframe",
+      "summary": "The cockpit screen forwards rover state and commands to the iframe through postMessage and toggles between 3D and classic views.",
+      "tags": [
+        "postmessage",
+        "ui"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/features/control/CockpitScreen.jsx",
+      "lineRange": [
+        16,
+        208
+      ]
+    },
+    {
+      "id": "step:three-d-cockpit-driving:forward-messages",
+      "type": "step",
+      "name": "Forward Cockpit Messages",
+      "summary": "Incoming cockpit ARM, STOP and AXES messages are translated into rover commands.",
+      "tags": [
+        "postmessage",
+        "command"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/features/control/CockpitScreen.jsx",
+      "lineRange": [
+        16,
+        208
+      ]
+    },
+    {
+      "id": "step:three-d-cockpit-driving:resize-viewport",
+      "type": "step",
+      "name": "Resize HUD Viewport",
+      "summary": "The WebGL stage and cameras are resized on viewport changes with offsets for compact and wide layouts.",
+      "tags": [
+        "webgl",
+        "layout"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/public/cockpit.html",
+      "lineRange": [
+        1245,
+        1258
+      ]
+    },
+    {
+      "id": "step:three-d-cockpit-driving:reload-without-drop",
+      "type": "step",
+      "name": "Reload HUD Without Dropping Link",
+      "summary": "A Vite plugin broadcasts an HMR event so the cockpit iframe reloads without dropping the MQTT session.",
+      "tags": [
+        "build-tooling",
+        "hot-reload"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/vite.config.ts",
+      "lineRange": [
+        13,
+        32
+      ]
+    },
+    {
+      "id": "flow:ble-manual-control",
+      "type": "flow",
+      "name": "BLE Manual Control Link",
+      "summary": "Runs a NimBLE server on the rover, authorizes the connected central by MAC, requires an explicit ARM command before motion, forwards bounded command writes, and clears authorization on disconnect.",
+      "tags": [
+        "ble",
+        "manual-control",
+        "authorization",
+        "firmware"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "BLE GATT command characteristic write",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "step:ble-manual-control:start-server",
+      "type": "step",
+      "name": "Start NimBLE Server",
+      "summary": "BLE security is initialized, callbacks are registered, the service and characteristics are created, and advertising begins.",
+      "tags": [
+        "ble",
+        "firmware"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/ble_control.cpp",
+      "lineRange": [
+        146,
+        184
+      ]
+    },
+    {
+      "id": "step:ble-manual-control:authorize-central",
+      "type": "step",
+      "name": "Authorize Central By MAC",
+      "summary": "A connecting central is checked against the MAC whitelist and the authorization state is published to the owner.",
+      "tags": [
+        "ble",
+        "authorization"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/ble_control.cpp",
+      "lineRange": [
+        7,
+        32
+      ]
+    },
+    {
+      "id": "step:ble-manual-control:require-arm",
+      "type": "step",
+      "name": "Require Explicit ARM",
+      "summary": "Connection and authorization changes force SAFE_STOP unless an explicit ARM command is received.",
+      "tags": [
+        "safety",
+        "ble"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        461,
+        471
+      ]
+    },
+    {
+      "id": "step:ble-manual-control:forward-write",
+      "type": "step",
+      "name": "Validate And Forward Write",
+      "summary": "A command characteristic write is validated and forwarded to the frame handler only when the central is authorized.",
+      "tags": [
+        "ble",
+        "command"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/ble_control.cpp",
+      "lineRange": [
+        68,
+        105
+      ]
+    },
+    {
+      "id": "step:ble-manual-control:notify-status",
+      "type": "step",
+      "name": "Notify Rover Status",
+      "summary": "The status characteristic is updated and subscribed centrals are notified of the current rover status.",
+      "tags": [
+        "ble",
+        "telemetry"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/ble_control.cpp",
+      "lineRange": [
+        186,
+        191
+      ]
+    },
+    {
+      "id": "step:ble-manual-control:clear-auth",
+      "type": "step",
+      "name": "Clear Authorization On Disconnect",
+      "summary": "Disconnection clears authorization, notifies the owner and restarts advertising.",
+      "tags": [
+        "ble",
+        "safety"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/ble_control.cpp",
+      "lineRange": [
+        34,
+        49
+      ]
+    },
+    {
+      "id": "step:ble-manual-control:connect-web-bluetooth",
+      "type": "step",
+      "name": "Connect Web Bluetooth Adapter",
+      "summary": "The browser adapter connects to rover GATT services and streams status notifications into the console.",
+      "tags": [
+        "ble",
+        "browser"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/ble/webBluetooth.ts",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "flow:wifi-provisioning-over-ble",
+      "type": "flow",
+      "name": "Wi-Fi Credential Provisioning over BLE",
+      "summary": "An operator submits Wi-Fi credentials in the connection screen, the console encodes a WIFI frame, the rover refuses changes while drive authority is active, persists credentials to NVS, rejoins the network and disarms motion.",
+      "tags": [
+        "wifi",
+        "provisioning",
+        "ble",
+        "nvs",
+        "credentials"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "Wi-Fi provisioning form in ConnectionScreen",
+        "entryType": "manual"
+      }
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:collect-credentials",
+      "type": "step",
+      "name": "Collect Wi-Fi Credentials",
+      "summary": "The connection screen presents link statuses, arm and demo toggles, a Wi-Fi provisioning form and rover diagnostics.",
+      "tags": [
+        "wifi",
+        "console"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/web/src/features/connection/ConnectionScreen.jsx",
+      "lineRange": [
+        15,
+        308
+      ]
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:encode-wifi-frame",
+      "type": "step",
+      "name": "Encode Wi-Fi Credential Frame",
+      "summary": "A WIFI text frame is built from SSID and password after rejecting delimiter characters.",
+      "tags": [
+        "protocol",
+        "encoding",
+        "wifi"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/protocol/command.ts",
+      "lineRange": [
+        49,
+        63
+      ]
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:handle-wifi-frame",
+      "type": "step",
+      "name": "Handle Wi-Fi Frame On Rover",
+      "summary": "The controller parses WIFI frames, refuses credential changes while drive authority is active, saves credentials, restarts Wi-Fi and disarms motion.",
+      "tags": [
+        "firmware",
+        "wifi",
+        "safety"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        426,
+        459
+      ]
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:persist-credentials",
+      "type": "step",
+      "name": "Persist Credentials To NVS",
+      "summary": "SSID and password are cached and persisted under the rover_wifi NVS namespace so a flashed rover can rejoin its network.",
+      "tags": [
+        "firmware",
+        "storage"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/mqtt_link.cpp",
+      "lineRange": [
+        14,
+        29
+      ]
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:restart-network",
+      "type": "step",
+      "name": "Restart Network With Stored Credentials",
+      "summary": "The network rejoins using credentials previously pushed over BLE or MQTT, rejecting the restart when none are valid.",
+      "tags": [
+        "firmware",
+        "wifi"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/mqtt_link.cpp",
+      "lineRange": [
+        47,
+        55
+      ]
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:bring-up-station",
+      "type": "step",
+      "name": "Bring Up Station Mode",
+      "summary": "Wi-Fi starts in station mode with auto-reconnect and reduced TX power, polling association with a bounded retry loop.",
+      "tags": [
+        "firmware",
+        "wifi"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware/src/mqtt_link.cpp",
+      "lineRange": [
+        57,
+        92
+      ]
+    },
+    {
+      "id": "step:wifi-provisioning-over-ble:disarm-motion",
+      "type": "step",
+      "name": "Disarm Motion After Change",
+      "summary": "The drive is stopped, motion setpoints cleared and the rover transitioned to a safe state after the credential change.",
+      "tags": [
+        "safety",
+        "firmware"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        479,
+        486
+      ]
+    },
+    {
+      "id": "domain:telemetry-sensor-validity",
+      "type": "domain",
+      "name": "Telemetry & Sensor Validity",
+      "summary": "Assembles rover telemetry on the device with explicit sensor availability flags and parses it honestly in the console. Missing or stale readings are shown as unavailable rather than as real sensor data, and freshness, GPS fix state, battery level and recent events are presented in the operator dashboard.",
+      "tags": [
+        "telemetry",
+        "sensor-validity",
+        "gps",
+        "data-quality",
+        "dashboard"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "TelemetryFrame",
+          "SensorAvailability",
+          "GpsFix",
+          "TelemetryAge",
+          "EventLogEntry",
+          "BatteryReading"
+        ],
+        "businessRules": [
+          "Missing or stale readings must be rendered as unavailable, never as measured values",
+          "Every telemetry frame carries explicit availability flags from the firmware",
+          "Telemetry publishes only through the telemetry-only broker",
+          "Telemetry age and fix freshness are bounded by configured maximums"
+        ],
+        "crossDomainInteractions": [
+          "Receives ACK and telemetry frames streamed by the MQTT Command Bridge & Safety domain",
+          "Displays command outcomes and status events produced by Live Driving Control & Connectivity",
+          "Defines the wire-format fields reused in simulated datasets by Security Research & Simulation"
+        ]
+      }
+    },
+    {
+      "id": "flow:firmware-telemetry-assembly",
+      "type": "flow",
+      "name": "Firmware Telemetry Assembly and Publish",
+      "summary": "The controller boots sensors, tracks GPS fix freshness, assembles a semicolon-delimited telemetry frame with explicit availability flags, emits state and event data, and publishes only through the telemetry broker.",
+      "tags": [
+        "telemetry",
+        "firmware",
+        "gps",
+        "sensor-validity"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "RoverController::sendTelemetry scheduled publish",
+        "entryType": "cron"
+      }
+    },
+    {
+      "id": "step:firmware-telemetry-assembly:boot-sensors",
+      "type": "step",
+      "name": "Boot Sensors And Links",
+      "summary": "The controller boots drive, GPS and sensors, initializes both MQTT links, arms the watchdog and starts BLE in DISARMED state.",
+      "tags": [
+        "firmware",
+        "initialization"
+      ],
+      "complexity": "complex",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        33,
+        112
+      ]
+    },
+    {
+      "id": "step:firmware-telemetry-assembly:update-gps",
+      "type": "step",
+      "name": "Update GPS Fix",
+      "summary": "Serial NMEA bytes are drained into the parser and the timestamp of valid fixes is recorded.",
+      "tags": [
+        "gps",
+        "firmware"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/gps_module.cpp",
+      "lineRange": [
+        9,
+        17
+      ]
+    },
+    {
+      "id": "step:firmware-telemetry-assembly:check-freshness",
+      "type": "step",
+      "name": "Check Fix Freshness",
+      "summary": "hasFix reports whether a valid GPS fix exists and is younger than the configured maximum age.",
+      "tags": [
+        "gps",
+        "validity"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/gps_module.cpp",
+      "lineRange": [
+        19,
+        21
+      ]
+    },
+    {
+      "id": "step:firmware-telemetry-assembly:assemble-frame",
+      "type": "step",
+      "name": "Assemble Telemetry Frame",
+      "summary": "A semicolon-delimited frame is built from GPS, battery, environment, gas and uptime data with unavailable sensors explicitly marked.",
+      "tags": [
+        "telemetry",
+        "protocol"
+      ],
+      "complexity": "complex",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        185,
+        294
+      ]
+    },
+    {
+      "id": "step:firmware-telemetry-assembly:emit-event",
+      "type": "step",
+      "name": "Emit State Event And Sequence",
+      "summary": "The last event is recorded and a compact state, event and sequence message is emitted.",
+      "tags": [
+        "telemetry",
+        "event"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        473,
+        477
+      ]
+    },
+    {
+      "id": "step:firmware-telemetry-assembly:publish-telemetry",
+      "type": "step",
+      "name": "Publish Via Telemetry Link",
+      "summary": "The telemetry string is published exclusively through the publish-only telemetry link.",
+      "tags": [
+        "mqtt",
+        "telemetry"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware/src/rover_controller.cpp",
+      "lineRange": [
+        296,
+        300
+      ]
+    },
+    {
+      "id": "flow:console-telemetry-parsing",
+      "type": "flow",
+      "name": "Console Telemetry Parsing and State Update",
+      "summary": "Subscribes to adapter telemetry events, parses raw frames into typed readings, applies validity normalization and age formatting, and commits updates to the bounded application state and event log.",
+      "tags": [
+        "telemetry",
+        "parsing",
+        "state",
+        "validity"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "Telemetry event from the selected BleAdapter",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "step:console-telemetry-parsing:subscribe-events",
+      "type": "step",
+      "name": "Subscribe To Telemetry Events",
+      "summary": "The central hook subscribes to status, connection and link events from the selected adapter.",
+      "tags": [
+        "hook",
+        "state-management"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/web/src/app/useRover.ts",
+      "lineRange": [
+        15,
+        261
+      ]
+    },
+    {
+      "id": "step:console-telemetry-parsing:parse-frame",
+      "type": "step",
+      "name": "Parse Raw Telemetry Frame",
+      "summary": "Raw telemetry is parsed into structured fields with safety state, sequence numbers and validity tokens validated.",
+      "tags": [
+        "protocol",
+        "parsing"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/protocol/telemetry.ts",
+      "lineRange": [
+        21,
+        56
+      ]
+    },
+    {
+      "id": "step:console-telemetry-parsing:apply-action",
+      "type": "step",
+      "name": "Apply Telemetry Action",
+      "summary": "The pure reducer applies telemetry and connection actions to the application state.",
+      "tags": [
+        "reducer",
+        "state"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/app/state.ts",
+      "lineRange": [
+        79,
+        166
+      ]
+    },
+    {
+      "id": "step:console-telemetry-parsing:format-age",
+      "type": "step",
+      "name": "Format Telemetry Age",
+      "summary": "A telemetry age in milliseconds is formatted as a human-readable seconds string.",
+      "tags": [
+        "telemetry",
+        "formatting"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/protocol/telemetry.ts",
+      "lineRange": [
+        58,
+        64
+      ]
+    },
+    {
+      "id": "step:console-telemetry-parsing:coerce-readings",
+      "type": "step",
+      "name": "Coerce Readings With Validity",
+      "summary": "Raw string fields are safely coerced into finite numbers and normalized validity strings.",
+      "tags": [
+        "utility",
+        "validity"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/shared/lib/readings.js",
+      "lineRange": [
+        4,
+        9
+      ]
+    },
+    {
+      "id": "step:console-telemetry-parsing:append-event",
+      "type": "step",
+      "name": "Append Event Log Entry",
+      "summary": "A timestamped event entry with a generated id, severity and message is created.",
+      "tags": [
+        "event-log",
+        "state"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/app/state.ts",
+      "lineRange": [
+        53,
+        59
+      ]
+    },
+    {
+      "id": "flow:validity-aware-dashboard",
+      "type": "flow",
+      "name": "Validity-Aware Dashboard Rendering",
+      "summary": "Composes camera, environment, GPS, IMU and power cards with validity-based tones, hides missing or stale values, and aggregates telemetry age, recent events and system readiness for the operator.",
+      "tags": [
+        "dashboard",
+        "ui",
+        "validity",
+        "readiness",
+        "map"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "TelemetryScreen or WelcomeScreen render",
+        "entryType": "manual"
+      }
+    },
+    {
+      "id": "step:validity-aware-dashboard:apply-tone",
+      "type": "step",
+      "name": "Apply Validity Tone",
+      "summary": "Telemetry values are wrapped in a styled card whose tone is derived from the reading validity flag.",
+      "tags": [
+        "ui",
+        "validity"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/features/telemetry/components/TelemetryCard.jsx",
+      "lineRange": [
+        8,
+        23
+      ]
+    },
+    {
+      "id": "step:validity-aware-dashboard:hide-invalid",
+      "type": "step",
+      "name": "Hide Invalid Environment Values",
+      "summary": "Environment sensor fields without a valid reading are hidden or de-emphasized.",
+      "tags": [
+        "environment",
+        "validity"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/features/telemetry/components/EnvironmentCard.jsx",
+      "lineRange": [
+        4,
+        35
+      ]
+    },
+    {
+      "id": "step:validity-aware-dashboard:render-gps",
+      "type": "step",
+      "name": "Render GPS Fix And Map",
+      "summary": "GPS fix state, coordinates, speed and course are displayed alongside a satellite map centered on the rover.",
+      "tags": [
+        "gps",
+        "map"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/features/telemetry/components/GpsCard.jsx",
+      "lineRange": [
+        5,
+        51
+      ]
+    },
+    {
+      "id": "step:validity-aware-dashboard:render-power",
+      "type": "step",
+      "name": "Render Clamped Battery Level",
+      "summary": "Power readings are displayed with a clamped, rounded battery level bar and validity-aware values.",
+      "tags": [
+        "power",
+        "validity"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/features/telemetry/components/PowerCard.jsx",
+      "lineRange": [
+        4,
+        38
+      ]
+    },
+    {
+      "id": "step:validity-aware-dashboard:render-camera",
+      "type": "step",
+      "name": "Render Camera Status",
+      "summary": "Camera stream readiness, storage, resolution and last capture are read safely from raw telemetry.",
+      "tags": [
+        "camera",
+        "telemetry"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/src/features/telemetry/components/CameraCard.jsx",
+      "lineRange": [
+        4,
+        18
+      ]
+    },
+    {
+      "id": "step:validity-aware-dashboard:aggregate-cards",
+      "type": "step",
+      "name": "Aggregate Cards And Events",
+      "summary": "All telemetry cards are composed with the recent event list and telemetry age display.",
+      "tags": [
+        "dashboard",
+        "event-log"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/web/src/features/telemetry/TelemetryScreen.jsx",
+      "lineRange": [
+        15,
+        81
+      ]
+    },
+    {
+      "id": "step:validity-aware-dashboard:compute-readiness",
+      "type": "step",
+      "name": "Compute System Readiness",
+      "summary": "The overview dashboard computes link readiness and telemetry age and displays status cards and a recent event timeline.",
+      "tags": [
+        "dashboard",
+        "readiness"
+      ],
+      "complexity": "complex",
+      "filePath": "apps/web/src/features/welcome/WelcomeScreen.jsx",
+      "lineRange": [
+        19,
+        242
+      ]
+    },
+    {
+      "id": "domain:security-research-simulation",
+      "type": "domain",
+      "name": "Security Research & Simulation",
+      "summary": "Hosts the security workbench: black-box BLE GATT enumeration procedures, static audits and an attack-type registry alongside a Python offline pipeline that generates seeded synthetic driving streams and decodes frames into sliding-window features for illogical-command defense research. The data is explicitly simulated and never claimed to be hardware validated.",
+      "tags": [
+        "security-research",
+        "simulation",
+        "feature-engineering",
+        "ble-audit",
+        "offline-analysis"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "AttackType",
+          "BleGattEnumeration",
+          "CommandFrame",
+          "GuardConfig",
+          "SlidingWindowFeatures",
+          "SimulatedCsv"
+        ],
+        "businessRules": [
+          "Simulated data must never be presented as hardware-validated rover recordings",
+          "Attack data is kept separate from normal simulated data",
+          "The feature extractor only observes frames and makes no accept or drop decision",
+          "Security procedures send no writes to the rover during BLE enumeration"
+        ],
+        "crossDomainInteractions": [
+          "Targets the BLE GATT control link exposed by Live Driving Control & Connectivity",
+          "Reuses wire-format command and telemetry fields defined by the MQTT bridge and telemetry contracts",
+          "Depends on test runners and safety checklist from Deployment & Operations before any behavior is claimed verified"
+        ]
+      }
+    },
+    {
+      "id": "flow:ble-gatt-enumeration-audit",
+      "type": "flow",
+      "name": "BLE GATT Enumeration Security Audit",
+      "summary": "A read-only scanner and black-box procedure discover a ROVERX advertisement, connect without pairing, enumerate GATT characteristics and read those advertising the read property, recording outcomes for the attack registry.",
+      "tags": [
+        "security",
+        "ble",
+        "audit",
+        "threat-model"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "One-shot firmware2 scanner or black-box Kali procedure",
+        "entryType": "manual"
+      }
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:run-procedure",
+      "type": "step",
+      "name": "Run Black-Box Discovery Procedure",
+      "summary": "The procedure guides unauthenticated discovery from Kali without pairing or writes and compares findings with source-declared UUIDs.",
+      "tags": [
+        "documentation",
+        "testing-procedure"
+      ],
+      "complexity": "moderate",
+      "filePath": "manual mode firmware security/ble-unauthenticated-discovery-and-gatt-enumeration.md",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:scan-advertisement",
+      "type": "step",
+      "name": "Scan For ROVERX Advertisement",
+      "summary": "The BLE scan callback logs discovered names, stops on a ROVERX match and records the target address and RSSI.",
+      "tags": [
+        "ble",
+        "firmware"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware2/src/main.cpp",
+      "lineRange": [
+        29,
+        51
+      ]
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:connect-unpaired",
+      "type": "step",
+      "name": "Connect Without Pairing",
+      "summary": "The one-shot setup disables brownout reset, connects to the target and proceeds to enumeration without pairing.",
+      "tags": [
+        "ble",
+        "security-testing"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware2/src/main.cpp",
+      "lineRange": [
+        114,
+        149
+      ]
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:enumerate-gatt",
+      "type": "step",
+      "name": "Enumerate GATT Characteristics",
+      "summary": "Services and characteristics are enumerated, custom vendor services marked, and property flags printed.",
+      "tags": [
+        "ble",
+        "gatt"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware2/src/main.cpp",
+      "lineRange": [
+        64,
+        112
+      ]
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:read-readable",
+      "type": "step",
+      "name": "Read Readable Characteristics",
+      "summary": "Characteristics advertising the read property are read and hex/ascii-dumped, without any writes.",
+      "tags": [
+        "ble",
+        "read"
+      ],
+      "complexity": "moderate",
+      "filePath": "firmware2/src/main.cpp",
+      "lineRange": [
+        64,
+        112
+      ]
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:log-outcomes",
+      "type": "step",
+      "name": "Log Audit Outcomes",
+      "summary": "Timestamped serial lines tagged ADVERTISED, CONNECTED, ENUMERATED and READABLE record each stage.",
+      "tags": [
+        "logging",
+        "audit"
+      ],
+      "complexity": "simple",
+      "filePath": "firmware2/src/main.cpp",
+      "lineRange": [
+        24,
+        26
+      ]
+    },
+    {
+      "id": "step:ble-gatt-enumeration-audit:register-attack",
+      "type": "step",
+      "name": "Register Attack Type",
+      "summary": "The enumeration finding is recorded alongside illogical MQTT injection and ESP32 flash/NVS credential recovery in the attack registry.",
+      "tags": [
+        "documentation",
+        "threat-model"
+      ],
+      "complexity": "simple",
+      "filePath": "docs/attack-types.md",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "flow:seeded-driving-simulation",
+      "type": "flow",
+      "name": "Seeded Synthetic Driving Simulation",
+      "summary": "Generates deterministic fake driving streams with jittered timing, safe stops, slew-limited axes and noise from a CLI seed, validates the guard configuration, and writes labeled CSV output explicitly marked as simulated.",
+      "tags": [
+        "simulation",
+        "deterministic",
+        "csv",
+        "data-generation"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "python security-model/sim/simulate_driving.py --seed N --duration S",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "step:seeded-driving-simulation:parse-cli",
+      "type": "step",
+      "name": "Parse Simulation CLI",
+      "summary": "The entry point accepts duration, seed and output path arguments and rejects invalid durations.",
+      "tags": [
+        "cli",
+        "validation"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/sim/simulate_driving.py",
+      "lineRange": [
+        103,
+        115
+      ]
+    },
+    {
+      "id": "step:seeded-driving-simulation:validate-config",
+      "type": "step",
+      "name": "Validate Guard Configuration",
+      "summary": "GuardConfig validates sampling, jitter, slew-rate, deadband and window parameters before generation.",
+      "tags": [
+        "configuration",
+        "validation"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/rover_guard/config.py",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:seeded-driving-simulation:generate-frames",
+      "type": "step",
+      "name": "Generate Jittered Driving Frames",
+      "summary": "A seeded stream of driving frames is generated with timing jitter, safe stops, driving phases and Gaussian axis noise.",
+      "tags": [
+        "simulation",
+        "rng"
+      ],
+      "complexity": "moderate",
+      "filePath": "security-model/sim/simulate_driving.py",
+      "lineRange": [
+        27,
+        86
+      ]
+    },
+    {
+      "id": "step:seeded-driving-simulation:slew-limit",
+      "type": "step",
+      "name": "Slew-Limit Axes",
+      "summary": "Throttle and steering move toward their targets without exceeding the configured per-step change limit.",
+      "tags": [
+        "simulation",
+        "kinematics"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/sim/simulate_driving.py",
+      "lineRange": [
+        23,
+        24
+      ]
+    },
+    {
+      "id": "step:seeded-driving-simulation:write-csv",
+      "type": "step",
+      "name": "Write Simulated CSV",
+      "summary": "The generated stream is written to a CSV file with a standard header, creating parent directories as needed.",
+      "tags": [
+        "csv",
+        "data-generation"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/sim/simulate_driving.py",
+      "lineRange": [
+        89,
+        100
+      ]
+    },
+    {
+      "id": "step:seeded-driving-simulation:label-data",
+      "type": "step",
+      "name": "Label Simulated Data",
+      "summary": "Generated CSV files are documented as simulated streams with derived features, kept separate from rover recordings and attack data.",
+      "tags": [
+        "data-hygiene",
+        "documentation"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/data/sim/README.md",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "flow:command-frame-feature-extraction",
+      "type": "flow",
+      "name": "Command Frame Feature Extraction",
+      "summary": "Decodes wire-format command frames from CSV into validated records, enforces window capacity and timestamp ordering, computes time-windowed statistical features, and resets state between sessions without making accept/drop decisions.",
+      "tags": [
+        "feature-engineering",
+        "csv",
+        "validation",
+        "offline-analysis"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "python security-model/rover_guard/features.py in.csv out.csv",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "step:command-frame-feature-extraction:parse-feature-cli",
+      "type": "step",
+      "name": "Parse Feature CLI",
+      "summary": "The feature entry point parses input and output CSV paths and reports the number of feature rows produced.",
+      "tags": [
+        "cli",
+        "offline-analysis"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/rover_guard/features.py",
+      "lineRange": [
+        160,
+        171
+      ]
+    },
+    {
+      "id": "step:command-frame-feature-extraction:decode-frames",
+      "type": "step",
+      "name": "Decode Frames Into CommandFrame",
+      "summary": "Raw wire-format command frames are decoded into validated CommandFrame records, rejecting malformed input.",
+      "tags": [
+        "parsing",
+        "validation"
+      ],
+      "complexity": "moderate",
+      "filePath": "security-model/rover_guard/features.py",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:command-frame-feature-extraction:enforce-capacity",
+      "type": "step",
+      "name": "Enforce Window Capacity And Order",
+      "summary": "Frames beyond the configured window capacity and out-of-order timestamps are rejected without silently sampling or mutating state.",
+      "tags": [
+        "validation",
+        "window"
+      ],
+      "complexity": "moderate",
+      "filePath": "security-model/rover_guard/features.py",
+      "lineRange": [
+        125,
+        157
+      ]
+    },
+    {
+      "id": "step:command-frame-feature-extraction:compute-features",
+      "type": "step",
+      "name": "Compute Windowed Features",
+      "summary": "Time-windowed statistical features are computed from the accepted frames in a stable, deterministic vector order.",
+      "tags": [
+        "feature-engineering",
+        "statistics"
+      ],
+      "complexity": "moderate",
+      "filePath": "security-model/rover_guard/features.py",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:command-frame-feature-extraction:reset-state",
+      "type": "step",
+      "name": "Reset State Between Sessions",
+      "summary": "Extractor state is reset between sessions within a single input CSV so unrelated history is never bridged.",
+      "tags": [
+        "data-hygiene",
+        "window"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/rover_guard/features.py",
+      "lineRange": [
+        125,
+        157
+      ]
+    },
+    {
+      "id": "step:command-frame-feature-extraction:validate-pipeline",
+      "type": "step",
+      "name": "Validate Pipeline With Pytest",
+      "summary": "The pytest suite validates deterministic simulation, configuration, slew limits, window math, rejection rules and CSV round trips.",
+      "tags": [
+        "testing",
+        "validation"
+      ],
+      "complexity": "moderate",
+      "filePath": "security-model/tests/test_simulation_and_features.py",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "domain:deployment-operations",
+      "type": "domain",
+      "name": "Deployment & Operations",
+      "summary": "Bootstraps the API, applies schema migration, deploys the console and API across Vercel, Render and Neon, and provides the health, security-header and test-verification gates required before any behavior is reported as tested. Server-side secrets remain off the browser and browser API calls stay same-origin.",
+      "tags": [
+        "deployment",
+        "operations",
+        "migration",
+        "health-check",
+        "testing",
+        "configuration"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entities": [
+          "RenderService",
+          "VercelRewrite",
+          "NeonBranch",
+          "MigrationPool",
+          "HealthStatus",
+          "CookiePolicy"
+        ],
+        "businessRules": [
+          "Server-side secrets must never be exposed in the browser bundle",
+          "Browser API calls stay same-origin through the /api rewrite to the Render API",
+          "Schema migration must succeed before the HTTP listener is considered ready",
+          "Behavior must be verified with tests before it is claimed as tested"
+        ],
+        "crossDomainInteractions": [
+          "Provides the database schema, session keys and cookie policy used by Fleet Identity & Access Management",
+          "Supplies broker URLs and TLS credentials to the MQTT Command Bridge & Safety domain",
+          "Supports hot reload of the cockpit HUD without dropping the Live Driving Control link",
+          "Runs the test gates that Security Research & Simulation results must pass"
+        ]
+      }
+    },
+    {
+      "id": "flow:api-bootstrap-and-migration",
+      "type": "flow",
+      "name": "API Bootstrap and Schema Migration",
+      "summary": "Validates environment secrets, starts the MQTT bridge, retries schema migration until the database is ready, assembles security and routing middleware, and boots the HTTP listener with signal handling.",
+      "tags": [
+        "bootstrap",
+        "migration",
+        "configuration",
+        "api"
+      ],
+      "complexity": "complex",
+      "domainMeta": {
+        "entryPoint": "npm run start:api",
+        "entryType": "cli"
+      }
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:validate-env",
+      "type": "step",
+      "name": "Validate Environment Configuration",
+      "summary": "The encryption key and other sensitive environment values are parsed and validated with safe fallbacks.",
+      "tags": [
+        "configuration",
+        "security"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/config.mjs",
+      "lineRange": [
+        16,
+        31
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:parse-cookie-policy",
+      "type": "step",
+      "name": "Parse Cookie Policy",
+      "summary": "The SameSite attribute is parsed with only lax, strict or none accepted and the secure flag adapted accordingly.",
+      "tags": [
+        "configuration",
+        "cookie"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/config.mjs",
+      "lineRange": [
+        37,
+        46
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:start-bridge",
+      "type": "step",
+      "name": "Start MQTT Bridge",
+      "summary": "The MQTT clients are initialized when the required broker URLs are configured.",
+      "tags": [
+        "mqtt",
+        "bootstrap"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        70,
+        80
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:retry-migration",
+      "type": "step",
+      "name": "Retry Schema Migration",
+      "summary": "Schema migration is retried until it succeeds, with failures logged and readiness marked on success.",
+      "tags": [
+        "database",
+        "migration"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/index.mjs",
+      "lineRange": [
+        10,
+        23
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:execute-schema",
+      "type": "step",
+      "name": "Execute Schema SQL",
+      "summary": "The schema SQL is applied through a dedicated migration pool.",
+      "tags": [
+        "database",
+        "schema"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/db/migrate.mjs",
+      "lineRange": [
+        41,
+        46
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:mark-ready",
+      "type": "step",
+      "name": "Mark Database Ready",
+      "summary": "The in-memory database-ready flag is flipped after a successful migration.",
+      "tags": [
+        "database",
+        "lifecycle"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/db/pool.mjs",
+      "lineRange": [
+        38,
+        40
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:assemble-app",
+      "type": "step",
+      "name": "Assemble App Middleware",
+      "summary": "Security headers, CORS, JSON parsing, routers and error handlers are mounted into a fresh Express app.",
+      "tags": [
+        "api",
+        "middleware"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/app.mjs",
+      "lineRange": [
+        16,
+        59
+      ]
+    },
+    {
+      "id": "step:api-bootstrap-and-migration:boot-listener",
+      "type": "step",
+      "name": "Boot HTTP Listener",
+      "summary": "The server boots the HTTP listener, registers signal handlers and tears everything down on shutdown.",
+      "tags": [
+        "server",
+        "lifecycle"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/index.mjs",
+      "lineRange": [
+        25,
+        57
+      ]
+    },
+    {
+      "id": "flow:graceful-shutdown",
+      "type": "flow",
+      "name": "Graceful Service Shutdown",
+      "summary": "On SIGTERM or SIGINT the API tears down MQTT timers and SSE streams, clears rover connection state, closes both database pools and stops the HTTP listener cleanly.",
+      "tags": [
+        "lifecycle",
+        "shutdown",
+        "operations"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "SIGTERM or SIGINT",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "step:graceful-shutdown:trigger-teardown",
+      "type": "step",
+      "name": "Trigger Teardown",
+      "summary": "The boot signal handlers initiate an orderly shutdown of the running server.",
+      "tags": [
+        "server",
+        "lifecycle"
+      ],
+      "complexity": "moderate",
+      "filePath": "apps/api/src/index.mjs",
+      "lineRange": [
+        25,
+        57
+      ]
+    },
+    {
+      "id": "step:graceful-shutdown:close-mqtt-sse",
+      "type": "step",
+      "name": "Close MQTT And SSE",
+      "summary": "Timers are cleared, SSE streams ended and MQTT clients disconnected.",
+      "tags": [
+        "mqtt",
+        "sse"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        159,
+        171
+      ]
+    },
+    {
+      "id": "step:graceful-shutdown:clear-connection-state",
+      "type": "step",
+      "name": "Clear Rover Connection State",
+      "summary": "Stored rover connection state is cleared for a clean restart.",
+      "tags": [
+        "repository",
+        "connection"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/repositories/rovers.mjs",
+      "lineRange": [
+        34,
+        39
+      ]
+    },
+    {
+      "id": "step:graceful-shutdown:close-pools",
+      "type": "step",
+      "name": "Close Database Pools",
+      "summary": "Both pooled and migration database connections are closed in parallel.",
+      "tags": [
+        "database",
+        "lifecycle"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/db/pool.mjs",
+      "lineRange": [
+        48,
+        50
+      ]
+    },
+    {
+      "id": "flow:multi-platform-deployment",
+      "type": "flow",
+      "name": "Multi-Platform Deployment",
+      "summary": "Deploys the API on Render and the console on Vercel against Neon Postgres, rewriting browser API calls to the same origin, syncing server-side secrets manually, and applying the Neon branch TTL policy.",
+      "tags": [
+        "deployment",
+        "render",
+        "vercel",
+        "neon",
+        "secrets"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "Render and Vercel builds from git push",
+        "entryType": "event"
+      }
+    },
+    {
+      "id": "step:multi-platform-deployment:build-api",
+      "type": "step",
+      "name": "Build Render API Service",
+      "summary": "The Render blueprint builds the Node API with npm ci --omit=dev and exposes the health endpoint.",
+      "tags": [
+        "deployment",
+        "render"
+      ],
+      "complexity": "simple",
+      "filePath": "render.yaml",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:multi-platform-deployment:build-console",
+      "type": "step",
+      "name": "Build Vite Console",
+      "summary": "The web workspace manifest defines the dev, build, lint and test scripts and React/Vite toolchain.",
+      "tags": [
+        "deployment",
+        "vite"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/package.json",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:multi-platform-deployment:rewrite-api",
+      "type": "step",
+      "name": "Rewrite API To Render",
+      "summary": "Vercel rewrites /api/:path* to the Render API so browser calls stay same-origin.",
+      "tags": [
+        "deployment",
+        "routing"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/vercel.json",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:multi-platform-deployment:sync-secrets",
+      "type": "step",
+      "name": "Sync Server Secrets",
+      "summary": "The server-side environment template documents database URLs, encryption and session keys, cookie and CORS settings and MQTT credentials that stay off the client.",
+      "tags": [
+        "secrets",
+        "configuration"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/.env.example",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:multi-platform-deployment:apply-branch-policy",
+      "type": "step",
+      "name": "Apply Neon Branch Policy",
+      "summary": "New non-default Neon branches receive a seven-day TTL while default and existing branches are unchanged.",
+      "tags": [
+        "database",
+        "operations"
+      ],
+      "complexity": "simple",
+      "filePath": "neon.ts",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:multi-platform-deployment:verify-deployment",
+      "type": "step",
+      "name": "Verify Deployment",
+      "summary": "The deployment guide documents live routes, the same-origin rewrite, verification steps and security notes.",
+      "tags": [
+        "documentation",
+        "verification"
+      ],
+      "complexity": "moderate",
+      "filePath": "docs/deployment.md",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "flow:health-and-verification",
+      "type": "flow",
+      "name": "Health Reporting and Verification Gates",
+      "summary": "Reports database and MQTT readiness through the health endpoint, enforces the CORS origin allowlist and security headers, and runs the web and Python test suites required before behavior is claimed as tested.",
+      "tags": [
+        "health-check",
+        "monitoring",
+        "testing",
+        "security"
+      ],
+      "complexity": "moderate",
+      "domainMeta": {
+        "entryPoint": "GET /api/health",
+        "entryType": "http"
+      }
+    },
+    {
+      "id": "step:health-and-verification:ping-database",
+      "type": "step",
+      "name": "Ping Database Pool",
+      "summary": "A trivial query verifies that the connection pool is alive.",
+      "tags": [
+        "database",
+        "health"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/db/pool.mjs",
+      "lineRange": [
+        42,
+        46
+      ]
+    },
+    {
+      "id": "step:health-and-verification:check-db-ready",
+      "type": "step",
+      "name": "Check Database Readiness",
+      "summary": "The health check reports whether schema migration has completed.",
+      "tags": [
+        "database",
+        "health"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/db/pool.mjs",
+      "lineRange": [
+        34,
+        36
+      ]
+    },
+    {
+      "id": "step:health-and-verification:check-mqtt-ready",
+      "type": "step",
+      "name": "Check MQTT Readiness",
+      "summary": "Readiness is reported only when both MQTT clients are connected.",
+      "tags": [
+        "mqtt",
+        "health"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/services/mqtt.mjs",
+      "lineRange": [
+        86,
+        88
+      ]
+    },
+    {
+      "id": "step:health-and-verification:enforce-origin",
+      "type": "step",
+      "name": "Enforce Origin Allowlist",
+      "summary": "Defensive headers are set and the configured CORS origin allowlist rejects disallowed origins.",
+      "tags": [
+        "security",
+        "cors"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/api/src/middleware/security.mjs",
+      "lineRange": [
+        4,
+        26
+      ]
+    },
+    {
+      "id": "step:health-and-verification:run-web-tests",
+      "type": "step",
+      "name": "Run Web Test Suite",
+      "summary": "Vitest is configured with the React plugin and jsdom to run src tests with mock restoration between tests.",
+      "tags": [
+        "testing",
+        "vitest"
+      ],
+      "complexity": "simple",
+      "filePath": "apps/web/vitest.config.ts",
+      "lineRange": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "step:health-and-verification:run-python-tests",
+      "type": "step",
+      "name": "Run Python Test Suite",
+      "summary": "Pytest adds the security-model directory to the import path and limits discovery to the tests directory.",
+      "tags": [
+        "testing",
+        "pytest"
+      ],
+      "complexity": "simple",
+      "filePath": "security-model/pytest.ini",
+      "lineRange": [
+        0,
+        0
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "flow:operator-login-session",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "flow:role-based-user-management",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "flow:rover-ownership-binding",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "flow:administrator-bootstrap",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:collect-credentials",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:send-login-request",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:check-attempt-backoff",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:verify-password",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:issue-session-cookie",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:resolve-user",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:operator-login-session",
+      "target": "step:operator-login-session:clear-attempts",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:normalize-role",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:enforce-visibility",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:list-scoped-users",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:validate-new-role",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:guard-role-change",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:persist-user-change",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:role-based-user-management",
+      "target": "step:role-based-user-management:project-safe-view",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:normalize-mac",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.13
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:encrypt-mac",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.25
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:derive-rover-id",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.38
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:check-assignment-authority",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:upsert-binding",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.63
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:verify-owned-binding",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.75
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:set-active-rover",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.88
+    },
+    {
+      "source": "flow:rover-ownership-binding",
+      "target": "step:rover-ownership-binding:mask-mac",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:administrator-bootstrap",
+      "target": "step:administrator-bootstrap:read-bootstrap-credentials",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:administrator-bootstrap",
+      "target": "step:administrator-bootstrap:hash-bootstrap-password",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:administrator-bootstrap",
+      "target": "step:administrator-bootstrap:persist-administrator",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:mqtt-command-bridge",
+      "target": "flow:publish-command-with-ack",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:mqtt-command-bridge",
+      "target": "flow:firmware-command-reception-safety",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:mqtt-command-bridge",
+      "target": "flow:link-status-streaming",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:publish-command-with-ack",
+      "target": "step:publish-command-with-ack:accept-command-request",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:publish-command-with-ack",
+      "target": "step:publish-command-with-ack:validate-frame",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:publish-command-with-ack",
+      "target": "step:publish-command-with-ack:publish-and-await-ack",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:publish-command-with-ack",
+      "target": "step:publish-command-with-ack:parse-ack",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:publish-command-with-ack",
+      "target": "step:publish-command-with-ack:resolve-pending",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:publish-command-with-ack",
+      "target": "step:publish-command-with-ack:return-error",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:configure-client",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.13
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:bring-up-links",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.25
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:subscribe-with-last-will",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.38
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:bridge-payload",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:validate-frame-sequence",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.63
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:enforce-timeout",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.75
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:force-safe-stop",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.88
+    },
+    {
+      "source": "flow:firmware-command-reception-safety",
+      "target": "step:firmware-command-reception-safety:report-outcome",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:link-status-streaming",
+      "target": "step:link-status-streaming:register-sse-client",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:link-status-streaming",
+      "target": "step:link-status-streaming:snapshot-link-state",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:link-status-streaming",
+      "target": "step:link-status-streaming:stream-telemetry",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:link-status-streaming",
+      "target": "step:link-status-streaming:mark-connected",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:link-status-streaming",
+      "target": "step:link-status-streaming:mark-disconnected",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:link-status-streaming",
+      "target": "step:link-status-streaming:check-readiness",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:live-driving-control",
+      "target": "flow:armed-driving-session",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:live-driving-control",
+      "target": "flow:three-d-cockpit-driving",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:live-driving-control",
+      "target": "flow:ble-manual-control",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:live-driving-control",
+      "target": "flow:wifi-provisioning-over-ble",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:initialize-state",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:read-axes",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:map-input",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:encode-command",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:mix-motor-duty",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:apply-stop",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:armed-driving-session",
+      "target": "step:armed-driving-session:commit-state",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:three-d-cockpit-driving",
+      "target": "step:three-d-cockpit-driving:mount-shell",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:three-d-cockpit-driving",
+      "target": "step:three-d-cockpit-driving:render-hud",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:three-d-cockpit-driving",
+      "target": "step:three-d-cockpit-driving:bridge-state",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:three-d-cockpit-driving",
+      "target": "step:three-d-cockpit-driving:forward-messages",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:three-d-cockpit-driving",
+      "target": "step:three-d-cockpit-driving:resize-viewport",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:three-d-cockpit-driving",
+      "target": "step:three-d-cockpit-driving:reload-without-drop",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:start-server",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:authorize-central",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:require-arm",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:forward-write",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:notify-status",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:clear-auth",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:ble-manual-control",
+      "target": "step:ble-manual-control:connect-web-bluetooth",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:collect-credentials",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:encode-wifi-frame",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:handle-wifi-frame",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:persist-credentials",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:restart-network",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:bring-up-station",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:wifi-provisioning-over-ble",
+      "target": "step:wifi-provisioning-over-ble:disarm-motion",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:telemetry-sensor-validity",
+      "target": "flow:firmware-telemetry-assembly",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:telemetry-sensor-validity",
+      "target": "flow:console-telemetry-parsing",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:telemetry-sensor-validity",
+      "target": "flow:validity-aware-dashboard",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:firmware-telemetry-assembly",
+      "target": "step:firmware-telemetry-assembly:boot-sensors",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:firmware-telemetry-assembly",
+      "target": "step:firmware-telemetry-assembly:update-gps",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:firmware-telemetry-assembly",
+      "target": "step:firmware-telemetry-assembly:check-freshness",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:firmware-telemetry-assembly",
+      "target": "step:firmware-telemetry-assembly:assemble-frame",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:firmware-telemetry-assembly",
+      "target": "step:firmware-telemetry-assembly:emit-event",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:firmware-telemetry-assembly",
+      "target": "step:firmware-telemetry-assembly:publish-telemetry",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:console-telemetry-parsing",
+      "target": "step:console-telemetry-parsing:subscribe-events",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:console-telemetry-parsing",
+      "target": "step:console-telemetry-parsing:parse-frame",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:console-telemetry-parsing",
+      "target": "step:console-telemetry-parsing:apply-action",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:console-telemetry-parsing",
+      "target": "step:console-telemetry-parsing:format-age",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:console-telemetry-parsing",
+      "target": "step:console-telemetry-parsing:coerce-readings",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:console-telemetry-parsing",
+      "target": "step:console-telemetry-parsing:append-event",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:apply-tone",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:hide-invalid",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:render-gps",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:render-power",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:render-camera",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:aggregate-cards",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:validity-aware-dashboard",
+      "target": "step:validity-aware-dashboard:compute-readiness",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:security-research-simulation",
+      "target": "flow:ble-gatt-enumeration-audit",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:security-research-simulation",
+      "target": "flow:seeded-driving-simulation",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:security-research-simulation",
+      "target": "flow:command-frame-feature-extraction",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:run-procedure",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.14
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:scan-advertisement",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.29
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:connect-unpaired",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.43
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:enumerate-gatt",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.57
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:read-readable",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.71
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:log-outcomes",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.86
+    },
+    {
+      "source": "flow:ble-gatt-enumeration-audit",
+      "target": "step:ble-gatt-enumeration-audit:register-attack",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:seeded-driving-simulation",
+      "target": "step:seeded-driving-simulation:parse-cli",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:seeded-driving-simulation",
+      "target": "step:seeded-driving-simulation:validate-config",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:seeded-driving-simulation",
+      "target": "step:seeded-driving-simulation:generate-frames",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:seeded-driving-simulation",
+      "target": "step:seeded-driving-simulation:slew-limit",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:seeded-driving-simulation",
+      "target": "step:seeded-driving-simulation:write-csv",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:seeded-driving-simulation",
+      "target": "step:seeded-driving-simulation:label-data",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:command-frame-feature-extraction",
+      "target": "step:command-frame-feature-extraction:parse-feature-cli",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:command-frame-feature-extraction",
+      "target": "step:command-frame-feature-extraction:decode-frames",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:command-frame-feature-extraction",
+      "target": "step:command-frame-feature-extraction:enforce-capacity",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:command-frame-feature-extraction",
+      "target": "step:command-frame-feature-extraction:compute-features",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:command-frame-feature-extraction",
+      "target": "step:command-frame-feature-extraction:reset-state",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:command-frame-feature-extraction",
+      "target": "step:command-frame-feature-extraction:validate-pipeline",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "flow:api-bootstrap-and-migration",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "flow:graceful-shutdown",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "flow:multi-platform-deployment",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "flow:health-and-verification",
+      "type": "contains_flow",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:validate-env",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.13
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:parse-cookie-policy",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.25
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:start-bridge",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.38
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:retry-migration",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:execute-schema",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.63
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:mark-ready",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.75
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:assemble-app",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.88
+    },
+    {
+      "source": "flow:api-bootstrap-and-migration",
+      "target": "step:api-bootstrap-and-migration:boot-listener",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:graceful-shutdown",
+      "target": "step:graceful-shutdown:trigger-teardown",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.25
+    },
+    {
+      "source": "flow:graceful-shutdown",
+      "target": "step:graceful-shutdown:close-mqtt-sse",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:graceful-shutdown",
+      "target": "step:graceful-shutdown:clear-connection-state",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.75
+    },
+    {
+      "source": "flow:graceful-shutdown",
+      "target": "step:graceful-shutdown:close-pools",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:multi-platform-deployment",
+      "target": "step:multi-platform-deployment:build-api",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:multi-platform-deployment",
+      "target": "step:multi-platform-deployment:build-console",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:multi-platform-deployment",
+      "target": "step:multi-platform-deployment:rewrite-api",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:multi-platform-deployment",
+      "target": "step:multi-platform-deployment:sync-secrets",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:multi-platform-deployment",
+      "target": "step:multi-platform-deployment:apply-branch-policy",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:multi-platform-deployment",
+      "target": "step:multi-platform-deployment:verify-deployment",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "flow:health-and-verification",
+      "target": "step:health-and-verification:ping-database",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.17
+    },
+    {
+      "source": "flow:health-and-verification",
+      "target": "step:health-and-verification:check-db-ready",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.33
+    },
+    {
+      "source": "flow:health-and-verification",
+      "target": "step:health-and-verification:check-mqtt-ready",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "flow:health-and-verification",
+      "target": "step:health-and-verification:enforce-origin",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.67
+    },
+    {
+      "source": "flow:health-and-verification",
+      "target": "step:health-and-verification:run-web-tests",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 0.83
+    },
+    {
+      "source": "flow:health-and-verification",
+      "target": "step:health-and-verification:run-python-tests",
+      "type": "flow_step",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "domain:mqtt-command-bridge",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Supplies the authenticated actor and canDriveRover decision before a command is published.",
+      "weight": 0.8
+    },
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "domain:live-driving-control",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Bound-owner drive authority gates arming, cockpit access and rover binding selection.",
+      "weight": 0.7
+    },
+    {
+      "source": "domain:fleet-identity-access",
+      "target": "domain:deployment-operations",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "The admin bootstrap script seeds the initial superadmin used in a fresh deployment.",
+      "weight": 0.4
+    },
+    {
+      "source": "domain:mqtt-command-bridge",
+      "target": "domain:live-driving-control",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Delivers validated command frames and ACK outcomes to the firmware control loop.",
+      "weight": 0.9
+    },
+    {
+      "source": "domain:mqtt-command-bridge",
+      "target": "domain:telemetry-sensor-validity",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Streams ACK and telemetry frames into console state and the SSE link view.",
+      "weight": 0.8
+    },
+    {
+      "source": "domain:live-driving-control",
+      "target": "domain:telemetry-sensor-validity",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Driving actions emit status events and safety-state changes shown in the readiness and telemetry panels.",
+      "weight": 0.7
+    },
+    {
+      "source": "domain:live-driving-control",
+      "target": "domain:security-research-simulation",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "BLE GATT characteristics and WIFI credential frames are the targets of the audit and attack procedures.",
+      "weight": 0.6
+    },
+    {
+      "source": "domain:telemetry-sensor-validity",
+      "target": "domain:security-research-simulation",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Wire-format telemetry and command fields define the schema of the simulated driving dataset.",
+      "weight": 0.5
+    },
+    {
+      "source": "domain:security-research-simulation",
+      "target": "domain:deployment-operations",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Test runners and the safety checklist gate any claim that simulated or audited behavior is verified.",
+      "weight": 0.5
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "domain:mqtt-command-bridge",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Starts the MQTT bridge and supplies broker URLs and TLS credentials.",
+      "weight": 0.7
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "domain:live-driving-control",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Vite HMR reloads the cockpit HUD without dropping the control link.",
+      "weight": 0.3
+    },
+    {
+      "source": "domain:deployment-operations",
+      "target": "domain:fleet-identity-access",
+      "type": "cross_domain",
+      "direction": "forward",
+      "description": "Provides the database schema, session key and cookie policy used by login and role management.",
+      "weight": 0.8
+    }
+  ],
+  "layers": [],
+  "tour": []
+}

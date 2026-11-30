@@ -110,17 +110,21 @@ the experiment modules call their Python APIs.
 
 ## Relationship to the app, firmware, and older design
 
-The phone app's [`useRover.ts`](../../phone-app/src/app/useRover.ts) schedules a
-150 ms heartbeat while driving and also sends joystick-triggered commands.
-[`command.ts`](../../phone-app/src/protocol/command.ts) clamps axes and writes
+The phone app's [`useRover.ts`](../../apps/web/src/app/useRover.ts) schedules a
+150 ms cadence throughout an armed manual session, including neutral keepalives
+while idle. Releasing the joystick sends one immediate neutral command; movement
+writes use the cadence loop.
+[`command.ts`](../../apps/web/src/protocol/command.ts) clamps axes and writes
 three decimal places. The phone-style control approximates that cadence,
-quantization and abrupt intent; it does not reproduce every event-driven send,
+quantization and abrupt intent; it does not reproduce immediate neutral-release writes,
 BLE queueing, or human driving behavior.
 
 The firmware's
 [`rover_controller.cpp`](../../firmware/src/rover_controller.cpp) validates fields
-and checks sequence ordering before its STOP/disarm branch. That differs from
-the offline monitor's decoded-safety bypass. This work has not changed or verified
+and checks sequence ordering before its STOP/disarm branch, with an explicit
+STOP/sequence-zero recovery when the previous sequence was UINT32_MAX. The
+offline monitor bypasses decoded safety commands but does not rebase its sequence
+history for rollover. These contracts differ. The model work has not changed or verified
 the firmware's behavior on hardware. Offline bypass tests do not prove that a
 rover executes a stale-sequence STOP.
 

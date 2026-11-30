@@ -15,6 +15,7 @@ class GpsModule {
   float speedMps() { return gps_.speed.mps(); }
   float courseDeg() { return gps_.course.deg(); }
   uint32_t satellites() { return gps_.satellites.isValid() ? gps_.satellites.value() : 0; }
+  float hdop() { return gps_.hdop.isValid() ? gps_.hdop.hdop() : NAN; }
 
  private:
   TinyGPSPlus gps_;

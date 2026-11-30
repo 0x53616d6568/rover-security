@@ -2,8 +2,8 @@
 
 > **Implemented in source, not yet validated end-to-end on hardware.**
 >
-> The rover and dashboard now use two independent MQTT brokers: one for
-> telemetry and one for commands. BLE remains an alternate local control path.
+> The rover and the Render API now use two independent MQTT brokers: one for
+> telemetry and one for commands. The browser never holds broker credentials;
 > Do not claim broker acceptance until both links are tested with the real
 > HiveMQ clusters and the physical stop has been verified.
 
@@ -23,27 +23,20 @@ cannot inject fake sensor data.
 ## Topology
 
 ```text
-                     ┌─────────────────────────────────────┐
-                     │ Dashboard (browser, phone/PC)       │
-                     │  telemetry client : subscribe only  │
-                     │  command client   : publish only    │
-                     └───────┬───────────────────┬─────────┘
-                             │ wss :8884         │ wss :8884
-                             ▼                   ▼
-                  ┌──────────────────┐   ┌──────────────────┐
-                  │ Broker T         │   │ Broker C         │
-                  │ TELEMETRY        │   │ COMMAND          │
-                  │ publish: rover   │   │ publish: dash    │
-                  │ subscribe: dash  │   │ subscribe: rover │
-                  └────────▲─────────┘   └─────────┬────────┘
-                           │ mqtts :8883           │ mqtts :8883
-                           │                       ▼
-                     ┌─────┴─────────────────────────────┐
-                     │ ESP32 rover                       │
-                     │  telemetry link : publish only    │
-                     │  command link   : subscribe only  │
-                     │  BLE : optional local control     │
-                     └───────────────────────────────────┘
+                      ┌─────────────────────────────────────┐
+                      │ Dashboard (browser, phone/PC)       │
+                      │  /api/link/stream  (SSE telemetry)  │
+                      │  /api/link/command (validated POST) │
+                      └───────┬───────────────────┬─────────┘
+                              │ same-origin HTTPS │
+                              ▼                   ▼
+                      ┌─────────────────────────────────────┐
+                      │ Render API (long-running service)   │
+                      │  telemetry client : subscribe only  │
+                      │  command client   : publish only    │
+                      └───────┬───────────────────┬─────────┘
+                              │ wss :8884         │ wss :8884
+                              ▼                   ▼
 ```
 
 Both brokers are HiveMQ Cloud clusters and both require TLS and a username /
@@ -81,9 +74,9 @@ Use one credential per role and assign the default entry:
 | Broker | Role | Permission entry | Used by |
 |---|---|---|---|
 | T — telemetry | rover | **Publish Only** | ESP32 telemetry link |
-| T — telemetry | dashboard | **Subscribe Only** | browser telemetry link |
+| T — telemetry | API service | **Subscribe Only** | Render API telemetry client |
 | C — command | rover | **Subscribe Only** | ESP32 command link |
-| C — command | dashboard | **Publish Only** | browser command link |
+| C — command | API service | **Publish Only** | Render API command client |
 
 Notes:
 
@@ -206,28 +199,29 @@ telemetry.
 
 ## Dashboard configuration
 
-Copy [`phone-app/.env.example`](../phone-app/.env.example) to
-`phone-app/.env.local` (gitignored) and fill in:
+Copy [`apps/api/.env.example`](../apps/api/.env.example) to a Render-side
+`.env` (gitignored) and fill in:
 
 ```text
-VITE_MQTT_TELEMETRY_URL=wss://<telemetry-host>:8884/mqtt
-VITE_MQTT_TELEMETRY_USER=...
-VITE_MQTT_TELEMETRY_PASS=...
-VITE_MQTT_TELEMETRY_TOPIC=rover/1/telemetry
+ROVER_MQTT_TELEMETRY_URL=wss://<telemetry-host>:8884/mqtt
+ROVER_MQTT_TELEMETRY_USER=...
+ROVER_MQTT_TELEMETRY_PASS=...
+ROVER_MQTT_TELEMETRY_TOPIC=rover/1/telemetry
 
-VITE_MQTT_COMMAND_URL=wss://<command-host>:8884/mqtt
-VITE_MQTT_COMMAND_USER=...
-VITE_MQTT_COMMAND_PASS=...
-VITE_MQTT_COMMAND_TOPIC=rover/1/command
+ROVER_MQTT_COMMAND_URL=wss://<command-host>:8884/mqtt
+ROVER_MQTT_COMMAND_USER=...
+ROVER_MQTT_COMMAND_PASS=...
+ROVER_MQTT_COMMAND_TOPIC=rover/1/command
 ```
 
-The dashboard creates one telemetry client (subscribe) and one command client
-(publish). It reports `connected` only when both are up; arming requires the
-command link.
+The Render API creates one telemetry client (subscribe) and one command client
+(publish). The browser consumes `/api/link/stream` and posts to
+`/api/link/command`; arming requires the command link.
 
 ## Safety and failure behavior
 
-- **Command timeout:** 500 ms. The dashboard republishes the active joystick
+- **Command timeout:** 500 ms. The Render API emits `SAFE_STOP` telemetry when
+an ACK is not observed; the dashboard republishes the active joystick
   frame every 150 ms; release sends a zero axis frame, and STOP/disarm sends an
   explicit frame.
 - **Command link lost:** no new commands arrive, the timeout forces

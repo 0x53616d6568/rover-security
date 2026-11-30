@@ -2,7 +2,7 @@
 ## Deep Defense Specification: Detecting Illogical Command Injections & Dynamic Broker Migration
 
 **Document Version:** 1.0  
-**Target Platform:** ENISOLAR Autonomous Rover (ESP32 Core, BTS7960 Motor Subsystem)  
+**Target Platform:** RoverX Autonomous Rover (ESP32 Core, BTS7960 Motor Subsystem)  
 **Classification:** Security Architecture & Defense Engineering  
 
 > **Implementation status (2026-11-30):** this document is a broader architecture
