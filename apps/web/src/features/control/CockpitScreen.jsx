@@ -242,7 +242,7 @@ export default function CockpitScreen({
       <iframe
         key={hudVersion}
         ref={iframeRef}
-        src={import.meta.env.DEV ? `/cockpit.html?v=${hudVersion}` : "/cockpit.html"}
+        src={import.meta.env.DEV ? `/cockpit.html?v=${hudVersion}` : "/cockpit.html?v=3"}
         onLoad={onLoad}
         title="Rover cockpit"
         className="block h-full w-full border-0"

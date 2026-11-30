@@ -1201,7 +1201,19 @@
     }
 
     /* ---------- renderers ---------- */
-    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    } catch (err) {
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, context: cv.getContext('webgl') });
+      } catch (err2) {
+        const l = $('loading'); if (l) { l.className = 'failed'; l.textContent = 'WebGL is not available in this browser: ' + (err2 && err2.message ? err2.message : err.message); }
+        throw err2;
+      }
+    }
+    renderer.setClearColor(0x070a09, 1);
+    window.__renderer = renderer;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1447,7 +1459,8 @@
           cam.lookAt(st.x, 0, st.z);
         }
       }
-      renderer.render(scene, cam);
+      try { renderer.render(scene, cam); }
+      catch (err) { console.error('render failed:', err); const l = $('loading'); if (l) { l.className = 'failed'; l.textContent = 'Render failed: ' + (err && err.message ? err.message : err); } }
       if (!window.__cockpitReady) {
         window.__cockpitReady = true;
         clearTimeout(window.__cockpitBoot);
