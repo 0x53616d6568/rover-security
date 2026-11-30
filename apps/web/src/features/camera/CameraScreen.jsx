@@ -38,7 +38,7 @@ export default function CameraScreen({ state }) {
   const ready = READY_TOKENS.includes(cameraState.toLowerCase());
 
   const viewer = useCameraSession();
-  const { status, error, session, stream, start, stop } = viewer;
+  const { status, error, session, stream, publisherPresent, start, stop } = viewer;
 
   const mjpeg = useCameraSource();
   const [sourceUrl, setSourceUrl] = useState("");
@@ -122,7 +122,9 @@ export default function CameraScreen({ state }) {
                 <VideoOff size={22} className="text-ink-faint" />
                 <p className="max-w-sm text-sm leading-relaxed text-ink-faint">
                   {status === "waiting"
-                    ? "Waiting for the phone to join…"
+                    ? publisherPresent
+                      ? "Phone paired — negotiating the video link…"
+                      : "Waiting for the phone to join…"
                     : status === "connecting"
                       ? "Connecting to the camera…"
                       : "No camera connected. Generate a code to pair the phone."}

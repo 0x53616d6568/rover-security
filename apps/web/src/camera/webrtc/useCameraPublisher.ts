@@ -54,6 +54,7 @@ export function useCameraPublisher(): UseCameraPublisherResult {
   const offeredRef = useRef(false);
   const remoteReadyRef = useRef(false);
   const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
+  const offerTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const stopTracks = useCallback(() => {
     for (const track of streamRef.current?.getTracks() ?? []) track.stop();
@@ -63,6 +64,10 @@ export function useCameraPublisher(): UseCameraPublisherResult {
 
   const stop = useCallback(() => {
     aliveRef.current = false;
+    if (offerTimerRef.current) {
+      clearInterval(offerTimerRef.current);
+      offerTimerRef.current = null;
+    }
     abortRef.current?.abort();
     abortRef.current = null;
     peerRef.current?.close();
@@ -90,6 +95,25 @@ export function useCameraPublisher(): UseCameraPublisherResult {
         type: "offer",
         sdp: offer.sdp ?? "",
       });
+      // Re-send while we are waiting for the answer, so a lost message or a
+      // late-attaching viewer cannot strand the session.
+      if (offerTimerRef.current) clearInterval(offerTimerRef.current);
+      offerTimerRef.current = setInterval(() => {
+        const currentPeer = peerRef.current;
+        const currentClaim = claimRef.current;
+        if (!aliveRef.current || !currentPeer || !currentClaim) return;
+        if (currentPeer.signalingState !== "have-local-offer" || !currentPeer.localDescription?.sdp) {
+          if (offerTimerRef.current) {
+            clearInterval(offerTimerRef.current);
+            offerTimerRef.current = null;
+          }
+          return;
+        }
+        void sendPublisherSignal(currentClaim.sessionId, currentClaim.publisherToken, {
+          type: "offer",
+          sdp: currentPeer.localDescription.sdp,
+        }).catch(() => undefined);
+      }, 3000);
     } catch (caught) {
       offeredRef.current = false;
       if (!aliveRef.current) return;
@@ -106,6 +130,16 @@ export function useCameraPublisher(): UseCameraPublisherResult {
 
       try {
         if (message.type === "hello") {
+          if (peer.signalingState === "have-local-offer" && peer.localDescription?.sdp) {
+            const currentClaim = claimRef.current;
+            if (currentClaim) {
+              void sendPublisherSignal(currentClaim.sessionId, currentClaim.publisherToken, {
+                type: "offer",
+                sdp: peer.localDescription.sdp,
+              }).catch(() => undefined);
+            }
+            return;
+          }
           await sendOffer();
           return;
         }
@@ -114,6 +148,10 @@ export function useCameraPublisher(): UseCameraPublisherResult {
           if (peer.signalingState !== "have-local-offer") return;
           await peer.setRemoteDescription({ type: "answer", sdp: message.sdp });
           remoteReadyRef.current = true;
+          if (offerTimerRef.current) {
+            clearInterval(offerTimerRef.current);
+            offerTimerRef.current = null;
+          }
           for (const candidate of pendingIceRef.current) {
             await peer.addIceCandidate(candidate).catch(() => undefined);
           }
@@ -132,6 +170,10 @@ export function useCameraPublisher(): UseCameraPublisherResult {
         }
 
         if (message.type === "bye") {
+          if (offerTimerRef.current) {
+            clearInterval(offerTimerRef.current);
+            offerTimerRef.current = null;
+          }
           peer.close();
           peerRef.current = null;
           offeredRef.current = false;
@@ -243,6 +285,10 @@ export function useCameraPublisher(): UseCameraPublisherResult {
   useEffect(
     () => () => {
       aliveRef.current = false;
+      if (offerTimerRef.current) {
+        clearInterval(offerTimerRef.current);
+        offerTimerRef.current = null;
+      }
       abortRef.current?.abort();
       peerRef.current?.close();
       for (const track of streamRef.current?.getTracks() ?? []) track.stop();

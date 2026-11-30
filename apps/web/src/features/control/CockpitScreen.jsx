@@ -28,7 +28,7 @@ export default function CockpitScreen({
   const [hudVersion, setHudVersion] = useState(() => Date.now());
   const iframeRef = useRef(null);
   const canCommand = connected && Boolean(selectedRoverId);
-  const { stream, status: cameraStatus } = useCameraSession();
+  const { stream, status: cameraStatus, publisherPresent } = useCameraSession();
 
   /**
    * The HUD is a same-origin document, so the live MediaStream can be attached
@@ -57,13 +57,15 @@ export default function CockpitScreen({
         tag.textContent = stream
           ? "Live · peer-to-peer"
           : cameraStatus === "waiting"
-            ? "Waiting for the camera phone…"
+            ? publisherPresent
+              ? "Phone paired — negotiating…"
+              : "Waiting for the camera phone…"
             : "ESP32-CAM feed not configured · pair on Camera";
       }
     } catch {
       // The iframe may be mid-navigation; onLoad will re-apply.
     }
-  }, [stream, cameraStatus]);
+  }, [stream, cameraStatus, publisherPresent]);
 
   useEffect(() => {
     applyCamera();

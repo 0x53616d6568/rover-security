@@ -123,11 +123,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 24px;
+      text-align: center;
       color: var(--mut);
       font-size: 14px;
       letter-spacing: .06em;
       text-transform: uppercase;
       pointer-events: none
+    }
+
+    #loading.failed {
+      color: #f07167;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.5
     }
 
     .panel {
@@ -1149,7 +1158,25 @@
 
 
   <script
-    type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+    type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/"}}</script>
+  <script>
+    /* If the module never boots (blocked asset, no WebGL), say why instead of
+       leaving a black stage with no explanation. */
+    window.__cockpitBoot = setTimeout(function () {
+      if (window.__cockpitReady) return;
+      var el = document.getElementById('loading');
+      if (!el) return;
+      el.className = 'failed';
+      el.textContent = 'The 3D engine did not start. Reload the page; if it keeps happening, this browser or device cannot run WebGL.';
+    }, 10000);
+    window.addEventListener('error', function (event) {
+      if (window.__cockpitReady) return;
+      var el = document.getElementById('loading');
+      if (!el) return;
+      el.className = 'failed';
+      el.textContent = 'The 3D engine failed to load: ' + (event.message || 'script error') + '. Reload the page.';
+    }, true);
+  </script>
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1421,6 +1448,10 @@
         }
       }
       renderer.render(scene, cam);
+      if (!window.__cockpitReady) {
+        window.__cockpitReady = true;
+        clearTimeout(window.__cockpitBoot);
+      }
       if ((frame++ & 1) === 0) {
         const env = scene.environment; scene.environment = null;
         camRenderer.render(scene, fpCam);
