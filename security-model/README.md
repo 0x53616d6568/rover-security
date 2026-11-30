@@ -14,7 +14,7 @@ commands still produce a 16.33% false-positive rate.
 | [Training and evaluation](docs/training-and-evaluation.md) | Normal-only fitting, calibration, split seeds, metric denominators, artifact/report schemas |
 | [Rules and integration](docs/rules-and-integration.md) | Thresholds, reason codes, state transitions, STOP/disarm bypass, failure and integration boundaries |
 | [Verified results](docs/results.md) | Environment, baseline/comparison tables, motion-only results, latency interpretation and known blind spots |
-| [Developer runbook](docs/runbook.md) | Installation, full/smoke runs, CLI reference, Python examples, tests and troubleshooting |
+| [Developer runbook](docs/runbook.md) | Installation, full/smoke runs, CLI reference, CSV/ZIP and Excel exports, Python examples, tests and troubleshooting |
 | [Decisions and next steps](docs/next-steps.md) | Current decisions, unresolved limitations, real-data work and future integration priorities |
 | [Versioned result evidence](docs/results/verified-results.json) | Exact aggregate counts, configurations, source hashes and per-session first-flag latencies |
 

@@ -175,6 +175,64 @@ test is a test fixture, not the recorded 200-tree baseline.
 | Feature capacity or nonfinite input error | Inspect the source and preserve the error; offline evaluation intentionally fails instead of reporting a normal score |
 | Many phone-style false alarms | This is a measured distribution mismatch; see next steps rather than lowering thresholds against the test set |
 
+## Export all data as CSV or Excel
+
+The reusable export tools read the existing `runs/baseline-seed7` and
+`runs/defense-seed7` full-run directories. In a fresh checkout, reproduce those
+named runs first using the baseline and defense commands above. These are local
+exports; scripts do not upload data or load anything from GitHub.
+
+From `security-model`, export CSV data using the normal model dependencies:
+
+```powershell
+..\.venv\Scripts\python.exe tools\export_csv_data.py --output runs\exports\RoverX_all_model_csv
+```
+
+The command creates that folder and a sibling `RoverX_all_model_csv.zip` containing:
+
+- `training_matrix.csv`: the exact 14 feature columns in original fitting order.
+- `calibration_matrix.csv`: normal calibration features in original order.
+- Companion matrix files with session/timestamp provenance.
+- Original per-session raw commands and baseline feature CSVs, grouped by split.
+- Fresh defense raw commands and reconstructed defense feature CSVs, grouped by scenario.
+- Scores, aggregate/session metrics, configuration, a README and a SHA-256 manifest.
+- Existing standalone `data/sim/*.csv` examples, when present; these are not extra fitting rows.
+
+For the documented full runs, training/calibration have 9,437 / 4,722 rows.
+Defense features were not originally persisted: the exporter reconstructs them
+using the recorded configuration and verifies all 39,448 scores against the
+existing score CSV. It verifies original-copy hashes and ZIP integrity. Attack
+data remains testing-only. Use a fresh output name if the folder/archive exists.
+Checks run in ordinary Python mode; do not disable assertions with `python -O`.
+
+Excel export is optional and has a separate dependency file. From the repository
+root, install it into the same virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r security-model\requirements-export.txt
+```
+
+Then, from `security-model`:
+
+```powershell
+..\.venv\Scripts\python.exe tools\export_excel.py --output runs\exports\excel
+..\.venv\Scripts\python.exe tools\validate_excel.py --directory runs\exports\excel
+```
+
+This creates four workbooks for fresh simulated sessions, detection results,
+baseline sessions, and baseline features. Session sheets have filters, frozen
+headers and numeric cells. Colors distinguish injection periods, effective
+alerts and safety bypass. The detection workbook includes summaries with explicit
+metric units. Validation checks ZIP integrity, source/export row counts, sheet
+names, filters, frozen panes and numeric timestamps. The documented runs export
+224,548 data rows across four workbooks.
+
+Outputs stay under the ignored `runs/` directory; only the reusable tools and
+instructions are versioned. Existing export files are refused rather than
+overwritten. A failure can leave a partial output; correct the cause and choose
+a new destination. On Windows, open the output folder in File Explorer to copy
+the CSVs, ZIP, or workbooks to Downloads or another device.
+
 ## Recording future experiments
 
 Retain duration, raw/session provenance, seeds, all feature/rule configurations,
