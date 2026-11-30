@@ -1,8 +1,11 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import type { Plugin, ViteDevServer } from "vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * `public/cockpit.html` is copied as-is and is not part of Vite's module graph.
@@ -40,6 +43,16 @@ export default defineConfig({
       "/api": {
         target: process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:8080",
         changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    rollupOptions: {
+      // The dashboard and the phone camera transmitter are separate documents:
+      // `/publish` is served by Vercel as this extra entry, never as the console.
+      input: {
+        main: path.resolve(rootDir, "index.html"),
+        publish: path.resolve(rootDir, "publish.html"),
       },
     },
   },

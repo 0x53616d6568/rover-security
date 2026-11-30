@@ -4,8 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/vendor-three.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/vendor-three.mjs",
     "build": "tsc -b && vite build",
+    "vendor:three": "node scripts/vendor-three.mjs",
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,7 +21,8 @@
     "mqtt": "^5.16.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "three": "0.160.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

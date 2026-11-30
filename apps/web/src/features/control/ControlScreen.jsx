@@ -6,6 +6,7 @@ import GpsCard from "../telemetry/components/GpsCard";
 import EnvironmentCard from "../telemetry/components/EnvironmentCard";
 import PowerCard from "../telemetry/components/PowerCard";
 import CameraCard from "../telemetry/components/CameraCard";
+import { CameraVideo, useCameraSession } from "../../camera/webrtc";
 import Joystick from "./components/Joystick";
 import Compass from "./components/Compass";
 import { hasReading, readNumber, readText } from "../../shared/lib/readings";
@@ -39,6 +40,8 @@ export default function ControlScreen({
   const hasGps = hasReading(gps);
   const cameraState = readText(raw, "CAMERA", "not configured").toLowerCase();
   const cameraReady = ["ready", "streaming", "live", "available"].includes(cameraState);
+  const camera = useCameraSession();
+  const cameraLive = camera.status === "live" && Boolean(camera.stream);
   const pressed = useRef(new Set());
 
   useEffect(() => {
@@ -128,12 +131,34 @@ export default function ControlScreen({
               <Camera size={14} className="text-accent" />
               <span className="text-xs font-medium text-ink">ESP32-CAM feed</span>
             </div>
-            <StatusPill tone={cameraReady ? "live" : "neutral"} label={cameraReady ? "Ready" : "No feed"} />
+            <StatusPill
+              tone={cameraLive ? "live" : camera.status === "waiting" ? "warn" : cameraReady ? "warn" : "neutral"}
+              label={cameraLive ? "Live" : camera.status === "waiting" ? "Pairing" : cameraReady ? "Ready" : "No feed"}
+              dot={cameraLive}
+              pulse={cameraLive}
+            />
           </div>
           <div className="relative aspect-video w-full overflow-hidden bg-[#050807]">
-            <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-ink-faint">
-              Camera feed is not configured for Phase 1 BLE control.
-            </div>
+            {cameraLive ? (
+              <CameraVideo stream={camera.stream} className="h-full w-full object-cover" />
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-4 text-center text-sm text-ink-faint">
+                <span>
+                  {camera.status === "waiting"
+                    ? "Waiting for the camera phone…"
+                    : camera.status === "connecting"
+                      ? "Connecting to the camera…"
+                      : "ESP32-CAM feed not configured."}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.("camera")}
+                  className="text-[11px] font-medium text-accent underline-offset-2 hover:underline"
+                >
+                  {camera.status === "error" ? "Retry in Camera" : "Pair the camera"}
+                </button>
+              </div>
+            )}
             <div className="pointer-events-none absolute left-3 top-3 space-y-1 font-mono text-[10px] text-ink-muted">
               <div className="rounded-sm bg-black/65 px-2 py-1">Speed {readText(raw, "SPEED", "—")} m/s</div>
               <div className="rounded-sm bg-black/65 px-2 py-1">Heading {readText(raw, "HEADING", "—")}°</div>

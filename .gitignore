@@ -62,6 +62,8 @@ strings_report.json
 node_modules/
 dist/
 *.local
+# Vendored Three.js is copied from node_modules by scripts/vendor-three.mjs
+apps/web/public/vendor/
 
 # Python tooling
 __pycache__/

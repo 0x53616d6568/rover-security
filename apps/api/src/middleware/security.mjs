@@ -17,7 +17,7 @@ export function securityHeaders(req, res, next) {
     res.setHeader("Vary", "Origin");
     if (req.method === "OPTIONS") {
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "content-type");
+      res.setHeader("Access-Control-Allow-Headers", "content-type, x-camera-token");
       return res.sendStatus(204);
     }
   }
