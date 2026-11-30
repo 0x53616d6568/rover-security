@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { useRover } from "./app/useRover";
+import { useCameraSession } from "./camera/webrtc";
 import { getMe, loginUser, logoutUser } from "./features/rovers/management";
 import type { ManagementUser } from "./features/rovers/managementTypes";
 import { formatAge } from "./protocol/telemetry";
@@ -49,6 +50,7 @@ function isTabId(value: string): value is TabId {
 
 export default function App() {
   const { state, connect, disconnect, arm, disarm, stop, setAxes, toggleDemo, sendWifi } = useRover();
+  const { stop: stopCamera } = useCameraSession();
   const [tab, setTab] = useState<TabId>("welcome");
   const [auth, setAuth] = useState<ManagementUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -79,6 +81,7 @@ export default function App() {
   }, []);
 
   const handleLogout = useCallback(async () => {
+    stopCamera();
     if (state.connectionStatus === "connected" || state.selectedRoverId) {
       await disconnect();
     }
@@ -86,7 +89,7 @@ export default function App() {
     setAuth(null);
     setTab("welcome");
     setMoreOpen(false);
-  }, [disconnect, state.connectionStatus, state.selectedRoverId]);
+  }, [disconnect, stopCamera, state.connectionStatus, state.selectedRoverId]);
 
   const handleNavigate = useCallback((next: string) => {
     if (isTabId(next)) setTab(next);

@@ -127,10 +127,19 @@ export function useWebRtcViewer(): UseWebRtcViewerResult {
     peerRef.current = peer;
 
     peer.ontrack = (event) => {
-      const [media] = event.streams;
+      // Most browsers attach the track to a stream; fall back to a stream built
+      // from the track so the video element always has something to render.
+      const media = event.streams[0] ?? (event.track ? new MediaStream([event.track]) : null);
       if (!media) return;
       setStream(media);
       setStatus("live");
+
+      // If the phone stops sending, drop the frozen frame and go back to waiting.
+      event.track?.addEventListener?.("ended", () => {
+        if (!aliveRef.current) return;
+        setStream(null);
+        setStatus("waiting");
+      });
     };
 
     peer.onconnectionstatechange = () => {

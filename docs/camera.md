@@ -47,6 +47,20 @@ The MJPEG proxy is kept as a **LAN/local fallback** (see below).
 
 Codes are single-use. The dashboard must generate a new code for each pairing.
 
+### One session, every screen
+
+The session is owned above the tab switch, so it survives navigation:
+
+- Pair on the **Camera** tab.
+- The live video then also appears in the cockpit's small **Mast camera** panel
+  (3D HUD) and in the classic **ESP32-CAM feed** panel.
+- Moving between tabs does **not** tear down the peer connection; the phone keeps
+  streaming and the new view attaches to the same `MediaStream`.
+- **Sign out** ends the session.
+
+If no session is live, the cockpit panel shows the pairing hint and links back to
+the Camera tab.
+
 ## Endpoints
 
 | Method | Path | Auth | Purpose |

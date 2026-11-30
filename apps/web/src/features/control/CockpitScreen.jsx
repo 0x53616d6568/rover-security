@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Gamepad2 } from "lucide-react";
 
 import ControlScreen from "./ControlScreen";
+import { useCameraSession } from "../../camera/webrtc";
 import { Button, StatusPill } from "../../shared/ui";
 
 export default function CockpitScreen({
@@ -27,6 +28,46 @@ export default function CockpitScreen({
   const [hudVersion, setHudVersion] = useState(() => Date.now());
   const iframeRef = useRef(null);
   const canCommand = connected && Boolean(selectedRoverId);
+  const { stream, status: cameraStatus } = useCameraSession();
+
+  /**
+   * The HUD is a same-origin document, so the live MediaStream can be attached
+   * directly to its camera panel. A MediaStream cannot cross postMessage.
+   */
+  const applyCamera = useCallback(() => {
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return;
+    try {
+      const video = doc.getElementById("cam-video");
+      if (video) {
+        if (video.srcObject !== stream) video.srcObject = stream ?? null;
+        if (stream) {
+          const playback = video.play?.();
+          if (playback && typeof playback.catch === "function") playback.catch(() => undefined);
+        }
+      }
+
+      doc.getElementById("cam-panel")?.classList.toggle("cam-live", Boolean(stream));
+
+      const mode = doc.getElementById("cam-mode");
+      if (mode) mode.textContent = stream ? "live feed" : "virtual view";
+
+      const tag = doc.getElementById("cam-tag");
+      if (tag) {
+        tag.textContent = stream
+          ? "Live · peer-to-peer"
+          : cameraStatus === "waiting"
+            ? "Waiting for the camera phone…"
+            : "ESP32-CAM feed not configured · pair on Camera";
+      }
+    } catch {
+      // The iframe may be mid-navigation; onLoad will re-apply.
+    }
+  }, [stream, cameraStatus]);
+
+  useEffect(() => {
+    applyCamera();
+  }, [applyCamera, hudVersion]);
 
   /** Send a message to the iframe safely. */
   const send = useCallback((message) => {
@@ -79,6 +120,7 @@ export default function CockpitScreen({
         rawString: state.telemetry.rawString || "",
       });
     }
+    applyCamera();
   }, [
     connected,
     state.links.telemetry,
@@ -87,6 +129,7 @@ export default function CockpitScreen({
     state.safetyState,
     state.telemetry,
     send,
+    applyCamera,
   ]);
 
   useEffect(() => {
@@ -201,7 +244,7 @@ export default function CockpitScreen({
         onLoad={onLoad}
         title="Rover cockpit"
         className="block h-full w-full border-0"
-        allow="pointer-lock; fullscreen"
+        allow="pointer-lock; fullscreen; autoplay"
       />
     </div>
   );

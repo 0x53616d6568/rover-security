@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Camera,
   Check,
@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { useCameraSource } from "../../camera/useCameraSource";
-import { cameraPublishUrl, useWebRtcViewer } from "../../camera/webrtc";
+import { CameraVideo, cameraPublishUrl, useCameraSession } from "../../camera/webrtc";
 import { readText } from "../../shared/lib/readings";
 import { Button, Field, Input, PageHeader, Panel, PanelHeader, StatusPill } from "../../shared/ui";
 
@@ -37,15 +37,13 @@ export default function CameraScreen({ state }) {
   const cameraState = readText(raw, "CAMERA", "not configured");
   const ready = READY_TOKENS.includes(cameraState.toLowerCase());
 
-  const viewer = useWebRtcViewer();
+  const viewer = useCameraSession();
   const { status, error, session, stream, start, stop } = viewer;
 
   const mjpeg = useCameraSource();
   const [sourceUrl, setSourceUrl] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
-
-  const videoRef = useRef(null);
 
   const live = status === "live" && Boolean(stream);
   const mjpegStreaming = mjpeg.status === "live";
@@ -54,15 +52,6 @@ export default function CameraScreen({ state }) {
   const publishLink = session
     ? `${cameraPublishUrl()}?code=${encodeURIComponent(session.code)}`
     : cameraPublishUrl();
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.srcObject = stream ?? null;
-    return () => {
-      video.srcObject = null;
-    };
-  }, [stream, videoRef]);
 
   useEffect(() => {
     if (!session) return;
@@ -125,13 +114,7 @@ export default function CameraScreen({ state }) {
 
           <div className="relative aspect-video w-full overflow-hidden bg-[#050807]">
             {live ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="h-full w-full object-cover"
-              />
+              <CameraVideo stream={stream} className="h-full w-full object-cover" />
             ) : mjpeg.frameUrl ? (
               <img src={mjpeg.frameUrl} alt="Rover camera feed" className="h-full w-full object-cover" />
             ) : (

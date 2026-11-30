@@ -4,6 +4,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "leaflet/dist/leaflet.css";
 import App from "./App";
+import { CameraSessionProvider } from "./camera/webrtc";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -13,6 +14,8 @@ if ("serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <CameraSessionProvider>
+      <App />
+    </CameraSessionProvider>
   </StrictMode>,
 );
