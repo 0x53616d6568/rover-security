@@ -1,0 +1,829 @@
+{
+  "documented_on": "2026-11-30",
+  "provenance": "SIMULATED_ONLY",
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "joblib": "1.6.0"
+  },
+  "runs": {
+    "baseline-seed7": {
+      "duration_s": 60.0,
+      "threshold": 0.6118652579349956,
+      "feature_config": {
+        "sample_rate_hz": 20.0,
+        "timing_jitter_std_s": 0.004,
+        "timing_jitter_limit_fraction": 0.4,
+        "throttle_slew_per_s": 0.65,
+        "steering_slew_per_s": 1.2,
+        "joystick_noise_std": 0.015,
+        "noise_smoothing": 0.25,
+        "segment_duration_jitter_fraction": 0.2,
+        "window_seconds": 1.0,
+        "steering_deadband": 0.05,
+        "min_time_gap_s": 1e-06,
+        "max_window_frames": 10000
+      },
+      "model": {
+        "sklearn_version": "1.9.1",
+        "numpy_version": "2.4.6",
+        "seed": 7,
+        "n_estimators": 200,
+        "target_fpr": 0.01,
+        "training_sessions": [
+          "SIMULATED-seed-1",
+          "SIMULATED-seed-2",
+          "SIMULATED-seed-3",
+          "SIMULATED-seed-4",
+          "SIMULATED-seed-5",
+          "SIMULATED-seed-6",
+          "SIMULATED-seed-7",
+          "SIMULATED-seed-8"
+        ],
+        "calibration_sessions": [
+          "SIMULATED-seed-101",
+          "SIMULATED-seed-102",
+          "SIMULATED-seed-103",
+          "SIMULATED-seed-104"
+        ],
+        "training_windows": 9437,
+        "calibration_windows": 4722,
+        "calibration_flag_fraction": 0.009953409572215162,
+        "constant_training_features": [
+          "steering_direction_flips",
+          "sequence_step_mean",
+          "sequence_step_min",
+          "sequence_step_max",
+          "sequence_nonunit_fraction"
+        ],
+        "provenance": "SIMULATED_ONLY",
+        "score_definition": "-IsolationForest.score_samples"
+      },
+      "source_report": "runs/baseline-seed7/report.json",
+      "source_report_sha256": "2066ea3d11d2a4baef49724e45862abd08878542b266c909e1b719257be9fdad",
+      "model_file_sha256": "382aec9adbdcf8b372c0920a70b080eea5083f0aa9a008e655f6b1ff8ee276ce",
+      "session_count": 28,
+      "total_frames": 53404,
+      "total_feature_windows": 52840,
+      "evaluation": {
+        "normal": {
+          "true_positive": 0,
+          "false_negative": 0,
+          "false_positive": 43,
+          "true_negative": 4680,
+          "windows": 4723,
+          "normal_false_positive_fraction": 0.009104382807537581,
+          "attack_window_recall": null
+        },
+        "periodic_normal": {
+          "true_positive": 0,
+          "false_negative": 0,
+          "false_positive": 14,
+          "true_negative": 2348,
+          "windows": 2362,
+          "normal_false_positive_fraction": 0.0059271803556308214,
+          "attack_window_recall": null
+        },
+        "throttle_reversal": {
+          "true_positive": 1092,
+          "false_negative": 1109,
+          "false_positive": 0,
+          "true_negative": 160,
+          "windows": 2361,
+          "normal_false_positive_fraction": 0.0,
+          "attack_window_recall": 0.49613811903680144
+        },
+        "steering_flutter": {
+          "true_positive": 114,
+          "false_negative": 2087,
+          "false_positive": 0,
+          "true_negative": 160,
+          "windows": 2361,
+          "normal_false_positive_fraction": 0.0,
+          "attack_window_recall": 0.051794638800545204
+        },
+        "flood": {
+          "true_positive": 14949,
+          "false_negative": 7043,
+          "false_positive": 0,
+          "true_negative": 160,
+          "windows": 22152,
+          "normal_false_positive_fraction": 0.0,
+          "attack_window_recall": 0.6797471807930157
+        },
+        "replay": {
+          "true_positive": 82,
+          "false_negative": 2119,
+          "false_positive": 0,
+          "true_negative": 160,
+          "windows": 2361,
+          "normal_false_positive_fraction": 0.0,
+          "attack_window_recall": 0.0372557928214448
+        },
+        "sequence_jump": {
+          "true_positive": 0,
+          "false_negative": 2201,
+          "false_positive": 0,
+          "true_negative": 160,
+          "windows": 2361,
+          "normal_false_positive_fraction": 0.0,
+          "attack_window_recall": 0.0
+        }
+      },
+      "motion_only_evaluation": {},
+      "first_flag_latencies_s": {
+        "normal": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "periodic_normal": [
+          null,
+          null
+        ],
+        "throttle_reversal": [
+          0.0432959799999999,
+          0.18012724000000002
+        ],
+        "steering_flutter": [
+          1.2680335769999997,
+          0.7077618939999999
+        ],
+        "flood": [
+          0.1377543990000003,
+          0.13158553299999998
+        ],
+        "replay": [
+          24.415980504,
+          24.656451509
+        ],
+        "sequence_jump": [
+          null,
+          null
+        ]
+      }
+    },
+    "defense-seed7": {
+      "duration_s": 60,
+      "threshold": 0.6118652579349956,
+      "feature_config": {
+        "sample_rate_hz": 20.0,
+        "timing_jitter_std_s": 0.004,
+        "timing_jitter_limit_fraction": 0.4,
+        "throttle_slew_per_s": 0.65,
+        "steering_slew_per_s": 1.2,
+        "joystick_noise_std": 0.015,
+        "noise_smoothing": 0.25,
+        "segment_duration_jitter_fraction": 0.2,
+        "window_seconds": 1.0,
+        "steering_deadband": 0.05,
+        "min_time_gap_s": 1e-06,
+        "max_window_frames": 10000
+      },
+      "rule_config": {
+        "expected_version": 1,
+        "max_sequence_step": 1000,
+        "rate_window_s": 1.0,
+        "max_frames_per_window": 60,
+        "max_throttle_slew_per_s": 3.0,
+        "max_steering_slew_per_s": 4.0,
+        "axis_tolerance": 2e-06
+      },
+      "model": {
+        "sklearn_version": "1.9.1",
+        "numpy_version": "2.4.6",
+        "seed": 7,
+        "n_estimators": 200,
+        "target_fpr": 0.01,
+        "training_sessions": [
+          "SIMULATED-seed-1",
+          "SIMULATED-seed-2",
+          "SIMULATED-seed-3",
+          "SIMULATED-seed-4",
+          "SIMULATED-seed-5",
+          "SIMULATED-seed-6",
+          "SIMULATED-seed-7",
+          "SIMULATED-seed-8"
+        ],
+        "calibration_sessions": [
+          "SIMULATED-seed-101",
+          "SIMULATED-seed-102",
+          "SIMULATED-seed-103",
+          "SIMULATED-seed-104"
+        ],
+        "training_windows": 9437,
+        "calibration_windows": 4722,
+        "calibration_flag_fraction": 0.009953409572215162,
+        "constant_training_features": [
+          "steering_direction_flips",
+          "sequence_step_mean",
+          "sequence_step_min",
+          "sequence_step_max",
+          "sequence_nonunit_fraction"
+        ],
+        "provenance": "SIMULATED_ONLY",
+        "score_definition": "-IsolationForest.score_samples"
+      },
+      "source_model_sha256": "382aec9adbdcf8b372c0920a70b080eea5083f0aa9a008e655f6b1ff8ee276ce",
+      "model_scored_frames": 39448,
+      "safety_bypass_frames": 4035,
+      "source_report": "runs/defense-seed7/report.json",
+      "source_report_sha256": "93fb2bd0c9687cf50ac88df5d135469b399454c75939467f3e8a9d2c5b6bef83",
+      "model_file_sha256": "3c62c536a425f51c5141cec5a04661443d2b24a1aa19df14726cf2670bbbc232",
+      "session_count": 18,
+      "total_frames": 39784,
+      "total_feature_windows": 39448,
+      "evaluation": {
+        "normal": {
+          "model": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 1,
+            "true_negative": 4801,
+            "frames": 4802,
+            "normal_false_positive_fraction": 0.00020824656393169514,
+            "attack_frame_recall": null
+          },
+          "rules": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 4802,
+            "frames": 4802,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          },
+          "combined": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 1,
+            "true_negative": 4801,
+            "frames": 4802,
+            "normal_false_positive_fraction": 0.00020824656393169514,
+            "attack_frame_recall": null
+          }
+        },
+        "periodic_normal": {
+          "model": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 2402,
+            "frames": 2402,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          },
+          "rules": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 2402,
+            "frames": 2402,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          },
+          "combined": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 2402,
+            "frames": 2402,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          }
+        },
+        "phone_style_normal": {
+          "model": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 131,
+            "true_negative": 671,
+            "frames": 802,
+            "normal_false_positive_fraction": 0.1633416458852868,
+            "attack_frame_recall": null
+          },
+          "rules": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 10,
+            "true_negative": 792,
+            "frames": 802,
+            "normal_false_positive_fraction": 0.012468827930174564,
+            "attack_frame_recall": null
+          },
+          "combined": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 131,
+            "true_negative": 671,
+            "frames": 802,
+            "normal_false_positive_fraction": 0.1633416458852868,
+            "attack_frame_recall": null
+          }
+        },
+        "throttle_reversal": {
+          "model": {
+            "true_positive": 1054,
+            "false_negative": 1145,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.4793087767166894
+          },
+          "rules": {
+            "true_positive": 1006,
+            "false_negative": 1193,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.4574806730331969
+          },
+          "combined": {
+            "true_positive": 1522,
+            "false_negative": 677,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.6921327876307413
+          }
+        },
+        "steering_flutter": {
+          "model": {
+            "true_positive": 123,
+            "false_negative": 2076,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.05593451568894952
+          },
+          "rules": {
+            "true_positive": 1006,
+            "false_negative": 1193,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.4574806730331969
+          },
+          "combined": {
+            "true_positive": 1068,
+            "false_negative": 1131,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.48567530695770805
+          }
+        },
+        "flood": {
+          "model": {
+            "true_positive": 12855,
+            "false_negative": 9117,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 22174,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.5850628072091754
+          },
+          "rules": {
+            "true_positive": 19820,
+            "false_negative": 2152,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 22174,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9020571636628436
+          },
+          "combined": {
+            "true_positive": 19890,
+            "false_negative": 2082,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 22174,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9052430365920262
+          }
+        },
+        "replay": {
+          "model": {
+            "true_positive": 54,
+            "false_negative": 2145,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.02455661664392906
+          },
+          "rules": {
+            "true_positive": 2086,
+            "false_negative": 113,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9486130059117781
+          },
+          "combined": {
+            "true_positive": 2086,
+            "false_negative": 113,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9486130059117781
+          }
+        },
+        "sequence_jump": {
+          "model": {
+            "true_positive": 1,
+            "false_negative": 2198,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.00045475216007276033
+          },
+          "rules": {
+            "true_positive": 1991,
+            "false_negative": 208,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9054115507048659
+          },
+          "combined": {
+            "true_positive": 1991,
+            "false_negative": 208,
+            "false_positive": 0,
+            "true_negative": 202,
+            "frames": 2401,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9054115507048659
+          }
+        }
+      },
+      "motion_only_evaluation": {
+        "normal": {
+          "model": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 1,
+            "true_negative": 4218,
+            "frames": 4219,
+            "normal_false_positive_fraction": 0.00023702299123014932,
+            "attack_frame_recall": null
+          },
+          "rules": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 4219,
+            "frames": 4219,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          },
+          "combined": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 1,
+            "true_negative": 4218,
+            "frames": 4219,
+            "normal_false_positive_fraction": 0.00023702299123014932,
+            "attack_frame_recall": null
+          }
+        },
+        "periodic_normal": {
+          "model": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 2159,
+            "frames": 2159,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          },
+          "rules": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 2159,
+            "frames": 2159,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          },
+          "combined": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 2159,
+            "frames": 2159,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": null
+          }
+        },
+        "phone_style_normal": {
+          "model": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 131,
+            "true_negative": 571,
+            "frames": 702,
+            "normal_false_positive_fraction": 0.1866096866096866,
+            "attack_frame_recall": null
+          },
+          "rules": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 10,
+            "true_negative": 692,
+            "frames": 702,
+            "normal_false_positive_fraction": 0.014245014245014245,
+            "attack_frame_recall": null
+          },
+          "combined": {
+            "true_positive": 0,
+            "false_negative": 0,
+            "false_positive": 131,
+            "true_negative": 571,
+            "frames": 702,
+            "normal_false_positive_fraction": 0.1866096866096866,
+            "attack_frame_recall": null
+          }
+        },
+        "throttle_reversal": {
+          "model": {
+            "true_positive": 1054,
+            "false_negative": 937,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.5293822199899548
+          },
+          "rules": {
+            "true_positive": 1006,
+            "false_negative": 985,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.5052737317930688
+          },
+          "combined": {
+            "true_positive": 1522,
+            "false_negative": 469,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.7644399799095931
+          }
+        },
+        "steering_flutter": {
+          "model": {
+            "true_positive": 123,
+            "false_negative": 1868,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.06177800100452034
+          },
+          "rules": {
+            "true_positive": 1006,
+            "false_negative": 985,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.5052737317930688
+          },
+          "combined": {
+            "true_positive": 1068,
+            "false_negative": 923,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.5364138623807132
+          }
+        },
+        "flood": {
+          "model": {
+            "true_positive": 12855,
+            "false_negative": 7055,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 20050,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.6456554495228528
+          },
+          "rules": {
+            "true_positive": 19820,
+            "false_negative": 90,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 20050,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9954796584630838
+          },
+          "combined": {
+            "true_positive": 19890,
+            "false_negative": 20,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 20050,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.9989954796584631
+          }
+        },
+        "replay": {
+          "model": {
+            "true_positive": 54,
+            "false_negative": 2032,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2226,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.02588686481303931
+          },
+          "rules": {
+            "true_positive": 2086,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2226,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 1.0
+          },
+          "combined": {
+            "true_positive": 2086,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2226,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 1.0
+          }
+        },
+        "sequence_jump": {
+          "model": {
+            "true_positive": 1,
+            "false_negative": 1990,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 0.0005022601707684581
+          },
+          "rules": {
+            "true_positive": 1991,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 1.0
+          },
+          "combined": {
+            "true_positive": 1991,
+            "false_negative": 0,
+            "false_positive": 0,
+            "true_negative": 140,
+            "frames": 2131,
+            "normal_false_positive_fraction": 0.0,
+            "attack_frame_recall": 1.0
+          }
+        }
+      },
+      "first_flag_latencies_s": {
+        "normal": {
+          "model": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "rules": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "combined": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "periodic_normal": {
+          "model": [
+            null,
+            null
+          ],
+          "rules": [
+            null,
+            null
+          ],
+          "combined": [
+            null,
+            null
+          ]
+        },
+        "phone_style_normal": {
+          "model": [
+            null,
+            null
+          ],
+          "rules": [
+            null,
+            null
+          ],
+          "combined": [
+            null,
+            null
+          ]
+        },
+        "throttle_reversal": {
+          "model": [
+            1.8358360620000003,
+            0.935423514
+          ],
+          "rules": [
+            0.01568129400000018,
+            0.009699215000000372
+          ],
+          "combined": [
+            0.01568129400000018,
+            0.009699215000000372
+          ]
+        },
+        "steering_flutter": {
+          "model": [
+            4.194465179,
+            2.600648801
+          ],
+          "rules": [
+            0.01568129400000018,
+            0.009699215000000372
+          ],
+          "combined": [
+            0.01568129400000018,
+            0.009699215000000372
+          ]
+        },
+        "flood": {
+          "model": [
+            0.059283469000000366,
+            0.055902746000000114
+          ],
+          "rules": [
+            0.22987239500000012,
+            0.23205188799999998
+          ],
+          "combined": [
+            0.059283469000000366,
+            0.055902746000000114
+          ]
+        },
+        "replay": {
+          "model": [
+            23.679596482,
+            26.528763224
+          ],
+          "rules": [
+            0.01568129400000018,
+            0.009699215000000372
+          ],
+          "combined": [
+            0.01568129400000018,
+            0.009699215000000372
+          ]
+        },
+        "sequence_jump": {
+          "model": [
+            null,
+            4.156417831000001
+          ],
+          "rules": [
+            0.01568129400000018,
+            0.009699215000000372
+          ],
+          "combined": [
+            0.01568129400000018,
+            0.009699215000000372
+          ]
+        }
+      }
+    }
+  }
+}
