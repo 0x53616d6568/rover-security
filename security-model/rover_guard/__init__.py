@@ -1,1 +1,1 @@
-"""Offline ENISOLAR command-stream tools; no hardware validation claimed."""
+"""Offline RoverX command-stream tools; no hardware validation claimed."""

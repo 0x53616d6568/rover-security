@@ -65,6 +65,9 @@ Integrate daily on a known-good build. First motor tests are with the wheels lif
 
 ## Documents and deliverables
 
+- [Offline security model documentation](security-model/README.md): simulation,
+  features, Isolation Forest training, rules, verified results, reproduction and
+  limitations. This is a later-extension experiment, not Phase 1 live enforcement.
 - [Revised RoverX requirements and risk analysis v1.2](docs/Cahier_des_charges_RoverX_v1.2.pdf)
 - [Five-day project plan PDF](docs/project-plan.pdf)
 - [Editable Typst source for the project plan](docs/typst-source/main.typ)

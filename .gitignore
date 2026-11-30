@@ -67,3 +67,6 @@ dist/
 __pycache__/
 *.py[cod]
 .neon
+
+# Reproducible offline model runs (datasets, model binaries, and reports)
+/security-model/runs/
