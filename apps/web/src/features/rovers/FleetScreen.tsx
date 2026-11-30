@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, LogOut, Plus, Radar, RadioTower, Trash2 } from "lucide-react";
+import { ArrowRight, Bluetooth, LogOut, Plus, Radar, RadioTower, Trash2 } from "lucide-react";
 
 import {
   connectRover,
@@ -218,6 +218,11 @@ export default function FleetScreen({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState("");
+  const [wifiSsid, setWifiSsid] = useState("");
+  const [wifiPassword, setWifiPassword] = useState("");
+  const [bleBusy, setBleBusy] = useState(false);
+  const [bleError, setBleError] = useState("");
+  const [bleOk, setBleOk] = useState("");
 
   const isSuper = auth.role === "superadmin";
   const isManager = isSuper || auth.role === "admin";
@@ -347,6 +352,71 @@ export default function FleetScreen({
     }
   };
 
+  const provisionWifiOverBle = async () => {
+    if (!wifiSsid.trim() || !wifiPassword) {
+      setBleError("Enter both the WiFi SSID and password first.");
+      return;
+    }
+    if (wifiSsid.includes(",") || wifiPassword.includes(",")) {
+      setBleError("SSID and password cannot contain a comma.");
+      return;
+    }
+    const frame = `WIFI,${wifiSsid.trim()},${wifiPassword}`;
+    if (frame.length > 64) {
+      setBleError("WiFi frame exceeds 64 bytes. Shorten the SSID/password.");
+      return;
+    }
+
+    const bluetooth = (navigator as unknown as {
+      bluetooth?: {
+        requestDevice: (options: unknown) => Promise<{
+          gatt?: {
+            connect: () => Promise<{
+              getPrimaryService: (uuid: string) => Promise<{
+                getCharacteristic: (uuid: string) => Promise<{
+                  writeValue: (data: BufferSource) => Promise<void>;
+                }>;
+              }>;
+            }>;
+            disconnect: () => void;
+          };
+        }>;
+      };
+    }).bluetooth;
+
+    if (!bluetooth?.requestDevice) {
+      setBleError(
+        "Web Bluetooth is not available in this browser. On iPhone/Safari use the nRF Connect app: connect to ROVERX, open service 8f4d0001-…, write 'WIFI,<ssid>,<password>' to characteristic 8f4d0002-…",
+      );
+      return;
+    }
+
+    setBleBusy(true);
+    setBleError("");
+    setBleOk("");
+    let device: { gatt?: { connect: () => Promise<any>; disconnect: () => void } } | null = null;
+    try {
+      device = await bluetooth.requestDevice({
+        filters: [{ services: [ROVERX_SERVICE_UUID] }],
+        optionalServices: [ROVERX_SERVICE_UUID],
+      });
+      const server = await device.gatt!.connect();
+      const service = await server.getPrimaryService(ROVERX_SERVICE_UUID);
+      const characteristic = await service.getCharacteristic("8f4d0002-4f4b-4e49-9e4f-454e49534f01");
+      await characteristic.writeValue(new TextEncoder().encode(frame));
+      setBleOk("WiFi credentials sent over BLE. The rover will store them and rejoin the network. Then click Open cockpit.");
+    } catch (error) {
+      setBleError(error instanceof Error ? error.message : "BLE provisioning failed.");
+    } finally {
+      try {
+        device?.gatt?.disconnect();
+      } catch {
+        // ignore
+      }
+      setBleBusy(false);
+    }
+  };
+
   const unassignRover = (user: ManagementUser, rover: RoverBinding) =>
     run(`unassign-${rover.roverId}`, async () => {
       await deleteRover(user.id, rover.roverId);
@@ -390,6 +460,42 @@ export default function FleetScreen({
       />
 
       {errors.global && <p className="rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-xs text-danger">{errors.global}</p>}
+
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <div className="micro-label">WiFi provisioning</div>
+          <h2 className="text-sm font-semibold leading-snug text-ink">Provision rover WiFi over BLE</h2>
+          <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
+            Works even when the rover is offline. The rover must be powered and advertising as ROVERX.
+            After provisioning, it joins the network and the dashboard can connect over MQTT.
+          </p>
+        </div>
+        <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+          <Field label="Network SSID" htmlFor="prov-ssid" className="min-w-0">
+            <Input id="prov-ssid" value={wifiSsid} onChange={(event) => setWifiSsid(event.target.value)} placeholder="HomeWiFi" autoComplete="off" spellCheck={false} />
+          </Field>
+          <Field label="Network password" htmlFor="prov-password" className="min-w-0">
+            <Input id="prov-password" type="password" value={wifiPassword} onChange={(event) => setWifiPassword(event.target.value)} placeholder="••••••••" autoComplete="off" spellCheck={false} />
+          </Field>
+        </div>
+        <p className="text-[11px] leading-relaxed text-ink-faint">
+          SSID and password cannot contain a comma. Max 64 bytes total for the whole frame.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" disabled={bleBusy || !wifiSsid.trim() || !wifiPassword} onClick={() => void provisionWifiOverBle()}>
+            <Bluetooth size={13} />
+            {bleBusy ? "Provisioning…" : "Provision over BLE"}
+          </Button>
+        </div>
+        {bleOk && <p className="text-xs text-live">{bleOk}</p>}
+        {bleError && <p role="alert" className="text-xs text-danger">{bleError}</p>}
+        <p className="text-[11px] leading-relaxed text-ink-faint">
+          On iPhone/Safari (no Web Bluetooth), use the nRF Connect app: connect to <span className="font-mono">ROVERX</span>,
+          open service <span className="font-mono">8f4d0001-…</span>, and write
+          <span className="font-mono"> WIFI,&lt;ssid&gt;,&lt;password&gt;</span> to characteristic
+          <span className="font-mono"> 8f4d0002-…</span>.
+        </p>
+      </section>
 
       {isManager && (
         <section className="space-y-4">

@@ -152,6 +152,8 @@ void BleControl::begin(FrameHandler frameHandler, ConnectionHandler connectionHa
   NimBLEDevice::setSecurityAuth(true, true, true);
   NimBLEDevice::setSecurityPasskey(123456);
   Serial.printf("[BLE] Device name  : %s\n", board::BLE_DEVICE_NAME);
+  Serial.printf("[BLE] Rover BLE MAC: %s   <-- copy this into the dashboard (Fleet -> Bind a rover)\n",
+                NimBLEDevice::getAddress().toString().c_str());
   Serial.printf("[BLE] Service UUID : %s\n", board::BLE_SERVICE_UUID);
   Serial.printf("[BLE] Command UUID : %s\n", board::BLE_COMMAND_UUID);
   Serial.printf("[BLE] Status UUID  : %s\n", board::BLE_STATUS_UUID);

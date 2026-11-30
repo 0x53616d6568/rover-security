@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { Battery, PlugZap, Radio, ShieldCheck, Signal, Wifi } from "lucide-react";
+import { Battery, Bluetooth, PlugZap, Radio, ShieldCheck, Signal, Wifi } from "lucide-react";
 
 import { readNumber, readText } from "../../shared/lib/readings";
 import { formatAge } from "../../protocol/telemetry";
 import { Button, Field, Input, PageHeader, Panel, PanelHeader, StatusPill } from "../../shared/ui";
+
+const ROVERX_SERVICE_UUID = "8f4d0001-4f4b-4e49-9e4f-454e49534f01";
+const ROVERX_COMMAND_UUID = "8f4d0002-4f4b-4e49-9e4f-454e49534f01";
 
 function linkState(active, connecting, errored) {
   if (active) return { tone: "live", text: "Connected", dot: true };
@@ -28,6 +31,9 @@ export default function ConnectionScreen({
   const [wifiPassword, setWifiPassword] = useState("");
   const [wifiBusy, setWifiBusy] = useState(false);
   const [wifiError, setWifiError] = useState("");
+  const [bleBusy, setBleBusy] = useState(false);
+  const [bleError, setBleError] = useState("");
+  const [bleOk, setBleOk] = useState("");
 
   if (!selectedRoverId) {
     return (
@@ -101,208 +107,154 @@ export default function ConnectionScreen({
     }
   };
 
+  const provisionOverBle = async () => {
+    if (!wifiSsid.trim() || !wifiPassword) {
+      setBleError("Enter both the WiFi SSID and password first.");
+      return;
+    }
+    if (wifiSsid.includes(",") || wifiPassword.includes(",")) {
+      setBleError("SSID and password cannot contain a comma.");
+      return;
+    }
+    const frame = `WIFI,${wifiSsid.trim()},${wifiPassword}`;
+    if (frame.length > 64) {
+      setBleError("WiFi frame exceeds 64 bytes. Shorten the SSID/password.");
+      return;
+    }
+
+    const bluetooth = navigator.bluetooth;
+
+    if (!bluetooth?.requestDevice) {
+      setBleError(
+        "Web Bluetooth is not available in this browser. On iPhone/Safari use the nRF Connect app: connect to ROVERX, open service 8f4d0001-…, write 'WIFI,<ssid>,<password>' to characteristic 8f4d0002-…",
+      );
+      return;
+    }
+
+    setBleBusy(true);
+    setBleError("");
+    setBleOk("");
+    let device = null;
+    try {
+      device = await bluetooth.requestDevice({
+        filters: [{ services: [ROVERX_SERVICE_UUID] }],
+        optionalServices: [ROVERX_SERVICE_UUID],
+      });
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(ROVERX_SERVICE_UUID);
+      const characteristic = await service.getCharacteristic(ROVERX_COMMAND_UUID);
+      await characteristic.writeValue(new TextEncoder().encode(frame));
+      setBleOk(
+        "WiFi credentials sent over BLE. The rover will store them and rejoin the network. Re-arm required.",
+      );
+    } catch (error) {
+      setBleError(error instanceof Error ? error.message : "BLE provisioning failed.");
+    } finally {
+      try {
+        device?.gatt?.disconnect();
+      } catch {
+        // ignore
+      }
+      setBleBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Transport & authority"
         title="Link"
-        description="Two independent MQTT links plus the alternate BLE path. Commands need the command link; telemetry loss never grants motion."
+        description="The command link is opened from a selected rover binding."
         meta={
           <>
-            <StatusPill
-              tone={overallTone}
-              label={connected ? "Rover connected" : state.connectionStatus}
-              pulse={connecting}
-            />
-            <StatusPill tone={commandLink.tone} label={`CMD ${commandLink.text}`} />
-            <StatusPill tone={telemetryLink.tone} label={`TLM ${telemetryLink.text}`} />
-            <StatusPill
-              tone={safetyTone}
-              label={state.safetyState}
-              dot={false}
-            />
-          </>
-        }
-        actions={
-          <>
-            <Button variant={state.demoMode ? "secondary" : "ghost"} size="sm" onClick={toggleDemo}>
-              {state.demoMode ? "Demo on" : "Demo off"}
-            </Button>
-            <Button
-              variant={connected ? "secondary" : "primary"}
-              size="sm"
-              onClick={() => (connected ? disconnect() : connect())}
-              disabled={connecting}
-            >
-              <PlugZap size={13} />
-              {connectLabel}
-            </Button>
-            <Button
-              variant={armed ? "stop" : "live"}
-              size="sm"
-              onClick={() => (armed ? disarm() : arm())}
-              disabled={!ready || state.armPending}
-            >
-              <ShieldCheck size={13} />
-              {armed ? "Disarm" : "Arm"}
-            </Button>
+            <StatusPill tone={overallTone} label={connecting ? "Connecting…" : connected ? "Connected" : errored ? "Error" : "Offline"} dot />
+            <StatusPill tone={state.links.telemetry ? "live" : "neutral"} label={`Telemetry ${telemetryLink.text}`} dot={false} />
+            <StatusPill tone={state.links.command ? "live" : "neutral"} label={`Command ${commandLink.text}`} dot={false} />
           </>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Panel className="p-4">
-          <div className="micro-label">Overall link</div>
-          <div className="mt-2 flex items-center gap-2">
-            <span className={`h-2 w-2 rounded-full ${overallDot}`} />
-            <span className="text-sm font-medium text-ink">{state.connectionStatus}</span>
+      <Panel className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="micro-label">Overall link</div>
+            <div className="mt-1 text-sm font-medium text-ink">{connecting ? "connecting" : connected ? "connected" : errored ? "error" : "disconnected"}</div>
           </div>
-        </Panel>
-        <Panel className="p-4">
-          <div className="micro-label">Telemetry MQTT</div>
-          <div className="mt-2">
-            <StatusPill tone={telemetryLink.tone} label={telemetryLink.text} />
+          <div className="flex gap-2">
+            <Button variant={connected ? "stop" : "primary"} onClick={() => void (connected ? disconnect() : connect())} disabled={connecting}>
+              {connectLabel}
+            </Button>
           </div>
-        </Panel>
-        <Panel className="p-4">
-          <div className="micro-label">Command MQTT</div>
-          <div className="mt-2">
-            <StatusPill tone={commandLink.tone} label={commandLink.text} />
-          </div>
-        </Panel>
-        <Panel className="p-4">
-          <div className="micro-label">Authorization</div>
-          <div className="mt-2">
-            <StatusPill tone={state.authorized ? "live" : "neutral"} label={state.authorized ? "Granted" : "None"} dot={false} />
-          </div>
-        </Panel>
-        <Panel className="p-4">
-          <div className="micro-label">Safety state</div>
-          <div className="mt-2">
-            <StatusPill
-              tone={safetyTone}
-              label={state.safetyState}
-              dot={false}
-            />
-          </div>
-        </Panel>
-      </div>
-
-      <div className="rounded-md border border-accent/25 bg-accent-soft px-4 py-3 text-xs leading-relaxed text-accent">
-        Motion requires the command MQTT link and an explicit arm. Telemetry is read-only: losing it does not
-        stop the rover, but stop driving if you cannot see its state. Commands are bounded, time out after
-        500 ms, and never auto-resume.
-      </div>
-
-      {!state.supported && state.supportMessage && (
-        <p className="rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-xs text-danger">
-          {state.supportMessage}
-        </p>
-      )}
-
-      <Panel>
-        <div className="p-4">
-          <PanelHeader
-            eyebrow="BLE provisioning"
-            title="WiFi link initialization"
-            description="Sends a bounded BLE frame with the credentials the rover stores and rejoins with. The rover drops motion authority until it is re-armed."
-            actions={<StatusPill tone={ready ? "live" : "neutral"} label={ready ? "Rover ready" : "Rover required"} />}
-          />
         </div>
-        <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-2">
-          <Field label="Network SSID" htmlFor="wifi-ssid">
-            <Input
-              id="wifi-ssid"
-              value={wifiSsid}
-              onChange={(event) => setWifiSsid(event.target.value)}
-              placeholder="Network SSID"
-              autoComplete="off"
-              disabled={!ready || wifiBusy}
-            />
-          </Field>
-          <Field label="Network password" htmlFor="wifi-password" hint="Sent over the command characteristic; never stored in this app.">
-            <Input
-              id="wifi-password"
-              type="password"
-              value={wifiPassword}
-              onChange={(event) => setWifiPassword(event.target.value)}
-              placeholder="Network password"
-              autoComplete="off"
-              disabled={!ready || wifiBusy}
-            />
-          </Field>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 border-t border-line p-4">
-          <Button
-            variant="secondary"
-            onClick={() => void sendWifiCredentials()}
-            disabled={wifiBusy || !ready || !wifiSsid.trim() || !wifiPassword}
-          >
-            <Wifi size={13} />
-            {wifiBusy ? "Sending…" : "Send WiFi init"}
-          </Button>
-          {!ready && <span className="text-[11px] text-ink-faint">Connect and select a rover first.</span>}
-          {wifiError && <span role="alert" className="text-xs text-danger">{wifiError}</span>}
-        </div>
+        {errored && state.connectionError && <p className="mt-3 text-xs text-danger">{state.connectionError}</p>}
+        <dl className="mt-4 grid gap-2 text-[11px] sm:grid-cols-2">
+          <div className="flex justify-between gap-2"><dt className="text-ink-faint">Authorization</dt><dd className="data-value text-ink-muted">{state.authorized ? "Granted" : "Pending"}</dd></div>
+          <div className="flex justify-between gap-2"><dt className="text-ink-faint">Safety state</dt><dd className="data-value text-ink-muted">{state.safetyState}</dd></div>
+          <div className="flex justify-between gap-2"><dt className="text-ink-faint">Telemetry age</dt><dd className="data-value text-ink-muted">{telemetryAge}</dd></div>
+          <div className="flex justify-between gap-2"><dt className="text-ink-faint">Rover presence</dt><dd className="data-value text-ink-muted">{roverPresence}</dd></div>
+        </dl>
       </Panel>
 
-      {state.connectionError && (
-        <p role="alert" className="rounded-md border border-danger-line bg-danger-soft px-4 py-3 text-xs leading-relaxed text-danger">
-          {state.connectionError}
+      <Panel className="p-4">
+        <PanelHeader
+          eyebrow="Network provisioning"
+          title="WiFi credentials"
+          description="Provision the rover over BLE (works even when it is offline), or change its network over MQTT once it is online."
+        />
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Field label="Network SSID" htmlFor="wifi-ssid">
+            <Input id="wifi-ssid" value={wifiSsid} onChange={(event) => setWifiSsid(event.target.value)} placeholder="HomeWiFi" autoComplete="off" spellCheck={false} />
+          </Field>
+          <Field label="Network password" htmlFor="wifi-password">
+            <Input id="wifi-password" type="password" value={wifiPassword} onChange={(event) => setWifiPassword(event.target.value)} placeholder="••••••••" autoComplete="off" spellCheck={false} />
+          </Field>
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+          SSID and password cannot contain a comma. Max 64 bytes total for the whole frame.
         </p>
-      )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            disabled={bleBusy || !wifiSsid.trim() || !wifiPassword}
+            onClick={() => void provisionOverBle()}
+          >
+            <Bluetooth size={13} />
+            {bleBusy ? "Provisioning…" : "Provision over BLE"}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={wifiBusy || !ready || !wifiSsid.trim() || !wifiPassword}
+            onClick={() => void sendWifiCredentials()}
+          >
+            <Wifi size={13} />
+            {wifiBusy ? "Sending…" : "Change over MQTT"}
+          </Button>
+        </div>
+        {bleOk && <p className="mt-3 text-xs text-live">{bleOk}</p>}
+        {bleError && <p role="alert" className="mt-3 text-xs text-danger">{bleError}</p>}
+        {wifiError && <p role="alert" className="mt-3 text-xs text-danger">{wifiError}</p>}
+        <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
+          <strong>Provision over BLE</strong> works even when the rover is offline: it connects to the rover's
+          Bluetooth (Chrome/Edge on desktop or Android) and sends the credentials directly. On iPhone/Safari,
+          use the nRF Connect app instead — connect to <span className="font-mono">ROVERX</span>, open service
+          <span className="font-mono"> 8f4d0001-…</span>, and write
+          <span className="font-mono"> WIFI,&lt;ssid&gt;,&lt;password&gt;</span> to characteristic
+          <span className="font-mono"> 8f4d0002-…</span>.<br />
+          <strong>Change over MQTT</strong> requires the rover to already be online and disarmed.
+        </p>
+      </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel>
-          <div className="p-4">
-            <PanelHeader eyebrow="Protocol" title="BLE contract" description="Status notifications are authoritative; commands are bounded ASCII frames." />
-          </div>
-          <div className="space-y-2 border-t border-line p-4">
-            <div className="flex items-center justify-between rounded-sm bg-bg-elevated px-3 py-2 font-mono text-[11px]">
-              <span className="text-ink-faint">Service</span>
-              <span className="text-ink">8f4d0001</span>
-            </div>
-            <div className="flex items-center justify-between rounded-sm bg-bg-elevated px-3 py-2 font-mono text-[11px]">
-              <span className="text-ink-faint">Command</span>
-              <span className="text-ink">8f4d0002</span>
-            </div>
-            <div className="flex items-center justify-between rounded-sm bg-bg-elevated px-3 py-2 font-mono text-[11px]">
-              <span className="text-ink-faint">Status</span>
-              <span className="text-ink">8f4d0003</span>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
-              <Signal size={13} className="text-accent" />
-              <span>RSSI {readText(raw, "RSSI", "N/A")}</span>
-              <Radio size={13} className="text-accent" />
-              <span>BLE</span>
-              <Battery size={13} className="text-accent" />
-              <span>{battery === null ? "—" : `${Math.round(battery)}%`}</span>
-            </div>
-          </div>
-        </Panel>
-
-        <Panel>
-          <div className="p-4">
-            <PanelHeader eyebrow="Device" title="Rover identity" description="Values come from the selected binding and the last status frame." />
-          </div>
-          <dl className="divide-y divide-line border-t border-line text-xs">
-            {[
-              ["Model", "TerraRover X1"],
-              ["Selected rover", selectedRoverId ?? "None"],
-              ["Rover presence", roverPresence],
-              ["Firmware", readText(raw, "FW", "unknown")],
-              ["Last ACK", state.lastAck ? `${state.lastAck.event} #${state.lastAck.sequence}` : "—"],
-              ["Telemetry age", telemetryAge],
-              ["Sensor validity", state.telemetry?.sensorData ?? "unavailable"],
-            ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                <dt className="text-ink-faint">{label}</dt>
-                <dd className="data-value truncate text-ink-muted">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-      </div>
+      <Panel className="p-4">
+        <PanelHeader
+          eyebrow="Power"
+          title="Battery"
+          description="Reported by the rover when telemetry is live."
+        />
+        <div className="mt-4 flex items-baseline gap-2">
+          <span className="text-3xl font-semibold text-ink">{battery === null ? "—" : battery.toFixed(2)}</span>
+          <span className="text-xs text-ink-muted">V</span>
+        </div>
+      </Panel>
     </div>
   );
 }
