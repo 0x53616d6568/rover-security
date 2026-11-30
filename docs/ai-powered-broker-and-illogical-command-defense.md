@@ -5,6 +5,16 @@
 **Target Platform:** ENISOLAR Autonomous Rover (ESP32 Core, BTS7960 Motor Subsystem)  
 **Classification:** Security Architecture & Defense Engineering  
 
+> **Implementation status (2026-11-30):** this document is a broader architecture
+> proposal. The implemented [offline security model](../security-model/README.md)
+> currently provides simulation, 14 window features, normal-only Isolation Forest
+> training, calibration and offline rule/model evaluation. It does not implement
+> the EMA predictor, live MQTT enforcement, strikes, broker migration or autonomous
+> isolation described below. Its anomaly score is not a probability, and its
+> measured threshold is calibrated from normal data rather than fixed at 0.85.
+> See the [verified results](../security-model/docs/results.md) for current evidence
+> and limitations, including false alarms on phone-style normal input.
+
 > **Credential hygiene:** configuration values in the example code are placeholders loaded from the environment. Never commit real broker passwords or gateway secrets. A credential that was ever committed or appeared in an unredacted [flash/NVS report](../attacks/esp32-firmware-extraction/README.md) must be rotated before this design is deployed.
 
 ---
