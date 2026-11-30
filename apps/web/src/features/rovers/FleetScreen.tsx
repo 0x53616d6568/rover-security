@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, LogOut, Plus, RadioTower, Trash2 } from "lucide-react";
+import { ArrowRight, LogOut, Plus, Radar, RadioTower, Trash2 } from "lucide-react";
 
 import {
   connectRover,
@@ -35,6 +35,8 @@ type Props = {
   onLogout: () => Promise<void>;
   onNavigate: (to: string) => void;
 };
+
+const ROVERX_SERVICE_UUID = "8f4d0001-4f4b-4e49-9e4f-454e49534f01";
 
 const roleLabel: Record<UserRole, string> = {
   superadmin: "Superadmin",
@@ -214,6 +216,8 @@ export default function FleetScreen({
   const [mac, setMac] = useState("");
   const [busy, setBusy] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState("");
 
   const isSuper = auth.role === "superadmin";
   const isManager = isSuper || auth.role === "admin";
@@ -314,6 +318,34 @@ export default function FleetScreen({
       setMac("");
       await refreshRovers(targetUserId);
     });
+
+  const scanForRover = async () => {
+    if (!targetUserId) {
+      setScanError("Choose an account to assign the rover to first.");
+      return;
+    }
+    setScanning(true);
+    setScanError("");
+    try {
+      const bluetooth = (navigator as unknown as {
+        bluetooth?: { requestDevice: (options: unknown) => Promise<{ id?: string }> };
+      }).bluetooth;
+      if (!bluetooth?.requestDevice) throw new Error("Web Bluetooth is not supported in this browser.");
+      const device = await bluetooth.requestDevice({
+        filters: [{ services: [ROVERX_SERVICE_UUID] }],
+        optionalServices: [ROVERX_SERVICE_UUID],
+      });
+      const mac = typeof device?.id === "string" ? device.id : "";
+      if (!mac) throw new Error("Selected rover did not expose a device identifier.");
+      await addRover(targetUserId, mac);
+      setMac("");
+      await refreshRovers(targetUserId);
+    } catch (error) {
+      setScanError(error instanceof Error ? error.message : "Rover scan failed.");
+    } finally {
+      setScanning(false);
+    }
+  };
 
   const unassignRover = (user: ManagementUser, rover: RoverBinding) =>
     run(`unassign-${rover.roverId}`, async () => {
@@ -457,6 +489,17 @@ export default function FleetScreen({
               {busy === "assign" ? "Binding…" : "Add rover"}
             </Button>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              disabled={scanning || busy === "assign" || !targetUserId}
+              onClick={() => void scanForRover()}
+            >
+              <Radar size={13} />
+              {scanning ? "Scanning…" : "Scan for Rover"}
+            </Button>
+          </div>
+          {scanError && <p className="text-xs text-danger">{scanError}</p>}
           {errors.assign && <p className="text-xs text-danger">{errors.assign}</p>}
         </section>
       )}
