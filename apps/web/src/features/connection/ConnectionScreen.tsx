@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { Battery, Bluetooth, PlugZap, Radio, ShieldCheck, Signal, Wifi } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bluetooth, Wifi } from "lucide-react";
 
-import { readNumber, readText } from "../../shared/lib/readings";
+import { getUserRovers } from "../rovers/management";
+import type { ManagementUser, RoverBinding } from "../rovers/managementTypes";
+import { readNumber } from "../../shared/lib/readings";
 import { formatAge } from "../../protocol/telemetry";
 import { Button, Field, Input, PageHeader, Panel, PanelHeader, StatusPill } from "../../shared/ui";
 
@@ -15,18 +17,32 @@ function linkState(active, connecting, errored) {
   return { tone: "neutral", text: "Offline", dot: true };
 }
 
+type Props = {
+  state: any;
+  connected: boolean;
+  connect: (roverId?: string) => Promise<void>;
+  disconnect: () => Promise<void>;
+  toggleDemo?: () => void;
+  arm?: () => void;
+  disarm?: () => void;
+
+
+  sendWifi: (ssid: string, password: string) => Promise<void>;
+  selectedRoverId?: string;
+  auth?: ManagementUser | null;
+  onNavigate: (to: string) => void;
+};
+
 export default function ConnectionScreen({
   state,
   connected,
   connect,
   disconnect,
-  toggleDemo,
-  arm,
-  disarm,
   sendWifi,
   selectedRoverId,
+  auth,
   onNavigate,
-}) {
+}: Props) {
   const [wifiSsid, setWifiSsid] = useState("");
   const [wifiPassword, setWifiPassword] = useState("");
   const [wifiBusy, setWifiBusy] = useState(false);
@@ -35,21 +51,61 @@ export default function ConnectionScreen({
   const [bleError, setBleError] = useState("");
   const [bleOk, setBleOk] = useState("");
 
-  if (!selectedRoverId) {
+  const [rovers, setRovers] = useState<RoverBinding[]>([]);
+  const [roversLoading, setRoversLoading] = useState(false);
+  const [selectedRover, setSelectedRover] = useState<string>(selectedRoverId ?? "");
+
+  useEffect(() => {
+    if (!auth?.id) return;
+    setRoversLoading(true);
+    getUserRovers(auth.id)
+      .then((result) => {
+        const list = result?.rovers ?? [];
+        setRovers(list);
+        // Auto-select if only one rover and none selected
+        if (list.length === 1 && !selectedRoverId) {
+          setSelectedRover(list[0].roverId);
+        } else if (selectedRoverId) {
+          setSelectedRover(selectedRoverId);
+        }
+      })
+      .catch(() => setRovers([]))
+      .finally(() => setRoversLoading(false));
+  }, [auth?.id, selectedRoverId]);
+
+  // Keep selectedRover in sync with state
+  useEffect(() => {
+    if (selectedRoverId) setSelectedRover(selectedRoverId);
+  }, [selectedRoverId]);
+
+  const handleSelectRover = (roverId: string) => {
+    setSelectedRover(roverId);
+    if (roverId) void connect(roverId);
+  };
+
+  if (roversLoading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader eyebrow="Transport & authority" title="Link" description="Loading rovers…" />
+      </div>
+    );
+  }
+
+  if (rovers.length === 0) {
     return (
       <div className="space-y-6">
         <PageHeader
           eyebrow="Transport & authority"
           title="Link"
           description="The command link is opened from a selected rover binding."
-          meta={<StatusPill tone="danger" label="Locked" />}
+          meta={<StatusPill tone="danger" label="No rovers" />}
         />
         <Panel className="p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-1">
-              <h2 className="text-base font-semibold leading-snug text-ink">No rover selected</h2>
+              <h2 className="text-base font-semibold leading-snug text-ink">No rovers bound</h2>
               <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
-                Select a rover in Fleet before opening the link. An unbound session must never hold
+                Bind a rover to your account in Fleet first. An unbound session must never hold
                 command authority.
               </p>
             </div>
@@ -60,7 +116,7 @@ export default function ConnectionScreen({
     );
   }
 
-  const ready = connected && Boolean(selectedRoverId);
+  const ready = connected && Boolean(selectedRover);
   const connecting = state.connectionStatus === "connecting";
   const errored = state.connectionStatus === "error";
   const telemetryLink = linkState(state.links.telemetry, connecting, errored);
@@ -68,20 +124,10 @@ export default function ConnectionScreen({
   const raw = state.telemetry?.raw ?? {};
   const battery = readNumber(raw, "BATTERY");
   const telemetryAge = state.telemetry ? formatAge(state.telemetry.ageMs, state.telemetry.receivedAt) : "—";
-  const armed = state.safetyState === "MANUAL";
-
-  let overallTone = "neutral";
+  let overallTone: "live" | "warn" | "danger" | "neutral" = "neutral";
   if (connected) overallTone = "live";
   else if (connecting) overallTone = "warn";
   else if (errored) overallTone = "danger";
-
-  let overallDot = "bg-danger";
-  if (connected) overallDot = "bg-live";
-  else if (connecting) overallDot = "bg-accent";
-
-  let safetyTone = "neutral";
-  if (armed) safetyTone = "live";
-  else if (state.safetyState === "FAULT") safetyTone = "danger";
 
   let roverPresence = "—";
   if (state.links.rover === true) roverPresence = "online";
@@ -122,8 +168,7 @@ export default function ConnectionScreen({
       return;
     }
 
-    const bluetooth = navigator.bluetooth;
-
+    const bluetooth = (navigator as { bluetooth?: any }).bluetooth;
     if (!bluetooth?.requestDevice) {
       setBleError(
         "Web Bluetooth is not available in this browser. On iPhone/Safari use the nRF Connect app: connect to ROVERX, open service 8f4d0001-…, write 'WIFI,<ssid>,<password>' to characteristic 8f4d0002-…",
@@ -164,7 +209,7 @@ export default function ConnectionScreen({
       <PageHeader
         eyebrow="Transport & authority"
         title="Link"
-        description="The command link is opened from a selected rover binding."
+        description="Select a rover, open the command link, and manage WiFi provisioning."
         meta={
           <>
             <StatusPill tone={overallTone} label={connecting ? "Connecting…" : connected ? "Connected" : errored ? "Error" : "Offline"} dot />
@@ -174,25 +219,60 @@ export default function ConnectionScreen({
         }
       />
 
+      {/* Rover selector */}
+      <Panel className="p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <Field label="Active rover" htmlFor="link-rover" className="min-w-0 flex-1">
+            <select
+              id="link-rover"
+              value={selectedRover}
+              onChange={(event) => handleSelectRover(event.target.value)}
+              className="h-10 w-full rounded-sm border border-line bg-bg-elevated px-3 text-sm text-ink"
+            >
+              <option value="">Choose a rover…</option>
+              {rovers.map((r) => (
+                <option key={r.roverId} value={r.roverId}>
+                  Rover {r.roverId.slice(0, 8)}… ({r.macMask})
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Button variant={connected ? "stop" : "primary"} onClick={() => void (connected ? disconnect() : connect(selectedRover))} disabled={connecting || !selectedRover}>
+            {connectLabel}
+          </Button>
+        </div>
+        {errored && state.connectionError && <p className="mt-3 text-xs text-danger">{state.connectionError}</p>}
+        {rovers.length > 1 && (
+          <p className="mt-2 text-[11px] text-ink-faint">
+            Multiple rovers bound. Select the one you want to control.
+          </p>
+        )}
+      </Panel>
+
       <Panel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="micro-label">Overall link</div>
             <div className="mt-1 text-sm font-medium text-ink">{connecting ? "connecting" : connected ? "connected" : errored ? "error" : "disconnected"}</div>
           </div>
-          <div className="flex gap-2">
-            <Button variant={connected ? "stop" : "primary"} onClick={() => void (connected ? disconnect() : connect())} disabled={connecting}>
-              {connectLabel}
-            </Button>
-          </div>
         </div>
-        {errored && state.connectionError && <p className="mt-3 text-xs text-danger">{state.connectionError}</p>}
         <dl className="mt-4 grid gap-2 text-[11px] sm:grid-cols-2">
           <div className="flex justify-between gap-2"><dt className="text-ink-faint">Authorization</dt><dd className="data-value text-ink-muted">{state.authorized ? "Granted" : "Pending"}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-ink-faint">Safety state</dt><dd className="data-value text-ink-muted">{state.safetyState}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-ink-faint">Telemetry age</dt><dd className="data-value text-ink-muted">{telemetryAge}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-ink-faint">Rover presence</dt><dd className="data-value text-ink-muted">{roverPresence}</dd></div>
         </dl>
+        {!connected && !connecting && (
+          <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
+            {state.links.telemetry === false && state.links.command === false
+              ? "Both MQTT links are offline. Check the rover is on WiFi and the backend env vars are set."
+              : state.links.telemetry === false
+                ? "Telemetry link is offline. The backend cannot reach the telemetry broker."
+                : state.links.command === false
+                  ? "Command link is offline. The backend cannot reach the command broker. Check ROVER_MQTT_COMMAND_* env vars in Render."
+                  : "Select a rover and click Connect."}
+          </p>
+        )}
       </Panel>
 
       <Panel className="p-4">
@@ -234,12 +314,8 @@ export default function ConnectionScreen({
         {bleError && <p role="alert" className="mt-3 text-xs text-danger">{bleError}</p>}
         {wifiError && <p role="alert" className="mt-3 text-xs text-danger">{wifiError}</p>}
         <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
-          <strong>Provision over BLE</strong> works even when the rover is offline: it connects to the rover's
-          Bluetooth (Chrome/Edge on desktop or Android) and sends the credentials directly. On iPhone/Safari,
-          use the nRF Connect app instead — connect to <span className="font-mono">ROVERX</span>, open service
-          <span className="font-mono"> 8f4d0001-…</span>, and write
-          <span className="font-mono"> WIFI,&lt;ssid&gt;,&lt;password&gt;</span> to characteristic
-          <span className="font-mono"> 8f4d0002-…</span>.<br />
+          <strong>Provision over BLE</strong> works even when the rover is offline. On iPhone/Safari,
+          use the nRF Connect app instead.<br />
           <strong>Change over MQTT</strong> requires the rover to already be online and disarmed.
         </p>
       </Panel>

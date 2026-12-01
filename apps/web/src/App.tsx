@@ -166,6 +166,7 @@ export default function App() {
             disarm={disarm}
             sendWifi={sendWifi}
             selectedRoverId={selectedRoverId}
+            auth={auth}
             onNavigate={handleNavigate}
           />
         );
