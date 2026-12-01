@@ -48,7 +48,11 @@ credential changes are refused while `MANUAL` or `FAULT`.
 
 ## Sequence handling
 
-- The client allocates sequences synchronously before the async write.
+- The client allocates sequences synchronously and serializes sequenced `CMD`
+  writes; only one may be in flight.
+- While a `CMD` write is pending, the 150 ms drive loop skips ticks instead of
+  queueing stale joystick frames. Sequence gaps are valid; order must strictly
+  increase.
 - The firmware rejects `sequence <= lastSequence` as `REJECT_SEQUENCE` and
   forces `SAFE_STOP`.
 - One recovery path exists: after `0xFFFFFFFF`, a STOP frame with sequence `0`
@@ -60,7 +64,7 @@ credential changes are refused while `MANUAL` or `FAULT`.
 
 | Parameter | Value | Source |
 |---|---|---|
-| Drive command cadence | 150 ms while armed (idle sends neutral) | `useRover.ts` |
+| Drive command cadence | 150 ms while armed; skips ticks while a write is pending | `useRover.ts` |
 | Normal drive output slew | 6.0 normalized units per second per side | `board::DRIVE_SLEW_RATE_PER_SECOND` |
 | Active-drive command deadman | 500 ms | `board::COMMAND_TIMEOUT_MS` |
 | Neutral MANUAL idle disarm | 120 s | `board::IDLE_DISARM_TIMEOUT_MS` |

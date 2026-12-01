@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DemoAdapter } from "../ble";
 import { useRover } from "./useRover";
 
 async function connectDemo(roverId = "test-rover-id") {
@@ -163,6 +164,47 @@ describe("useRover (demo transport)", () => {
     );
 
     unmount();
+  });
+
+  it("serializes command writes when a publish takes longer than the drive cadence", async () => {
+    const originalWrite = DemoAdapter.prototype.writeCommand;
+    let activeWrites = 0;
+    let maxActiveWrites = 0;
+    const writeSpy = vi
+      .spyOn(DemoAdapter.prototype, "writeCommand")
+      .mockImplementation(async function (frame: string) {
+        activeWrites += 1;
+        maxActiveWrites = Math.max(maxActiveWrites, activeWrites);
+        try {
+          if (frame.startsWith("CMD,") && Number(frame.split(",")[2]) === 2) {
+            await new Promise((resolve) => window.setTimeout(resolve, 350));
+          }
+          await originalWrite.call(this, frame);
+        } finally {
+          activeWrites -= 1;
+        }
+      });
+    const { result, unmount } = await connectDemo();
+
+    try {
+      await act(async () => {
+        await result.current.arm();
+      });
+      act(() => result.current.setAxes(0.5, 0, true));
+
+      await act(async () => {
+        await new Promise((resolve) => window.setTimeout(resolve, 650));
+      });
+
+      expect(maxActiveWrites).toBe(1);
+      expect(result.current.state.safetyState).toBe("MANUAL");
+      expect(
+        result.current.state.events.some((event) => event.message.includes("REJECT_SEQUENCE")),
+      ).toBe(false);
+    } finally {
+      unmount();
+      writeSpy.mockRestore();
+    }
   });
 
   it("refuses a command session when no rover is selected", async () => {

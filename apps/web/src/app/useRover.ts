@@ -44,7 +44,9 @@ export function useRover() {
   const lastDriveActivityAtRef = useRef(0);
   const idleDisarmSentRef = useRef(false);
   const motionInhibitedRef = useRef(false);
-  // Sequence numbers must be allocated synchronously: BLE writes are async and
+  const commandQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingCommandCountRef = useRef(0);
+  // Sequences are allocated synchronously and CMD writes are serialized;
   // the firmware rejects duplicate/regressing sequences with SAFE_STOP.
   const sequenceRef = useRef(0);
 
@@ -165,17 +167,26 @@ export function useRover() {
     [disconnect],
   );
 
-  const sendCommand = useCallback(async (params: CommandParams) => {
+  const sendCommand = useCallback((params: CommandParams) => {
     const adapter = adapterRef.current;
-    if (!adapter) return;
+    if (!adapter) return Promise.resolve();
     const frame = encodeCommand(params);
-    try {
-      await adapter.writeCommand(frame);
-      dispatch({ type: "COMMAND_SENT", sequence: params.sequence, frame, at: Date.now() });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Command failed.";
-      dispatch({ type: "CONNECTION_ERROR", message });
-    }
+    pendingCommandCountRef.current += 1;
+    const write = commandQueueRef.current
+      .catch(() => undefined)
+      .then(async () => {
+        await adapter.writeCommand(frame);
+        dispatch({ type: "COMMAND_SENT", sequence: params.sequence, frame, at: Date.now() });
+      })
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : "Command failed.";
+        dispatch({ type: "CONNECTION_ERROR", message });
+      })
+      .finally(() => {
+        pendingCommandCountRef.current -= 1;
+      });
+    commandQueueRef.current = write;
+    return write;
   }, []);
 
   const sendWifi = useCallback(async (ssid: string, password: string) => {
@@ -247,7 +258,7 @@ export function useRover() {
       if (unchanged) return;
 
       // Movement writes are owned by the cadence loop below. Releasing the
-      // stick sends one neutral frame immediately so motion stops at once.
+      // stick queues a neutral frame without waiting for the next cadence tick.
       dispatch({ type: "AXES_CHANGED", axes: clamped, active });
       if (!active && current.safetyState === "MANUAL") {
         const sequence = nextSequence();
@@ -280,6 +291,10 @@ export function useRover() {
         return;
       }
 
+      // Do not queue stale joystick snapshots behind a slow network publish.
+      // The next tick will send the latest axes after the current write settles.
+      if (pendingCommandCountRef.current > 0 || !adapterRef.current) return;
+
       const sequence = nextSequence();
       const frameParams: CommandParams = {
         sequence,
@@ -288,16 +303,7 @@ export function useRover() {
         turn: current.axes.turn,
         stop: false,
       };
-      const adapter = adapterRef.current;
-      if (!adapter) return;
-      const frame = encodeCommand(frameParams);
-      void adapter
-        .writeCommand(frame)
-        .then(() => dispatch({ type: "COMMAND_SENT", sequence, frame, at: Date.now() }))
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : "Command failed.";
-          dispatch({ type: "CONNECTION_ERROR", message });
-        });
+      void sendCommand(frameParams);
     }, 150);
     return () => {
       window.clearInterval(id);
