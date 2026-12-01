@@ -6,6 +6,12 @@ export function securityHeaders(req, res, next) {
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // API responses are JSON (or MJPEG/SSE), never documents. Deny everything
+  // so a future HTML response cannot load scripts, frames, or form targets.
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  );
   res.setHeader("Cache-Control", "no-store");
 
   // Only needed when the browser talks to the API directly. With the Vercel
