@@ -9,6 +9,7 @@ commands still produce a 16.33% false-positive rate.
 
 | Document | Contents |
 |---|---|
+| [AI anomaly model API](docs/ai-model.md) | Direct model API, fit/calibration behavior, scoring, metadata and trusted-artifact requirements |
 | [Architecture and implementation status](docs/architecture.md) | Data flow diagram, source map, APIs, app/firmware boundaries, implemented versus proposed behavior |
 | [Data and features](docs/data-and-features.md) | Wire/CSV contracts, simulation phases, attacks, phone-style controls, all 14 formulas, shared defaults |
 | [Training and evaluation](docs/training-and-evaluation.md) | Normal-only fitting, calibration, split seeds, metric denominators, artifact/report schemas |
