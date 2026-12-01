@@ -13,6 +13,8 @@ import {
 import type { AppState } from "./state";
 
 const SELECTED_ROVER_KEY = "roverx.selectedRoverId";
+const IDLE_DISARM_TIMEOUT_MS = 120_000;
+const DRIVE_ACTIVITY_THRESHOLD = 0.01;
 
 function readSelectedRoverId() {
   try {
@@ -39,6 +41,9 @@ export function useRover() {
   });
   const stateRef = useRef<AppState>(state);
   const adapterRef = useRef<BleAdapter | null>(null);
+  const lastDriveActivityAtRef = useRef(0);
+  const idleDisarmSentRef = useRef(false);
+  const motionInhibitedRef = useRef(false);
   // Sequence numbers must be allocated synchronously: BLE writes are async and
   // the firmware rejects duplicate/regressing sequences with SAFE_STOP.
   const sequenceRef = useRef(0);
@@ -200,23 +205,30 @@ export function useRover() {
       return;
     }
     dispatch({ type: "SET_ARM_PENDING", pending: true });
+    motionInhibitedRef.current = false;
+    lastDriveActivityAtRef.current = Date.now();
+    idleDisarmSentRef.current = false;
     const sequence = nextSequence();
     await sendCommand({ sequence, arm: true, forward: 0, turn: 0, stop: false });
     dispatch({ type: "SET_ARM_PENDING", pending: false });
   }, [nextSequence, sendCommand]);
 
   const disarm = useCallback(async () => {
+    motionInhibitedRef.current = true;
+    dispatch({ type: "AXES_CHANGED", axes: { forward: 0, turn: 0 }, active: false });
     const sequence = nextSequence();
     await sendCommand({ sequence, arm: false, forward: 0, turn: 0, stop: false });
-  }, [nextSequence, sendCommand]);
+  }, [dispatch, nextSequence, sendCommand]);
 
   const stopSoftware = useCallback(
     async (reason = "SOFTWARE_STOP") => {
+      motionInhibitedRef.current = true;
+      dispatch({ type: "AXES_CHANGED", axes: { forward: 0, turn: 0 }, active: false });
       const sequence = nextSequence();
       await sendCommand({ sequence, arm: false, forward: 0, turn: 0, stop: true });
       dispatch({ type: "PUSH_EVENT", event: createEvent("warn", `${reason}: software stop sent.`) });
     },
-    [nextSequence, sendCommand],
+    [dispatch, nextSequence, sendCommand],
   );
 
   const stop = useCallback(async () => {
@@ -225,6 +237,7 @@ export function useRover() {
 
   const setAxes = useCallback(
     (forward: number, turn: number, active: boolean) => {
+      if (motionInhibitedRef.current) return;
       const clamped = { forward: clampAxis(forward), turn: clampAxis(turn) };
       const current = stateRef.current;
       const unchanged =
@@ -244,14 +257,29 @@ export function useRover() {
     [nextSequence, sendCommand],
   );
 
-  // Single cadence loop for the whole armed session. It carries live axes while
-  // driving and neutral keepalives while idle, so the firmware's 500 ms
-  // deadman timer never forces an unexpected SAFE_STOP mid-operation.
+  // Keep active motion alive, but explicitly disarm a neutral session after
+  // two minutes instead of relying on the moving-command deadman.
   useEffect(() => {
     if (state.safetyState !== "MANUAL") return;
+    lastDriveActivityAtRef.current = Date.now();
+    idleDisarmSentRef.current = false;
     const id = window.setInterval(() => {
       const current = stateRef.current;
-      if (current.safetyState !== "MANUAL") return;
+      if (current.safetyState !== "MANUAL" || motionInhibitedRef.current) return;
+      if (idleDisarmSentRef.current) return;
+
+      const now = Date.now();
+      const driveActive =
+        Math.abs(current.axes.forward) > DRIVE_ACTIVITY_THRESHOLD ||
+        Math.abs(current.axes.turn) > DRIVE_ACTIVITY_THRESHOLD;
+      if (driveActive) {
+        lastDriveActivityAtRef.current = now;
+      } else if (now - lastDriveActivityAtRef.current >= IDLE_DISARM_TIMEOUT_MS) {
+        idleDisarmSentRef.current = true;
+        void disarm();
+        return;
+      }
+
       const sequence = nextSequence();
       const frameParams: CommandParams = {
         sequence,
@@ -271,8 +299,11 @@ export function useRover() {
           dispatch({ type: "CONNECTION_ERROR", message });
         });
     }, 150);
-    return () => window.clearInterval(id);
-  }, [nextSequence, state.safetyState]);
+    return () => {
+      window.clearInterval(id);
+      idleDisarmSentRef.current = false;
+    };
+  }, [disarm, nextSequence, state.safetyState]);
 
   const toggleDemo = useCallback(() => {
     dispatch({ type: "SET_DEMO_MODE", enabled: !stateRef.current.demoMode });

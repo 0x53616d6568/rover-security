@@ -11,14 +11,15 @@ has been verified.
 - Telemetry: ASCII `key=value;...` frames published to `rover/1/telemetry`
 - Commands arrive on `rover/1/command`
 - Safety: `BOOT_SAFE`, `DISARMED`, `MANUAL`, `SAFE_STOP`, `FAULT`
-- Firmware timeout: 500 ms without a command → `SAFE_STOP`
+- Active-drive firmware timeout: 500 ms without a command → `SAFE_STOP`
+- Neutral MANUAL idle timeout: 120 seconds → `DISARMED`
 - Backend (Render) now owns both MQTT links and validates frames before publish.
 
-Implementation status: P0/P1 code changes are in firmware build `1.2.0-dashboard`;
+Implementation status: P0/P1 code changes are in firmware build `1.3.0-dashboard`;
 hardware verification and P2 hardening items remain open.
 
 `platformio run` succeeds. Resource usage after these changes: RAM 17.3%
-(56,716 B of 327,680 B), Flash 91.2% (1,195,609 B of 1,310,720 B). Flash
+(56,732 B of 327,680 B), Flash 91.3% (1,196,969 B of 1,310,720 B). Flash
 headroom is tight; check size again before adding features.
 
 ## P0 — safety and honest readings

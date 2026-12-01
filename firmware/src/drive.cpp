@@ -86,8 +86,10 @@ bool Drive::setAxes(float forward, float turn)
   if (!configured_)
     return false;
 
+  // The operator confirmed left/right was reversed on the physical rover.
+  // Invert steering at the drivetrain boundary, without changing throttle.
   forward = clampAxis(forward);
-  turn = clampAxis(turn);
+  turn = -clampAxis(turn);
   float left = 0.0F;
   float right = 0.0F;
 

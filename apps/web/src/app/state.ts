@@ -135,10 +135,15 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         telemetry.lastEvent && !isHeartbeat
           ? [createEvent(telemetry.lastEvent === "ACCEPTED" ? "info" : telemetry.lastEvent.includes("REJECT") || telemetry.lastEvent === "FAULT" ? "error" : "warn", `Rover: ${telemetry.lastEvent}${telemetry.lastSequence !== undefined ? ` (seq ${telemetry.lastSequence})` : ""}`), ...state.events].slice(0, MAX_EVENTS)
           : state.events;
+      const neutralAxes = telemetry.safetyState === "MANUAL"
+        ? state.axes
+        : { forward: 0, turn: 0 };
       // Avoid duplicate consecutive identical events.
       return {
         ...state,
         safetyState: telemetry.safetyState,
+        axes: neutralAxes,
+        joystickActive: telemetry.safetyState === "MANUAL" ? state.joystickActive : false,
         telemetry,
         lastAck: ack,
         lastSequence:

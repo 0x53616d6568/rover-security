@@ -220,12 +220,18 @@ The Render API creates one telemetry client (subscribe) and one command client
 
 ## Safety and failure behavior
 
-- **Command timeout:** 500 ms. The Render API emits `SAFE_STOP` telemetry when
-an ACK is not observed; the dashboard republishes the active joystick
-  frame every 150 ms; release sends a zero axis frame, and STOP/disarm sends an
+- **Active-drive command timeout:** 500 ms without a valid command forces
+  firmware `SAFE_STOP`; idle neutral keepalives do not trigger this deadman.
+  A neutral MANUAL session disarms after 120 seconds. The dashboard also sends
+  an explicit DISARM after that idle period.
+- **ACK timeout:** the API emits a state-preserving `COMMAND_ACK_TIMEOUT`
+  warning after 1500 ms; it does not fabricate a `SAFE_STOP` or change the
+  reported rover state. The dashboard republishes the active joystick frame
+  every 150 ms; release sends a zero axis frame, and STOP/disarm sends an
   explicit frame.
-- **Command link lost:** no new commands arrive, the timeout forces
-  `SAFE_STOP`, and no motion resumes automatically after reconnect.
+- **Command link lost during motion:** no new commands arrive, the 500 ms
+  firmware deadman forces `SAFE_STOP`, and motion does not resume automatically
+  after reconnect.
 - **Telemetry link lost:** the dashboard loses state/telemetry and must show it;
   it does not by itself stop the rover. The operator should stop if they can no
   longer see state.

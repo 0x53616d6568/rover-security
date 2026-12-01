@@ -10,9 +10,36 @@ const presenceSseClients = new Set();
 const ackWatchers = new Map();
 let started = false;
 let lastTelemetryAt = 0;
+let lastTelemetryFrame = "";
+let lastSafetyState = "DISARMED";
 let presenceTimer = null;
 
 const TELEMETRY_PRESENCE_MS = 5000;
+const SAFETY_STATES = new Set(["BOOT_SAFE", "DISARMED", "MANUAL", "SAFE_STOP", "FAULT"]);
+
+export function commandAckTimeoutFrame(state, sequence, latestFrame = "") {
+  const existingFields = String(latestFrame)
+    .split(";")
+    .filter((field) => {
+      const separator = field.indexOf("=");
+      if (separator < 0) return false;
+      const key = field.slice(0, separator).trim().toUpperCase();
+      return key && key !== "STATE" && key !== "EVENT" && key !== "SEQ" && key !== "ACK_SEQ";
+    });
+  if (existingFields.length === 0) existingFields.push("VALID=0", "AGE_MS=unavailable");
+  return [
+    ...existingFields,
+    `STATE=${state}`,
+    "EVENT=COMMAND_ACK_TIMEOUT",
+    `ACK_SEQ=${sequence}`,
+  ].join(";");
+}
+
+function reportedSafetyState(raw) {
+  const match = String(raw).match(/(?:^|;)STATE=([^;]+)/);
+  const state = match?.[1]?.trim().toUpperCase();
+  return state && SAFETY_STATES.has(state) ? state : undefined;
+}
 
 function isTelemetryFresh() {
   return lastTelemetryAt > 0 && Date.now() - lastTelemetryAt <= TELEMETRY_PRESENCE_MS;
@@ -77,7 +104,8 @@ function createClient(kind) {
       if (topic !== settings.topic) return;
       const wasPresent = effectiveRoverPresent();
       lastTelemetryAt = Date.now();
-      broadcastTelemetry(payload.toString());
+      lastTelemetryFrame = payload.toString();
+      broadcastTelemetry(lastTelemetryFrame);
       if (!wasPresent && effectiveRoverPresent()) emitLinks();
     });
   }
@@ -90,6 +118,8 @@ export function start() {
   if (started) return;
   started = true;
   lastTelemetryAt = 0;
+  lastTelemetryFrame = "";
+  lastSafetyState = "DISARMED";
   for (const kind of ["telemetry", "command"]) {
     try {
       clients[kind] = createClient(kind);
@@ -145,7 +175,7 @@ export function addSseClient(req, res, options = {}) {
   return detach;
 }
 
-/** Publish one validated frame; emit a fail-safe timeout if no ACK arrives. */
+/** Publish one validated frame and report delayed ACKs without inventing rover state. */
 export function publish(frame, parsed) {
   const client = clients.command;
   if (!client?.connected) {
@@ -166,7 +196,7 @@ export function publish(frame, parsed) {
         const timer = setTimeout(() => {
           ackWatchers.delete(sequence);
           broadcastTelemetry(
-            `STATE=SAFE_STOP;EVENT=COMMAND_TIMEOUT;SEQ=${sequence};VALID=1;AGE_MS=0`,
+            commandAckTimeoutFrame(lastSafetyState, sequence, lastTelemetryFrame),
           );
         }, config.mqtt.ackTimeoutMs);
         timer.unref();
@@ -180,11 +210,17 @@ export function publish(frame, parsed) {
 
 /** Fan out a raw telemetry frame and clear any matching ACK watcher. */
 export function broadcastTelemetry(raw) {
+  const state = reportedSafetyState(raw);
+  if (state) lastSafetyState = state;
+
   const ack = parseAck(raw);
-  if (ack && ackWatchers.has(ack.sequence)) {
-    const timer = ackWatchers.get(ack.sequence);
-    clearTimeout(timer);
-    ackWatchers.delete(ack.sequence);
+  if (ack) {
+    for (const [sequence, timer] of ackWatchers) {
+      if (sequence <= ack.sequence) {
+        clearTimeout(timer);
+        ackWatchers.delete(sequence);
+      }
+    }
   }
 
   const chunk = `data: ${String(raw).replace(/\n/g, " ")}\n\n`;
@@ -198,6 +234,8 @@ export function close() {
   if (presenceTimer) clearInterval(presenceTimer);
   presenceTimer = null;
   lastTelemetryAt = 0;
+  lastTelemetryFrame = "";
+  lastSafetyState = "DISARMED";
   for (const timer of ackWatchers.values()) clearTimeout(timer);
   ackWatchers.clear();
   for (const res of sseClients) res.end();

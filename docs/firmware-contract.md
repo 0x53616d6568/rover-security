@@ -53,24 +53,25 @@ credential changes are refused while `MANUAL` or `FAULT`.
   forces `SAFE_STOP`.
 - One recovery path exists: after `0xFFFFFFFF`, a STOP frame with sequence `0`
   rolls the session over and forces `DISARMED`. It never engages motors.
-- The API watches each published sequence and emits `SAFE_STOP` telemetry with
-  `EVENT=COMMAND_TIMEOUT` if no ACK arrives within 500 ms.
+- The API emits a state-preserving `COMMAND_ACK_TIMEOUT` warning if no ACK is
+  observed; only firmware reports authoritative safety-state transitions.
 
 ## Timing
 
 | Parameter | Value | Source |
 |---|---|---|
 | Drive command cadence | 150 ms while armed (idle sends neutral) | `useRover.ts` |
-| Normal drive output slew | 3.0 normalized units per second per side | `board::DRIVE_SLEW_RATE_PER_SECOND` |
-| Firmware command deadman | 500 ms | `board::COMMAND_TIMEOUT_MS` |
-| API ACK timeout | 500 ms | `ROVER_COMMAND_ACK_TIMEOUT_MS` |
+| Normal drive output slew | 6.0 normalized units per second per side | `board::DRIVE_SLEW_RATE_PER_SECOND` |
+| Active-drive command deadman | 500 ms | `board::COMMAND_TIMEOUT_MS` |
+| Neutral MANUAL idle disarm | 120 s | `board::IDLE_DISARM_TIMEOUT_MS` |
+| API ACK warning timeout | 1500 ms | `ROVER_COMMAND_ACK_TIMEOUT_MS` |
 | Telemetry period | 100 ms | `board::TELEMETRY_PERIOD_MS` |
 | MQTT reconnect | 5 s when disarmed | `MqttLink::update` |
 
 The output slew applies to normal joystick setpoint changes. STOP, disarm,
-disconnect, and deadman timeout use `Drive::stop()` and immediately disable
-the motor-driver enable pins; the slew is not a substitute for the physical
-cut-off.
+disconnect, active-drive deadman, and idle timeout use `Drive::stop()` and
+immediately disable the motor-driver enable pins; the slew is not a substitute
+for the physical cut-off.
 
 ## Safety states
 

@@ -117,7 +117,7 @@ An attacker who gains access to the command topic does not merely send invalid s
 * **Defense Logic:** The AI broker rejects any command containing non-zero throttle/turn coordinates if `arm == 0`.
 
 #### 4. Safety Watchdog Oscillation (Denial of Safe-Stop)
-* **Mechanics:** The rover firmware enforces a `COMMAND_TIMEOUT_MS = 500ms` failsafe. The attacker injects alternating frames:
+* **Mechanics:** The rover firmware enforces a `COMMAND_TIMEOUT_MS = 500ms` failsafe during active drive commands. The attacker injects alternating frames:
   $$\text{Frame } 1: \text{CMD},1,\text{seq},1,0.00,0.00,1 \quad (\text{STOP})$$
   $$\text{Frame } 2: \text{CMD},1,\text{seq}+1,1,0.90,0.00,0 \quad (\text{RUN})$$
   Transmitted at 20 Hz, this keeps the safety watchdog timer resetting while pulsing motor PWM, inducing severe motor driver chatter and preventing clean failsafe latching.

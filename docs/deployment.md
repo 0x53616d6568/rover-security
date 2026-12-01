@@ -81,7 +81,7 @@ Set these environment variables in Render:
 | `ROVER_CORS_ORIGIN` | leave empty when using the Vercel rewrite |
 | `ROVER_MQTT_TELEMETRY_URL` / `_USER` / `_PASS` / `_TOPIC` | telemetry broker (subscribe-only) |
 | `ROVER_MQTT_COMMAND_URL` / `_USER` / `_PASS` / `_TOPIC` | command broker (publish-only) |
-| `ROVER_COMMAND_ACK_TIMEOUT_MS` | `500` |
+| `ROVER_COMMAND_ACK_TIMEOUT_MS` | `1500` |
 
 `PORT` is injected by Render; the API reads it automatically. Both MQTT
 connections are long-lived and owned by this service — the browser never

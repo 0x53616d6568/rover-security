@@ -6,6 +6,13 @@
 #include "rover_controller.h"
 #include "secrets.h"
 
+namespace {
+bool hasDriveActivity(float forward, float turn) {
+  return fabsf(forward) > board::DRIVE_ACTIVITY_THRESHOLD ||
+         fabsf(turn) > board::DRIVE_ACTIVITY_THRESHOLD;
+}
+}
+
 RoverController* RoverController::instance_ = nullptr;
 
 namespace {
@@ -162,10 +169,20 @@ void RoverController::update() {
     currentTurn_ = 0.0f;
   }
 
-  if (safetyState_ == SafetyState::MANUAL &&
-      static_cast<uint32_t>(now - lastCommandMs_) > board::COMMAND_TIMEOUT_MS) {
-    Serial.printf("[SAFETY] Command timeout! No command for >%dms — SAFE_STOP\n", board::COMMAND_TIMEOUT_MS);
-    forceStop(SafetyState::SAFE_STOP, "COMMAND_TIMEOUT");
+  if (safetyState_ == SafetyState::MANUAL) {
+    const bool driveActive = hasDriveActivity(currentForward_, currentTurn_);
+    if (driveActive &&
+        static_cast<uint32_t>(now - lastCommandMs_) > board::COMMAND_TIMEOUT_MS) {
+      Serial.printf("[SAFETY] Active drive command timeout! No command for >%dms — SAFE_STOP\n",
+                    board::COMMAND_TIMEOUT_MS);
+      forceStop(SafetyState::SAFE_STOP, "COMMAND_TIMEOUT");
+    } else if (!driveActive &&
+               static_cast<uint32_t>(now - lastDriveActivityMs_) >
+                   board::IDLE_DISARM_TIMEOUT_MS) {
+      Serial.printf("[SAFETY] Neutral manual session idle for >%dms — DISARMED\n",
+                    board::IDLE_DISARM_TIMEOUT_MS);
+      forceStop(SafetyState::DISARMED, "IDLE_TIMEOUT");
+    }
   }
   // Never reconnect either MQTT link (blocking TLS) while driving.
   commandLink_.update(safetyState_ != SafetyState::MANUAL);
@@ -386,6 +403,7 @@ bool RoverController::acceptFrame(const String& rawFrame, uint32_t nowMs, const 
     forceStop(SafetyState::SAFE_STOP, "REJECT_SEQUENCE");
     return false;
   }
+  const bool wasManual = safetyState_ == SafetyState::MANUAL;
   hasSequence_ = true;
   lastSequence_ = sequence;
   lastCommandMs_ = nowMs;
@@ -419,6 +437,9 @@ bool RoverController::acceptFrame(const String& rawFrame, uint32_t nowMs, const 
   currentForward_ = forward;
   currentTurn_ = turn;
   safetyState_ = SafetyState::MANUAL;
+  if (!wasManual || hasDriveActivity(forward, turn)) {
+    lastDriveActivityMs_ = nowMs;
+  }
   report("ACCEPTED");
   return true;
 }

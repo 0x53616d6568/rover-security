@@ -6,7 +6,7 @@
 namespace board {
 
 // Reported in telemetry so the dashboard can warn on an old protocol build.
-constexpr char FIRMWARE_VERSION[] = "1.2.0-dashboard";
+constexpr char FIRMWARE_VERSION[] = "1.3.0-dashboard";
 
 // ---- BLE ----
 constexpr char BLE_DEVICE_NAME[] = "ROVERX";
@@ -23,10 +23,12 @@ constexpr size_t BLE_MAX_FRAME_LENGTH = 64;
 constexpr char ROVER_ID[] = "1";
 
 // ---- Timing ----
-constexpr uint32_t COMMAND_TIMEOUT_MS = 500;   // no command -> SAFE_STOP
+constexpr uint32_t COMMAND_TIMEOUT_MS = 500;   // active drive loses commands -> SAFE_STOP
+constexpr uint32_t IDLE_DISARM_TIMEOUT_MS = 120000;
 constexpr uint32_t TELEMETRY_PERIOD_MS = 100;  // 10 Hz high-speed telemetry for instant cockpit response
 constexpr uint32_t GPS_MAX_AGE_MS = 2000;      // older fix -> VALID=0
-constexpr float DRIVE_SLEW_RATE_PER_SECOND = 3.0F;
+constexpr float DRIVE_ACTIVITY_THRESHOLD = 0.01F;
+constexpr float DRIVE_SLEW_RATE_PER_SECOND = 6.0F;
 
 // ---- BTS7960 #1 (left side) ----
 constexpr int LEFT_RPWM_PIN = 25;

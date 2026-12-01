@@ -42,6 +42,7 @@ class RoverController {
   uint32_t lastSequence_ = 0;
   String lastEvent_ = "BOOT";
   uint32_t lastCommandMs_ = 0;
+  uint32_t lastDriveActivityMs_ = 0;
   uint32_t lastTelemetryMs_ = 0;
   float currentForward_ = 0.0f;
   float currentTurn_ = 0.0f;

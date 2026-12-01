@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface JoystickProps {
   disabled: boolean;
@@ -10,6 +10,13 @@ export default function Joystick({ disabled, axes, onAxesChange }: JoystickProps
   const padRef = useRef<HTMLDivElement | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    if (disabled) {
+      setKnob({ x: 0, y: 0 });
+      setDragging(false);
+    }
+  }, [disabled]);
 
   const reset = () => {
     setKnob({ x: 0, y: 0 });

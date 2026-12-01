@@ -102,6 +102,23 @@ describe("STATUS_RECEIVED", () => {
     expect(state.events[0]?.message).toContain("ACCEPTED");
   });
 
+  it("clears joystick input when firmware leaves MANUAL", () => {
+    const driving = {
+      ...initialState(),
+      safetyState: "MANUAL" as const,
+      axes: { forward: 0.7, turn: -0.3 },
+      joystickActive: true,
+    };
+
+    const disarmed = appReducer(driving, {
+      type: "STATUS_RECEIVED",
+      telemetry: telemetry("STATE=DISARMED;EVENT=DISARM;SEQ=10"),
+    });
+
+    expect(disarmed.axes).toEqual({ forward: 0, turn: 0 });
+    expect(disarmed.joystickActive).toBe(false);
+  });
+
   it("adopts the rover sequence without ever moving backwards", () => {
     const base = { ...initialState(), lastSequence: 12 };
     const lower = appReducer(base, {

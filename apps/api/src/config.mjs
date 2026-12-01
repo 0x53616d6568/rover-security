@@ -104,7 +104,7 @@ export const config = Object.freeze({
       pass: process.env.ROVER_MQTT_COMMAND_PASS ?? "",
       topic: process.env.ROVER_MQTT_COMMAND_TOPIC ?? "rover/1/command",
     },
-    ackTimeoutMs: readInt("ROVER_COMMAND_ACK_TIMEOUT_MS", 500),
+    ackTimeoutMs: readInt("ROVER_COMMAND_ACK_TIMEOUT_MS", 1500),
   },
   // Optional TURN relay for WebRTC camera sessions that cannot connect peer to
   // peer. STUN is always on; TURN credentials are supplied by the deployment.
