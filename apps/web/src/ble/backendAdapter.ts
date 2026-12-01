@@ -157,8 +157,9 @@ export class BackendAdapter implements BleAdapter {
 
   private emitConnection(): void {
     const now = Date.now();
-    const connected = this.telemetryConnected && this.commandConnected;
     // Only the command link authorizes motion; telemetry remains read-only.
+    // Telemetry loss must not revoke command authority.
+    const connected = this.commandConnected;
     for (const listener of this.connectionListeners) {
       listener(connected, this.commandConnected, now);
     }

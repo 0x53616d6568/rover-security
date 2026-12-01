@@ -13,11 +13,12 @@ linkRouter.use(requireAuth);
 linkRouter.get(
   "/stream",
   asyncHandler(async (req, res) => {
+    const presenceOnly = req.query.presence === "1" || req.query.presence === "true";
     const state = mqtt.links();
-    if (!state.telemetry && !state.command) {
+    if (!presenceOnly && !state.telemetry && !state.command) {
       throw new ApiError(503, "Rover link is not configured.", "link_unavailable");
     }
-    mqtt.addSseClient(req, res);
+    mqtt.addSseClient(req, res, { presenceOnly });
   }),
 );
 

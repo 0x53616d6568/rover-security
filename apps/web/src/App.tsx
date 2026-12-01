@@ -13,9 +13,10 @@ import {
 } from "lucide-react";
 
 import { useRover } from "./app/useRover";
+import { useRoverPresence } from "./app/useRoverPresence";
 import { useCameraSession } from "./camera/webrtc";
-import { getMe, loginUser, logoutUser } from "./features/rovers/management";
-import type { ManagementUser } from "./features/rovers/managementTypes";
+import { getMe, getUserRovers, loginUser, logoutUser } from "./features/rovers/management";
+import type { ManagementUser, RoverBinding } from "./features/rovers/managementTypes";
 import { formatAge } from "./protocol/telemetry";
 import LoginScreen from "./features/auth/LoginScreen";
 import WelcomeScreen from "./features/welcome/WelcomeScreen";
@@ -49,13 +50,32 @@ function isTabId(value: string): value is TabId {
 }
 
 export default function App() {
-  const { state, connect, disconnect, arm, disarm, stop, setAxes, toggleDemo, sendWifi } = useRover();
+  const { state, connect, disconnect, selectRover, arm, disarm, stop, setAxes, toggleDemo, sendWifi } = useRover();
   const { stop: stopCamera } = useCameraSession();
   const [tab, setTab] = useState<TabId>("welcome");
   const [auth, setAuth] = useState<ManagementUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [rovers, setRovers] = useState<RoverBinding[]>([]);
   const selectedRoverId = state.selectedRoverId;
+  const presence = useRoverPresence(Boolean(auth));
+
+  const refreshRovers = useCallback(async () => {
+    if (!auth?.id) {
+      setRovers([]);
+      return;
+    }
+    try {
+      const data = await getUserRovers(auth.id);
+      setRovers(data.rovers ?? []);
+    } catch {
+      setRovers([]);
+    }
+  }, [auth?.id]);
+
+  useEffect(() => {
+    void refreshRovers();
+  }, [refreshRovers]);
 
   useEffect(() => {
     let mounted = true;
@@ -97,6 +117,7 @@ export default function App() {
   }, []);
 
   const connected = state.connectionStatus === "connected" && Boolean(selectedRoverId);
+  const roverOnline = state.demoMode ? (state.links.command || state.links.telemetry) : presence.rover === true;
   const commandOnline = state.links.command;
   const telemetryAge = state.telemetry
     ? formatAge(state.telemetry.ageMs, state.telemetry.receivedAt)
@@ -115,6 +136,7 @@ export default function App() {
       <CockpitScreen
         state={state}
         connected={connected}
+        roverOnline={roverOnline}
         arm={arm}
         disarm={disarm}
         stop={stop}
@@ -148,10 +170,13 @@ export default function App() {
           <FleetScreen
             connect={connect}
             disconnect={disconnect}
+            selectRover={selectRover}
             state={state}
+            presence={presence}
             auth={auth}
             onLogout={handleLogout}
             onNavigate={handleNavigate}
+            onRoversChanged={refreshRovers}
           />
         );
       case "connection":
@@ -161,6 +186,8 @@ export default function App() {
             connected={connected}
             connect={connect}
             disconnect={disconnect}
+            selectRover={selectRover}
+            presence={presence}
             toggleDemo={toggleDemo}
             arm={arm}
             disarm={disarm}
@@ -168,6 +195,7 @@ export default function App() {
             selectedRoverId={selectedRoverId}
             auth={auth}
             onNavigate={handleNavigate}
+            onRoversChanged={refreshRovers}
           />
         );
       case "telemetry":
@@ -247,8 +275,26 @@ export default function App() {
           <div className="px-2">
             <div className="micro-label">Signed in</div>
             <div className="mt-1 truncate text-sm font-medium text-ink">{auth.name}</div>
-            <div className="mt-1 flex flex-wrap gap-1.5">
+            <div className="mt-2 space-y-1">
+              <label className="micro-label" htmlFor="global-rover-select">Active rover</label>
+              <select
+                id="global-rover-select"
+                value={selectedRoverId ?? ""}
+                onChange={(event) => void selectRover(event.target.value || undefined)}
+                className="h-8 w-full rounded-sm border border-line bg-bg-elevated px-2 text-xs text-ink"
+              >
+                <option value="">No rover selected</option>
+                {rovers.map((rover) => (
+                  <option key={rover.roverId} value={rover.roverId}>
+                    {rover.roverId.slice(0, 8)}… ({rover.macMask})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
               <StatusPill tone={connected ? "live" : "neutral"} label={connected ? "Rover linked" : "Rover offline"} />
+              {presence.rover === true && <StatusPill tone="live" label="Rover online" dot={false} />}
+              {presence.rover === false && <StatusPill tone="neutral" label="Rover offline" dot={false} />}
               {state.demoMode && <StatusPill tone="warn" label="Demo" dot={false} />}
             </div>
           </div>
@@ -322,8 +368,24 @@ export default function App() {
                   Sign out
                 </button>
               </div>
-              <div className="mt-2 border-t border-line pt-2 text-[11px] text-ink-faint">
-                {auth.name} · {selectedRoverId ? `Rover ${selectedRoverId}` : "No rover selected"}
+              <div className="mt-2 space-y-2 border-t border-line pt-2">
+                <label className="micro-label block" htmlFor="mobile-rover-select">Active rover</label>
+                <select
+                  id="mobile-rover-select"
+                  value={selectedRoverId ?? ""}
+                  onChange={(event) => void selectRover(event.target.value || undefined)}
+                  className="h-9 w-full rounded-sm border border-line bg-bg-elevated px-2 text-xs text-ink"
+                >
+                  <option value="">No rover selected</option>
+                  {rovers.map((rover) => (
+                    <option key={rover.roverId} value={rover.roverId}>
+                      {rover.roverId.slice(0, 8)}… ({rover.macMask})
+                    </option>
+                  ))}
+                </select>
+                <div className="text-[11px] text-ink-faint">
+                  {auth.name} · {presence.rover === true ? "Rover online" : presence.rover === false ? "Rover offline" : "Presence unknown"}
+                </div>
               </div>
             </div>
           )}

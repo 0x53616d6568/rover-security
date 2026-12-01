@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bluetooth, Wifi } from "lucide-react";
 
-import { getUserRovers } from "../rovers/management";
+import { connectRover, disconnectRover, getUserRovers } from "../rovers/management";
 import type { ManagementUser, RoverBinding } from "../rovers/managementTypes";
+import type { RoverPresence } from "../../app/useRoverPresence";
 import { readNumber } from "../../shared/lib/readings";
 import { formatAge } from "../../protocol/telemetry";
 import { Button, Field, Input, PageHeader, Panel, PanelHeader, StatusPill } from "../../shared/ui";
@@ -22,15 +23,16 @@ type Props = {
   connected: boolean;
   connect: (roverId?: string) => Promise<void>;
   disconnect: () => Promise<void>;
+  selectRover?: (roverId?: string) => Promise<void>;
+  presence?: RoverPresence;
   toggleDemo?: () => void;
   arm?: () => void;
   disarm?: () => void;
-
-
   sendWifi: (ssid: string, password: string) => Promise<void>;
   selectedRoverId?: string;
   auth?: ManagementUser | null;
   onNavigate: (to: string) => void;
+  onRoversChanged?: () => Promise<void>;
 };
 
 export default function ConnectionScreen({
@@ -38,10 +40,13 @@ export default function ConnectionScreen({
   connected,
   connect,
   disconnect,
+  selectRover,
+  presence,
   sendWifi,
   selectedRoverId,
   auth,
   onNavigate,
+  onRoversChanged,
 }: Props) {
   const [wifiSsid, setWifiSsid] = useState("");
   const [wifiPassword, setWifiPassword] = useState("");
@@ -53,68 +58,84 @@ export default function ConnectionScreen({
 
   const [rovers, setRovers] = useState<RoverBinding[]>([]);
   const [roversLoading, setRoversLoading] = useState(false);
-  const [selectedRover, setSelectedRover] = useState<string>(selectedRoverId ?? "");
+  const [linkBusy, setLinkBusy] = useState(false);
 
-  useEffect(() => {
-    if (!auth?.id) return;
+  const refreshRovers = useCallback(async () => {
+    if (!auth?.id) {
+      setRovers([]);
+      return;
+    }
     setRoversLoading(true);
-    getUserRovers(auth.id)
-      .then((result) => {
-        const list = result?.rovers ?? [];
-        setRovers(list);
-        // Auto-select if only one rover and none selected
-        if (list.length === 1 && !selectedRoverId) {
-          setSelectedRover(list[0].roverId);
-        } else if (selectedRoverId) {
-          setSelectedRover(selectedRoverId);
-        }
-      })
-      .catch(() => setRovers([]))
-      .finally(() => setRoversLoading(false));
-  }, [auth?.id, selectedRoverId]);
+    try {
+      const result = await getUserRovers(auth.id);
+      setRovers(result?.rovers ?? []);
+    } catch {
+      setRovers([]);
+    } finally {
+      setRoversLoading(false);
+    }
+  }, [auth?.id]);
 
-  // Keep selectedRover in sync with state
   useEffect(() => {
-    if (selectedRoverId) setSelectedRover(selectedRoverId);
-  }, [selectedRoverId]);
+    void refreshRovers();
+  }, [refreshRovers]);
 
-  const handleSelectRover = (roverId: string) => {
-    setSelectedRover(roverId);
-    if (roverId) void connect(roverId);
+  useEffect(() => {
+    if (!roversLoading && rovers.length === 1 && !selectedRoverId) {
+      void selectRover?.(rovers[0].roverId);
+    }
+  }, [roversLoading, rovers, selectedRoverId, selectRover]);
+
+  const selectedRover = selectedRoverId ?? "";
+  const presenceState: "online" | "offline" | "unknown" = state.demoMode
+    ? state.links.command || state.links.telemetry
+      ? "online"
+      : "unknown"
+    : presence?.known
+      ? presence.rover
+        ? "online"
+        : "offline"
+      : "unknown";
+  const roverOnline = presenceState === "online";
+
+  const handleSelectRover = async (roverId: string) => {
+    const next = roverId || undefined;
+    if (selectRover) {
+      await selectRover(next);
+    } else {
+      if (connected) await disconnect();
+      if (next) await connect(next);
+    }
   };
 
-  if (roversLoading) {
-    return (
-      <div className="space-y-6">
-        <PageHeader eyebrow="Transport & authority" title="Link" description="Loading rovers…" />
-      </div>
-    );
-  }
+  const handleConnect = async () => {
+    if (!selectedRover) return;
+    setLinkBusy(true);
+    try {
+      await connectRover(selectedRover, auth?.id);
+      await connect(selectedRover);
+      await refreshRovers();
+      await onRoversChanged?.();
+    } finally {
+      setLinkBusy(false);
+    }
+  };
 
-  if (rovers.length === 0) {
-    return (
-      <div className="space-y-6">
-        <PageHeader
-          eyebrow="Transport & authority"
-          title="Link"
-          description="The command link is opened from a selected rover binding."
-          meta={<StatusPill tone="danger" label="No rovers" />}
-        />
-        <Panel className="p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0 space-y-1">
-              <h2 className="text-base font-semibold leading-snug text-ink">No rovers bound</h2>
-              <p className="max-w-prose text-xs leading-relaxed text-ink-muted">
-                Bind a rover to your account in Fleet first. An unbound session must never hold
-                command authority.
-              </p>
-            </div>
-            <Button variant="primary" onClick={() => onNavigate?.("fleet")}>Open Fleet</Button>
-          </div>
-        </Panel>
-      </div>
-    );
-  }
+  const handleDisconnect = async () => {
+    if (!selectedRover) {
+      await disconnect();
+      return;
+    }
+    setLinkBusy(true);
+    try {
+      await disconnectRover(selectedRover);
+      await disconnect();
+      await refreshRovers();
+      await onRoversChanged?.();
+    } finally {
+      setLinkBusy(false);
+    }
+  };
 
   const ready = connected && Boolean(selectedRover);
   const connecting = state.connectionStatus === "connecting";
@@ -129,9 +150,7 @@ export default function ConnectionScreen({
   else if (connecting) overallTone = "warn";
   else if (errored) overallTone = "danger";
 
-  let roverPresence = "—";
-  if (state.links.rover === true) roverPresence = "online";
-  else if (state.links.rover === false) roverPresence = "offline";
+  const roverPresence = presenceState;
 
   let connectLabel = "Connect";
   if (connecting) connectLabel = "Connecting…";
@@ -213,20 +232,20 @@ export default function ConnectionScreen({
         meta={
           <>
             <StatusPill tone={overallTone} label={connecting ? "Connecting…" : connected ? "Connected" : errored ? "Error" : "Offline"} dot />
+            <StatusPill tone={roverOnline ? "live" : presenceState === "offline" ? "danger" : "neutral"} label={`Rover ${presenceState}`} dot={false} />
             <StatusPill tone={state.links.telemetry ? "live" : "neutral"} label={`Telemetry ${telemetryLink.text}`} dot={false} />
             <StatusPill tone={state.links.command ? "live" : "neutral"} label={`Command ${commandLink.text}`} dot={false} />
           </>
         }
       />
 
-      {/* Rover selector */}
       <Panel className="p-4">
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Active rover" htmlFor="link-rover" className="min-w-0 flex-1">
             <select
               id="link-rover"
               value={selectedRover}
-              onChange={(event) => handleSelectRover(event.target.value)}
+              onChange={(event) => void handleSelectRover(event.target.value)}
               className="h-10 w-full rounded-sm border border-line bg-bg-elevated px-3 text-sm text-ink"
             >
               <option value="">Choose a rover…</option>
@@ -237,14 +256,30 @@ export default function ConnectionScreen({
               ))}
             </select>
           </Field>
-          <Button variant={connected ? "stop" : "primary"} onClick={() => void (connected ? disconnect() : connect(selectedRover))} disabled={connecting || !selectedRover}>
-            {connectLabel}
+          <Button
+            variant="secondary"
+            onClick={() => void refreshRovers()}
+            disabled={roversLoading}
+          >
+            {roversLoading ? "Refreshing…" : "Refresh"}
+          </Button>
+          <Button
+            variant={connected ? "stop" : "primary"}
+            onClick={() => void (connected ? handleDisconnect() : handleConnect())}
+            disabled={connecting || linkBusy || !selectedRover || (!connected && !roverOnline && !state.demoMode)}
+          >
+            {linkBusy ? "Working…" : connectLabel}
           </Button>
         </div>
         {errored && state.connectionError && <p className="mt-3 text-xs text-danger">{state.connectionError}</p>}
-        {rovers.length > 1 && (
-          <p className="mt-2 text-[11px] text-ink-faint">
-            Multiple rovers bound. Select the one you want to control.
+        {!roverOnline && !state.demoMode && selectedRover && !connected && (
+          <p className="mt-3 text-xs text-ink-muted">
+            Rover is {presenceState}. Connect is available only when rover presence is online.
+          </p>
+        )}
+        {rovers.length === 0 && !roversLoading && (
+          <p className="mt-3 text-xs text-ink-muted">
+            No rovers bound to this account. <button type="button" className="text-accent underline" onClick={() => onNavigate?.("fleet")}>Open Fleet</button> to bind one.
           </p>
         )}
       </Panel>

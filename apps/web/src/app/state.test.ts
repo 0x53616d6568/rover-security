@@ -46,7 +46,7 @@ describe("CONNECTION_CHANGED", () => {
     expect(state.authorized).toBe(false);
   });
 
-  it("falls back to SAFE_STOP and neutral axes when the link is lost", () => {
+  it("falls back to SAFE_STOP and neutral axes when the link is lost but keeps rover selection", () => {
     const state = appReducer(
       {
         ...initialState(),
@@ -55,6 +55,7 @@ describe("CONNECTION_CHANGED", () => {
         safetyState: "MANUAL",
         axes: { forward: 1, turn: 1 },
         joystickActive: true,
+        selectedRoverId: "rover-a",
       },
       { type: "CONNECTION_CHANGED", connected: false, authorized: false, at: 1_000 },
     );
@@ -63,6 +64,7 @@ describe("CONNECTION_CHANGED", () => {
     expect(state.authorized).toBe(false);
     expect(state.safetyState).toBe("SAFE_STOP");
     expect(state.axes).toEqual({ forward: 0, turn: 0 });
+    expect(state.selectedRoverId).toBe("rover-a");
     expect(state.events[0]?.message).toContain("Motion stopped");
   });
 });

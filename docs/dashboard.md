@@ -4,12 +4,12 @@
 
 Provide a readable phone interface for manual drive and telemetry over the split MQTT links (telemetry broker for reads, command broker for writes), with BLE as an alternate local path. Keep a prominent software STOP, show link and safety state immediately, and prevent commands when the rover is disconnected or not ready. The software STOP does not replace the physical cut-off.
 
-Product access is user-managed: the **Fleet** screen associates rover bindings to owners, and rover telemetry/control is available only through a selected rover. Add/remove/select controls appear only for the signed-in owner; the API enforces the same ownership rule.
+Product access is user-managed: the **Fleet** screen associates rover bindings to owners, and rover telemetry/control is available only through a selected rover. Rover availability is presence-based (MQTT LWT / telemetry freshness): a rover is shown as **Online** only when it is present, and cockpit/connect actions are disabled when it is offline or unknown. Rover selection is always available and persisted locally; switching rovers disconnects the active command session before changing selection. Add/remove/bind controls appear only for authorized managers; the API enforces the same ownership rule.
 
 ## Minimum screen
 
-- **Control/safety:** command-link connected/disconnected, telemetry-link status, DISARMED / MANUAL / SAFE STOP / FAULT, joystick axes, arm/disarm, STOP, quality/age of the last command, acknowledgement/rejection.
-- **Fleet:** owners and rover bindings; one active rover can be selected at a time.
+- **Control/safety:** command-link connected/disconnected, telemetry-link status, rover presence (Online/Offline/Unknown), DISARMED / MANUAL / SAFE STOP / FAULT, joystick axes, arm/disarm, STOP, quality/age of the last command, acknowledgement/rejection.
+- **Fleet:** owners and rover bindings; rover selection is always available, and opening the cockpit requires rover presence to be online. Stale backend leases can be released from the Fleet card.
 - **Power:** battery voltage and alerts only if a divider/measurement is actually installed and calibrated; current only when the selected driver/sensor output is verified.
 - **Motion:** encoder-derived left/right speed if encoders are fitted and calibrated; IMU inclination/angular rate and compass heading only with validity/calibration status.
 - **GPS:** fix validity, coordinates, satellites, HDOP and age; informational in Phase 1, not an autonomous route.

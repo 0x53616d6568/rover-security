@@ -6,8 +6,21 @@ import { parseAck } from "../lib/command.mjs";
 const clients = { telemetry: null, command: null };
 const linkState = { telemetry: false, command: false, rover: false };
 const sseClients = new Set();
+const presenceSseClients = new Set();
 const ackWatchers = new Map();
 let started = false;
+let lastTelemetryAt = 0;
+let presenceTimer = null;
+
+const TELEMETRY_PRESENCE_MS = 5000;
+
+function isTelemetryFresh() {
+  return lastTelemetryAt > 0 && Date.now() - lastTelemetryAt <= TELEMETRY_PRESENCE_MS;
+}
+
+function effectiveRoverPresent() {
+  return Boolean(linkState.rover || isTelemetryFresh());
+}
 
 function requireUrl(kind) {
   const url = config.mqtt[kind].url;
@@ -43,12 +56,12 @@ function createClient(kind) {
         },
       );
     }
-    for (const res of sseClients) writeLinks(res);
+    emitLinks();
   });
 
   const goOffline = () => {
     linkState[kind] = false;
-    for (const res of sseClients) writeLinks(res);
+    emitLinks();
   };
   client.on("close", goOffline);
   client.on("offline", goOffline);
@@ -58,11 +71,14 @@ function createClient(kind) {
     client.on("message", (topic, payload) => {
       if (topic === settings.availabilityTopic) {
         linkState.rover = payload.toString() === "online";
-        for (const res of sseClients) writeLinks(res);
+        emitLinks();
         return;
       }
       if (topic !== settings.topic) return;
+      const wasPresent = effectiveRoverPresent();
+      lastTelemetryAt = Date.now();
       broadcastTelemetry(payload.toString());
+      if (!wasPresent && effectiveRoverPresent()) emitLinks();
     });
   }
 
@@ -73,6 +89,7 @@ function createClient(kind) {
 export function start() {
   if (started) return;
   started = true;
+  lastTelemetryAt = 0;
   for (const kind of ["telemetry", "command"]) {
     try {
       clients[kind] = createClient(kind);
@@ -80,10 +97,19 @@ export function start() {
       console.warn(`[mqtt] ${kind} broker not started: ${error.message}`);
     }
   }
+  let lastPresence = effectiveRoverPresent();
+  presenceTimer = setInterval(() => {
+    const next = effectiveRoverPresent();
+    if (next !== lastPresence) {
+      lastPresence = next;
+      emitLinks();
+    }
+  }, 1000);
+  presenceTimer.unref?.();
 }
 
 export function links() {
-  return { ...linkState };
+  return { ...linkState, rover: effectiveRoverPresent() };
 }
 
 export function isReady() {
@@ -94,8 +120,16 @@ function writeLinks(res) {
   res.write(`event: links\ndata: ${JSON.stringify(links())}\n\n`);
 }
 
+function emitLinks() {
+  const payload = `event: links\ndata: ${JSON.stringify(links())}\n\n`;
+  for (const res of sseClients) res.write(payload);
+  for (const res of presenceSseClients) res.write(payload);
+}
+
 /** Attach a Server-Sent Events response to the telemetry fan-out. */
-export function addSseClient(req, res) {
+export function addSseClient(req, res, options = {}) {
+  const presenceOnly = Boolean(options.presenceOnly);
+  const target = presenceOnly ? presenceSseClients : sseClients;
   res.status(200);
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -105,8 +139,8 @@ export function addSseClient(req, res) {
   res.write(": connected\n\n");
   writeLinks(res);
 
-  sseClients.add(res);
-  const detach = () => sseClients.delete(res);
+  target.add(res);
+  const detach = () => target.delete(res);
   req.on("close", detach);
   return detach;
 }
@@ -161,10 +195,15 @@ export function broadcastTelemetry(raw) {
 
 export function close() {
   started = false;
+  if (presenceTimer) clearInterval(presenceTimer);
+  presenceTimer = null;
+  lastTelemetryAt = 0;
   for (const timer of ackWatchers.values()) clearTimeout(timer);
   ackWatchers.clear();
   for (const res of sseClients) res.end();
   sseClients.clear();
+  for (const res of presenceSseClients) res.end();
+  presenceSseClients.clear();
   for (const kind of ["telemetry", "command"]) {
     clients[kind]?.end(true);
     clients[kind] = null;

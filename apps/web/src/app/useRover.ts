@@ -12,10 +12,31 @@ import {
 } from "./state";
 import type { AppState } from "./state";
 
+const SELECTED_ROVER_KEY = "roverx.selectedRoverId";
+
+function readSelectedRoverId() {
+  try {
+    return window.localStorage.getItem(SELECTED_ROVER_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeSelectedRoverId(roverId?: string) {
+  try {
+    if (roverId) window.localStorage.setItem(SELECTED_ROVER_KEY, roverId);
+    else window.localStorage.removeItem(SELECTED_ROVER_KEY);
+  } catch {
+    // Ignore storage failures (private mode / quota).
+  }
+}
+
 export function useRover() {
-  const [state, dispatch] = useReducer(appReducer, undefined, () =>
-    initialState(false, true, ""),
-  );
+  const [state, dispatch] = useReducer(appReducer, undefined, () => {
+    const base = initialState(false, true, "");
+    const selectedRoverId = readSelectedRoverId();
+    return selectedRoverId ? { ...base, selectedRoverId } : base;
+  });
   const stateRef = useRef<AppState>(state);
   const adapterRef = useRef<BleAdapter | null>(null);
   // Sequence numbers must be allocated synchronously: BLE writes are async and
@@ -30,6 +51,10 @@ export function useRover() {
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  useEffect(() => {
+    writeSelectedRoverId(state.selectedRoverId);
+  }, [state.selectedRoverId]);
 
   // Recreate adapter when demo mode changes.
   useEffect(() => {
@@ -113,7 +138,6 @@ export function useRover() {
   const disconnect = useCallback(async () => {
     const adapter = adapterRef.current;
     if (!adapter) return;
-    dispatch({ type: "SELECT_ROVER", roverId: undefined });
     console.info("[useRover] disconnect: adapter", adapter.id);
     try {
       await adapter.disconnect();
@@ -122,6 +146,19 @@ export function useRover() {
       dispatch({ type: "CONNECTION_ERROR", message });
     }
   }, []);
+
+  const selectRover = useCallback(
+    async (roverId?: string) => {
+      const next = roverId?.trim() || undefined;
+      const current = stateRef.current;
+      if (current.selectedRoverId === next) return;
+      if (current.connectionStatus === "connected" || current.connectionStatus === "connecting") {
+        await disconnect();
+      }
+      dispatch({ type: "SELECT_ROVER", roverId: next });
+    },
+    [disconnect],
+  );
 
   const sendCommand = useCallback(async (params: CommandParams) => {
     const adapter = adapterRef.current;
@@ -250,6 +287,7 @@ export function useRover() {
     dispatch,
     connect,
     disconnect,
+    selectRover,
     arm,
     disarm,
     stop,

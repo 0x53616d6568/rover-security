@@ -109,7 +109,9 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         axes: { forward: 0, turn: 0 },
         joystickActive: false,
         armPending: false,
-        selectedRoverId: connected ? state.selectedRoverId : undefined,
+        // Keep the rover selection across link loss so the operator can reconnect
+        // without re-picking from Fleet. Selection changes only explicitly.
+        selectedRoverId: state.selectedRoverId,
       };
     }
     case "CONNECTION_ERROR":

@@ -12,6 +12,7 @@ import {
   deleteRover,
   updateManagedUser,
 } from "./management";
+import type { RoverPresence } from "../../app/useRoverPresence";
 import type { ManagementUser, UserRole } from "./managementTypes";
 import type { RoverBinding } from "./managementTypes";
 import {
@@ -26,14 +27,18 @@ import {
 type Props = {
   connect: (roverId?: string) => Promise<void>;
   disconnect: () => Promise<void>;
+  selectRover?: (roverId?: string) => Promise<void>;
   state: {
     selectedRoverId?: string;
     connectionStatus: string;
     links: { telemetry: boolean; command: boolean };
+    demoMode?: boolean;
   };
+  presence?: RoverPresence;
   auth: ManagementUser;
   onLogout: () => Promise<void>;
   onNavigate: (to: string) => void;
+  onRoversChanged?: () => Promise<void>;
 };
 
 const ROVERX_SERVICE_UUID = "8f4d0001-4f4b-4e49-9e4f-454e49534f01";
@@ -144,6 +149,7 @@ type RoverCardProps = {
   driveable: boolean;
   selected: boolean;
   connecting: boolean;
+  presenceState: "online" | "offline" | "unknown";
   error?: string;
   onOpen: () => void;
 };
@@ -154,35 +160,42 @@ function RoverCard({
   driveable,
   selected,
   connecting,
+  presenceState,
   error,
   onOpen,
 }: RoverCardProps) {
-  const active = rover.activeConnection || rover.connectionCount > 0;
+  const leaseActive = rover.activeConnection || rover.connectionCount > 0;
+  const online = presenceState === "online";
+  const canOpen = driveable && online && !connecting;
   let actionLabel = "View only";
   if (driveable) {
-    actionLabel = connecting ? "Initialising link…" : "Click to open cockpit";
+    if (connecting) actionLabel = "Initialising link…";
+    else if (!online) actionLabel = presenceState === "unknown" ? "Presence unknown" : "Rover offline";
+    else actionLabel = "Click to open cockpit";
   }
+  const presenceTone = online ? "live" : presenceState === "offline" ? "danger" : "neutral";
+  const presenceLabel = online ? "Online" : presenceState === "offline" ? "Offline" : "Unknown";
   return (
     <button
       type="button"
-      onClick={driveable ? onOpen : undefined}
-      disabled={connecting || !driveable}
+      onClick={canOpen ? onOpen : undefined}
+      disabled={!canOpen}
       className={`group w-full rounded-md border p-4 text-left transition-colors ${
-        active ? "border-live-line bg-live-soft" : "border-line bg-surface-2 hover:border-line-strong hover:bg-surface-3"
-      } ${driveable ? "cursor-pointer" : "cursor-default"}`}
+        online ? "border-live-line bg-live-soft" : "border-line bg-surface-2 hover:border-line-strong hover:bg-surface-3"
+      } ${canOpen ? "cursor-pointer" : "cursor-default"}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <RadioTower size={15} className={active ? "shrink-0 text-live" : "shrink-0 text-ink-faint"} />
+          <RadioTower size={15} className={online ? "shrink-0 text-live" : "shrink-0 text-ink-faint"} />
           <span className="data-value min-w-0 truncate text-sm text-ink">{rover.macMask}</span>
           {selected && <StatusPill tone="live" label="Selected" className="shrink-0" />}
         </div>
-        <StatusPill tone={active ? "live" : "neutral"} label={active ? "Active" : "Idle"} className="shrink-0" />
+        <StatusPill tone={presenceTone} label={presenceLabel} className="shrink-0" />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[10px] uppercase leading-tight tracking-[0.08em] text-ink-faint sm:grid-cols-4">
-        <span className="min-w-0">Backend <span className={active ? "text-live" : "text-ink-muted"}>{active ? "active" : "idle"}</span></span>
-        <span className="min-w-0">Links {rover.connectionCount}</span>
+        <span className="min-w-0">Presence <span className={online ? "text-live" : presenceState === "offline" ? "text-danger" : "text-ink-muted"}>{presenceLabel.toLowerCase()}</span></span>
+        <span className="min-w-0">Lease {leaseActive ? "active" : "idle"}</span>
         <span className="min-w-0">Id {shortId(rover.roverId)}</span>
         <span className="min-w-0 wrap-anywhere">For {ownerName}</span>
       </div>
@@ -191,7 +204,7 @@ function RoverCard({
         <span className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
           {actionLabel}
         </span>
-        {driveable && <ArrowRight size={14} className="text-accent transition-transform group-hover:translate-x-0.5" />}
+        {canOpen && <ArrowRight size={14} className="text-accent transition-transform group-hover:translate-x-0.5" />}
       </div>
 
       {error && <p className="mt-2 text-xs text-danger">{error}</p>}
@@ -203,9 +216,11 @@ export default function FleetScreen({
   connect,
   disconnect,
   state,
+  presence,
   auth,
   onLogout,
   onNavigate,
+  onRoversChanged,
 }: Props) {
   const [users, setUsers] = useState<ManagementUser[]>([]);
   const [roversByUser, setRoversByUser] = useState<Record<string, RoverBinding[]>>({});
@@ -272,6 +287,15 @@ export default function FleetScreen({
   const allRovers = visibleUsers.flatMap((user) =>
     (roversByUser[user.id] ?? []).map((rover) => ({ rover, user })),
   );
+  const roverPresenceState: "online" | "offline" | "unknown" = state.demoMode
+    ? state.links.command || state.links.telemetry
+      ? "online"
+      : "unknown"
+    : presence?.known
+      ? presence.rover
+        ? "online"
+        : "offline"
+      : "unknown";
 
   const run = async (key: string, action: () => Promise<void>) => {
     setBusy(key);
@@ -425,17 +449,24 @@ export default function FleetScreen({
 
   const openCockpit = (rover: RoverBinding) =>
     run(`open-${rover.roverId}`, async () => {
+      if (roverPresenceState !== "online") {
+        throw new Error("Rover is not online. Wait for rover presence before opening the cockpit.");
+      }
       await connectRover(rover.roverId, rover.userId);
       await connect(rover.roverId);
       await refreshRovers(rover.userId);
+      await onRoversChanged?.();
       onNavigate("control");
     });
 
   const leaveCockpit = (rover: RoverBinding) =>
     run(`leave-${rover.roverId}`, async () => {
       await disconnectRover(rover.roverId);
-      await disconnect();
+      if (state.selectedRoverId === rover.roverId) {
+        await disconnect();
+      }
       await refreshRovers(rover.userId);
+      await onRoversChanged?.();
     });
 
   return (
@@ -644,14 +675,18 @@ export default function FleetScreen({
                     <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">{rovers.length} rover{rovers.length === 1 ? "" : "s"}</span>
                   </div>
                   <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-                    {rovers.map((rover) => (
+                    {rovers.map((rover) => {
+                      const leaseActive = rover.activeConnection || rover.connectionCount > 0;
+                      const selected = state.selectedRoverId === rover.roverId;
+                      return (
                       <div key={rover.roverId} className="space-y-2">
                         <RoverCard
                           rover={rover}
                           ownerName={user.name}
                           driveable={rover.userId === auth.id}
-                          selected={state.selectedRoverId === rover.roverId}
+                          selected={selected}
                           connecting={busy === `open-${rover.roverId}`}
+                          presenceState={roverPresenceState}
                           error={errors[`open-${rover.roverId}`]}
                           onOpen={() => void openCockpit(rover)}
                         />
@@ -668,19 +703,20 @@ export default function FleetScreen({
                               Unassign
                             </Button>
                           )}
-                          {(rover.activeConnection || rover.connectionCount > 0) && rover.userId === auth.id && (
+                          {leaseActive && rover.userId === auth.id && (
                             <Button
                               size="sm"
                               variant="ghost"
                               disabled={busy === `leave-${rover.roverId}`}
                               onClick={() => void leaveCockpit(rover)}
                             >
-                              Disconnect this rover
+                              {selected && state.connectionStatus === "connected" ? "Disconnect this rover" : "Release lease"}
                             </Button>
                           )}
                         </div>
                       </div>
-                    ))}
+                    );
+                    })}
                   </div>
                 </div>
               );

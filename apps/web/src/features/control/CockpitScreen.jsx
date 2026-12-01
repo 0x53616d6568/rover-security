@@ -17,6 +17,7 @@ import { Button, StatusPill } from "../../shared/ui";
 export default function CockpitScreen({
   state,
   connected,
+  roverOnline = false,
   arm,
   disarm,
   stop,
@@ -27,7 +28,7 @@ export default function CockpitScreen({
   const [viewMode, setViewMode] = useState("3d"); // "3d" | "classic"
   const [hudVersion, setHudVersion] = useState(() => Date.now());
   const iframeRef = useRef(null);
-  const canCommand = connected && Boolean(selectedRoverId);
+  const canCommand = connected && Boolean(selectedRoverId) && roverOnline;
   const { stream, status: cameraStatus, publisherPresent } = useCameraSession();
 
   /**

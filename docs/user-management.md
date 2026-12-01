@@ -55,13 +55,13 @@ The Fleet tab is the single place to manage access and enter a drive session:
 
 1. **Managers** see account CRUD panels and a rover-assignment form.
 2. **Every visible user** is shown with their rovers as compact cards:
-   - masked MAC, short rover id, backend state, link count, owner name;
-   - status pill (`Active` / `Idle`);
-   - drivers see “Click to open cockpit”, managers viewing someone else's rovers see “View only”.
-3. Clicking your own rover card:
+   - masked MAC, short rover id, rover presence, lease state, owner name;
+   - presence pill (`Online` / `Offline` / `Unknown`) derived from MQTT LWT / telemetry freshness, not the DB lease;
+   - drivers see “Click to open cockpit” only when the rover is online; offline/unknown rovers cannot be opened.
+3. Clicking your own online rover card:
    - calls `/api/rover/connect` to mark the backend binding active;
    - initialises the selected MQTT/backend transport;
-   - navigates explicitly to the 3D cockpit.
+   - navigates explicitly to the 3D cockpit. A stale lease can be released without opening the cockpit.
 4. The cockpit's back action returns to the Fleet tab, not the old connection page.
 
 There is no automatic tab switch based on connection state — the operator's click is the only transition into the cockpit.

@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { useRover } from "./useRover";
 
@@ -13,6 +13,9 @@ async function connectDemo(roverId = "test-rover-id") {
 }
 
 describe("useRover (demo transport)", () => {
+  beforeEach(() => {
+    window.localStorage.removeItem("roverx.selectedRoverId");
+  });
   it("reports the MQTT transport and refuses to arm while disconnected", async () => {
     const { result } = renderHook(() => useRover());
 
@@ -90,6 +93,7 @@ describe("useRover (demo transport)", () => {
     expect(result.current.state.safetyState).toBe("SAFE_STOP");
     expect(result.current.state.axes).toEqual({ forward: 0, turn: 0 });
     expect(result.current.state.links).toEqual({ telemetry: false, command: false });
+    expect(result.current.state.selectedRoverId).toBe("test-rover-id");
 
     const sequenceBeforeReconnect = result.current.state.lastSequence;
     await act(async () => {
@@ -159,6 +163,17 @@ describe("useRover (demo transport)", () => {
 
     expect(result.current.state.safetyState).toBe("MANUAL");
     expect(result.current.state.events.some((event) => event.message.includes("REJECT_SEQUENCE"))).toBe(false);
+    unmount();
+  });
+
+  it("selects a rover without connecting and preserves selection across disconnect", async () => {
+    const { result, unmount } = await connectDemo("rover-a");
+    await act(async () => {
+      await result.current.selectRover("rover-b");
+    });
+    expect(result.current.state.selectedRoverId).toBe("rover-b");
+    expect(result.current.state.connectionStatus).toBe("disconnected");
+    expect(window.localStorage.getItem("roverx.selectedRoverId")).toBe("rover-b");
     unmount();
   });
 });
