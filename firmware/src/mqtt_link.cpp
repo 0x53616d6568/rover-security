@@ -136,7 +136,9 @@ bool MqttLink::begin(const MqttEndpoint& endpoint, MessageHandler handler) {
   tls_.setInsecure();  // same as before; pin the HiveMQ CA later for production
   tls_.setTimeout(3);  // seconds
   mqtt_.setServer(host_.c_str(), port_);
-  mqtt_.setBufferSize(512);
+  // Telemetry frames are ~850 bytes; 512 was too small and silently dropped
+  // every publish (PubSubClient returns false when payload > buffer).
+  mqtt_.setBufferSize(1024);
   mqtt_.setSocketTimeout(3);
 
   Serial.printf("[MQTT] Link '%s' -> %s:%u  %s%s\n", clientId_.c_str(), host_.c_str(), port_,
@@ -206,8 +208,15 @@ void MqttLink::update(bool allowReconnect) {
 
 bool MqttLink::publish(const String& message) {
   if (!publishEnabled_ || !mqtt_.connected()) return false;
+  if (message.length() + 64 > mqtt_.getBufferSize()) {
+    Serial.printf("[MQTT] *** PUBLISH DROPPED *** payload=%u bytes > buffer=%u\n",
+                  message.length(), mqtt_.getBufferSize());
+    return false;
+  }
   Serial.printf("[MQTT] >>> PUB %s\n", message.c_str());
-  return mqtt_.publish(topic_.c_str(), message.c_str());
+  const bool ok = mqtt_.publish(topic_.c_str(), message.c_str());
+  if (!ok) Serial.printf("[MQTT] *** PUBLISH FAILED *** rc=%d\n", mqtt_.state());
+  return ok;
 }
 
 bool MqttLink::connected() {
