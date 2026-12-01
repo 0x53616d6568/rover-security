@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // Single ESP32 (WROOM) rover: BLE manual control + NEO-6M GPS + 2x BTS7960 + 1 battery.
-// Hardware must be verified before enabling motor outputs.
+// Motor GPIO assignments confirmed by the operator; verify driver and stop behavior on the bench.
 namespace board {
 
 // Reported in telemetry so the dashboard can warn on an old protocol build.
@@ -29,14 +29,14 @@ constexpr uint32_t GPS_MAX_AGE_MS = 2000;      // older fix -> VALID=0
 constexpr float DRIVE_SLEW_RATE_PER_SECOND = 3.0F;
 
 // ---- BTS7960 #1 (left side) ----
-constexpr int LEFT_RPWM_PIN = -1;
-constexpr int LEFT_LPWM_PIN = -1;
-constexpr int LEFT_EN_PIN = -1;    // R_EN + L_EN tied together
+constexpr int LEFT_RPWM_PIN = 25;
+constexpr int LEFT_LPWM_PIN = 26;
+constexpr int LEFT_EN_PIN = 32;    // R_EN + L_EN tied together
 
 // ---- BTS7960 #2 (right side) ----
-constexpr int RIGHT_RPWM_PIN = -1;
-constexpr int RIGHT_LPWM_PIN = -1;
-constexpr int RIGHT_EN_PIN = -1;   // R_EN + L_EN tied together
+constexpr int RIGHT_RPWM_PIN = 27;
+constexpr int RIGHT_LPWM_PIN = 14;
+constexpr int RIGHT_EN_PIN = 33;   // R_EN + L_EN tied together
 
 // ---- PWM (LEDC) ----
 constexpr int PWM_CH_LEFT_R = 0;
