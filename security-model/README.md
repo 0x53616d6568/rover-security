@@ -1,7 +1,10 @@
 # RoverX offline command anomaly model
 
-**Status as of 2026-11-30:** offline simulation and shadow evaluation; no live
-rover enforcement or hardware validation. The current suite has 82 passing tests.
+**Status as of 2026-12-01:** offline simulation and CSV inference; no live
+rover enforcement or hardware validation. The full suite has 100 passing tests
+with the optional Hugging Face/Gradio dependencies installed. The private
+[Hugging Face Space](https://huggingface.co/spaces/cha3chouti/roverx-guard) is deployed
+using browser-based static inference; sign in with the owning account to access it.
 Combined detection improves on several synthetic attacks, but phone-style normal
 commands still produce a 16.33% false-positive rate.
 
@@ -9,6 +12,7 @@ commands still produce a 16.33% false-positive rate.
 
 | Document | Contents |
 |---|---|
+| [Hugging Face Spaces](docs/hugging-face.md) | CSV inference app, deployment bundle, local testing, account login and publishing |
 | [AI anomaly model API](docs/ai-model.md) | Direct model API, fit/calibration behavior, scoring, metadata and trusted-artifact requirements |
 | [Architecture and implementation status](docs/architecture.md) | Data flow diagram, source map, APIs, app/firmware boundaries, implemented versus proposed behavior |
 | [Data and features](docs/data-and-features.md) | Wire/CSV contracts, simulation phases, attacks, phone-style controls, all 14 formulas, shared defaults |
@@ -45,7 +49,6 @@ With the default configuration and seed 7, the verified simulated output is:
 ```text
 SIMULATED ONLY: wrote 1196 command frames to ...\data\sim\SIMULATED_normal_seed7.csv
 Wrote 1176 windows with 14 features to data\sim\SIMULATED_normal_seed7_features.csv
-82 passed
 ```
 
 Generation and feature extraction require only Python 3.10+ standard-library
@@ -212,7 +215,8 @@ fresh test set before choosing any operational policy.
 The full default run was verified with Python 3.11.9, scikit-learn 1.9.1,
 NumPy 2.4.6, 200 trees, forest seed 7, and a 1% calibration target. Its threshold
 was approximately 0.611865. At that baseline stage, the suite passed **51 tests**;
-the current suite includes the later rules work and passes **82 tests**.
+the full suite now includes rules and Hugging Face app checks and passes **100 tests**
+when the optional Space dependencies are installed.
 
 | Held-out scenario | Normal window false positives | Injection-window recall |
 |---|---:|---:|
@@ -266,7 +270,8 @@ flags always honor the bypass. Feature/scoring errors abort evaluation.
 
 This is offline shadow analysis: there is no forwarding, motor actuation, live
 Guard integration, strikes, authentication, or watchdog. Firmware behavior is
-unchanged. The complete automated suite currently passes **82 tests**.
+unchanged. The full automated suite currently passes **100 tests** with optional
+Space dependencies installed; the original rule-stage suite had 82 tests.
 
 The default 60-second fixed-model comparison produced the following all-command
 results on the new seeds. These denominators differ from the earlier window-only

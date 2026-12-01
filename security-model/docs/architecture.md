@@ -79,6 +79,10 @@ Paths below are relative to `security-model/`.
 | `rover_guard/experiment.py` | Baseline dataset generation, fitting, calibration, evaluation |
 | `rover_guard/rules.py` | Experimental rule configuration and stateful monitor |
 | `rover_guard/defense_experiment.py` | Fixed-model replay, bypass, flag union, comparison reports |
+| `hf_space/service.py` / `hf_space/app.py` | Bounded CSV inference and Gradio UI for local use or Hugging Face Spaces |
+| `hf_static/` | Deployed browser UI, worker, portable forest scorer and rule/feature implementation |
+| `tools/prepare_hf_static.py` / `tools/verify_hf_static.py` | Tree-to-JSON export and JavaScript/Python score and decision parity checks |
+| `tools/prepare_hf_space.py` / `tools/publish_hf_space.py` | Minimal deployment bundle and authenticated Space upload |
 | `tools/export_csv_data.py` | CSV/ZIP packaging, fitting/calibration matrices, manifest and reconstructed-feature verification |
 | `tools/export_excel.py` | Optional formatted Excel export of datasets and results |
 | `tools/validate_excel.py` | Workbook integrity, source row counts, filters, frozen panes and numeric checks |
