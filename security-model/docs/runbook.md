@@ -148,13 +148,16 @@ Always create/reset per-session state. Do not load an untrusted joblib file.
 .\.venv\Scripts\python.exe -m pytest -q security-model\tests
 ```
 
-The last verified result is **82 passed**, distributed as follows:
+The last verified full result is **100 passed** with `requirements-space.txt`
+installed. Without Gradio, the optional app test module is skipped. Cases:
 
 | Suite | Cases including parametrization | Coverage |
 |---|---:|---|
 | Simulation/features | 30 | Seed reproducibility, slew, phase safety, hand-calculated vectors, warmup, expiry, timing, capacity, CSV/session boundaries |
 | Model pipeline | 21 | Injections, normal-only fitting, split leakage, score direction, calibration, schema/finite values, persistence, baseline outputs |
 | Rules/defense | 31 | Rule limits, state poisoning, STOP/disarm, rollover/reset, rate history, slew references, malformed input, phone controls, combined metrics/replay |
+| Space CSV service | 15 | Feature score equivalence, provenance, session state, safety bypass, upload/schema limits, malformed inputs and CSV downloads |
+| Optional Space UI/package | 3 | HTTP app configuration, warmup downloads, bundle hashes and authentication boundary |
 
 Tests establish offline software invariants. They do not establish operational
 recall, transport latency or hardware STOP behavior. A tiny model in an end-to-end

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RoverX · Command Anomaly Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><span class="mark">RX</span><strong>RoverX</strong><span class="divider">/</span><span>Command Anomaly Lab</span></div><span class="badge">Browser inference</span></header>
+<main>
+  <section class="intro"><div class="eyebrow">FROZEN MODEL · CSV ANALYSIS</div><h1>Inspect the command stream.</h1><p>Score rover commands with the trained Isolation Forest and experimental rules. Your file stays in this browser. Nothing connects to or controls a rover.</p></section>
+  <aside class="notice"><strong>Research baseline.</strong> Trained on simulated normal driving. The recorded combined false-alarm rate on phone-style normal data is <strong>16.33%</strong>. Scores are not attack probabilities.</aside>
+  <section class="workspace">
+    <div class="card input"><div class="section-top"><h2>01 <span>Choose data</span></h2><span>CSV only</span></div>
+      <label class="drop" id="drop" for="file"><span class="upload-icon">↑</span><strong>Choose or drop a CSV</strong><span id="filename">Raw commands or a 14-feature matrix</span><input id="file" type="file" accept=".csv,text/csv"></label>
+      <div class="or">or explore a recorded simulation</div>
+      <label for="example">Example session</label><select id="example"><option value="">Choose an example…</option value="SIMULATED-seed-401.csv">Normal driving</option><option value="SIMULATED-phone-style-seed-475.csv">Phone-style normal driving</option><option value="SIMULATED-throttle_reversal-seed-501.csv">Attack · throttle reversal</option><option value="SIMULATED-steering_flutter-seed-501.csv">Attack · steering flutter</option><option value="SIMULATED-flood-seed-501.csv">Attack · command flood</option><option value="SIMULATED-replay-seed-501.csv">Attack · replay</option><option value="SIMULATED-sequence_jump-seed-501.csv">Attack · sequence jump</option></select>
+      <button id="analyze" disabled>Analyze CSV <span>→</span></button><p id="status" role="status" aria-live="polite">Choose a file or example to begin.</p>
+      <details><summary>Input format & limits</summary><p>Raw commands: <code>timestamp_s,frame</code>. Optional <code>dataset,session_id</code> keep sessions separate. Use receiver arrival time in seconds and keep each session contiguous.</p><p>Feature CSVs must contain all 14 named features. Feature-only inputs have no rule or STOP/disarm reconstruction.</p><p>Limits: 15 MiB, 20,000 rows, 1,000 arrivals per feature window. Injection-period labels do not establish a real attack. No model uploads or live control.</p></details>
+    </div>
+    <div class="analysis">
+      <section class="metrics"><div class="metric"><span>Input rows</span><strong id="rows">—</strong></div><div class="metric"><span>Scored windows</span><strong id="scored">—</strong></div><div class="metric"><span>Effective alerts</span><strong id="alerts">—</strong></div><div class="metric"><span>Safety bypasses</span><strong id="safety">—</strong></div></section>
+      <section class="card"><div class="section-top"><h2>02 <span>Anomaly scores</span></h2><span id="mode">Awaiting data</span></div><div class="legend"><span><i class="blue"></i>Model score</span><span><i class="red"></i>Frozen threshold <b id="threshold">—</b></span></div><canvas id="chart" aria-label="Anomaly score plotted against input row number"></canvas><p class="caption">Higher means more unusual. Raw scores can remain high on STOP/disarm rows even when effective alerts are bypassed. Long traces are sampled for display; downloads retain every row.</p></section>
+    </div>
+  </section>
+  <section class="card results"><div class="section-top"><h2>03 <span>Scored commands</span></h2><a id="download" class="download" hidden download="roverx_scores.csv">Download all rows ↓</a></div><p class="caption" id="table-note">Results will appear here. A preview shows the first 300 rows.</p><div class="table-wrap"><table><thead><tr><th>Row</th><th>Arrival (s)</th><th>Model score</th><th>Rule reasons</th><th>Observation</th></tr></thead><tbody id="records"><tr><td colspan="5" class="empty">Choose an example to inspect the model.</td></tr></tbody></table></div></section>
+  <footer><span id="model-info">200-tree Isolation Forest · 14 features</span><span>Model-only or model + rules · No hardware validation</span></footer>
+</main>
+<script src="app.js"></script>
+</body></html>
