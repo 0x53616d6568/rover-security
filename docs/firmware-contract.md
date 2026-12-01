@@ -61,10 +61,16 @@ credential changes are refused while `MANUAL` or `FAULT`.
 | Parameter | Value | Source |
 |---|---|---|
 | Drive command cadence | 150 ms while armed (idle sends neutral) | `useRover.ts` |
+| Normal drive output slew | 3.0 normalized units per second per side | `board::DRIVE_SLEW_RATE_PER_SECOND` |
 | Firmware command deadman | 500 ms | `board::COMMAND_TIMEOUT_MS` |
 | API ACK timeout | 500 ms | `ROVER_COMMAND_ACK_TIMEOUT_MS` |
 | Telemetry period | 100 ms | `board::TELEMETRY_PERIOD_MS` |
 | MQTT reconnect | 5 s when disarmed | `MqttLink::update` |
+
+The output slew applies to normal joystick setpoint changes. STOP, disarm,
+disconnect, and deadman timeout use `Drive::stop()` and immediately disable
+the motor-driver enable pins; the slew is not a substitute for the physical
+cut-off.
 
 ## Safety states
 

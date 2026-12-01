@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // Single ESP32 (WROOM) rover: BLE manual control + NEO-6M GPS + 2x BTS7960 + 1 battery.
-// ASSUMED pin map: check against your wiring before flashing.
+// Hardware must be verified before enabling motor outputs.
 namespace board {
 
 // Reported in telemetry so the dashboard can warn on an old protocol build.
@@ -13,8 +13,8 @@ constexpr char BLE_DEVICE_NAME[] = "ROVERX";
 constexpr char BLE_SERVICE_UUID[] = "8f4d0001-4f4b-4e49-9e4f-454e49534f01";
 constexpr char BLE_COMMAND_UUID[] = "8f4d0002-4f4b-4e49-9e4f-454e49534f01";
 constexpr char BLE_STATUS_UUID[] = "8f4d0003-4f4b-4e49-9e4f-454e49534f01";
-// MAC of the controlling phone/tablet (set yours; Android may randomize it).
-constexpr char AUTHORIZED_CENTRAL_ADDRESS[] = "00:00:00:00:00:00";
+// Set the verified controller address; an empty or zero address denies BLE control.
+constexpr char AUTHORIZED_CENTRAL_ADDRESS[] = "";
 constexpr size_t BLE_MAX_FRAME_LENGTH = 64;
 
 // ---- MQTT ----
@@ -26,16 +26,17 @@ constexpr char ROVER_ID[] = "1";
 constexpr uint32_t COMMAND_TIMEOUT_MS = 500;   // no command -> SAFE_STOP
 constexpr uint32_t TELEMETRY_PERIOD_MS = 100;  // 10 Hz high-speed telemetry for instant cockpit response
 constexpr uint32_t GPS_MAX_AGE_MS = 2000;      // older fix -> VALID=0
+constexpr float DRIVE_SLEW_RATE_PER_SECOND = 3.0F;
 
 // ---- BTS7960 #1 (left side) ----
-constexpr int LEFT_RPWM_PIN = 25;
-constexpr int LEFT_LPWM_PIN = 26;
-constexpr int LEFT_EN_PIN = 32;    // R_EN + L_EN tied together
+constexpr int LEFT_RPWM_PIN = -1;
+constexpr int LEFT_LPWM_PIN = -1;
+constexpr int LEFT_EN_PIN = -1;    // R_EN + L_EN tied together
 
 // ---- BTS7960 #2 (right side) ----
-constexpr int RIGHT_RPWM_PIN = 27;
-constexpr int RIGHT_LPWM_PIN = 14;
-constexpr int RIGHT_EN_PIN = 33;   // R_EN + L_EN tied together
+constexpr int RIGHT_RPWM_PIN = -1;
+constexpr int RIGHT_LPWM_PIN = -1;
+constexpr int RIGHT_EN_PIN = -1;   // R_EN + L_EN tied together
 
 // ---- PWM (LEDC) ----
 constexpr int PWM_CH_LEFT_R = 0;

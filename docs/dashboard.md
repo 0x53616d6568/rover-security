@@ -25,10 +25,16 @@ Every measurement must include a unit, validity, and timestamp or age. Show **un
 Do not show “command succeeded” unless the rover reports acknowledgement/current state for it. Disable motion controls when disconnected, faulted, or not armed. Connection loss and safety-state changes should be prominent and immediate.
 
 The operator shell keeps command MQTT status, safety state, and telemetry age
-visible in the header at all times. Telemetry loss is reported but does not by
-itself grant or revoke motion authority; command-link loss blocks motion until
-the operator re-arms. There is no automatic resume after a link drop, fault, or
-page hide.
+visible outside the cockpit; the cockpit HUD retains the rover safety state and
+link indicator. Telemetry loss is reported but does not by itself grant or
+revoke motion authority; command-link loss blocks motion until the operator
+re-arms. There is no automatic resume after a link drop, fault, or page hide.
+
+On phones, the cockpit uses the dynamic viewport and hides its in-page header
+to leave more room for the rover view and controls. Browser Back follows the
+dashboard's previous tab; the cockpit's back arrow does the same, falling back
+to Fleet when there is no earlier dashboard tab. To hide browser chrome, launch
+the installed standalone app; a normal browser tab controls its own address bar.
 
 ## Five-day tasks
 

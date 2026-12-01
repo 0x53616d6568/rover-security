@@ -2,13 +2,26 @@
 
 #include "board_config.h"
 
+namespace {
+
+bool hasAuthorizedCentralAddress() {
+  const char* address = board::AUTHORIZED_CENTRAL_ADDRESS;
+  return address[0] != '\0' && strcmp(address, "00:00:00:00:00:00") != 0;
+}
+
+bool isAuthorizedCentral(const String& address) {
+  return hasAuthorizedCentralAddress() &&
+         String(board::AUTHORIZED_CENTRAL_ADDRESS).equalsIgnoreCase(address);
+}
+
+}  // namespace
+
 class RoverServerCallbacks final : public NimBLEServerCallbacks {
  public:
   void onConnect(NimBLEServer* server, NimBLEConnInfo& connectionInfo) override {
     const String address = connectionInfo.getAddress().toString().c_str();
-    const bool allowAny = strlen(board::AUTHORIZED_CENTRAL_ADDRESS) == 0 ||
-                          strcmp(board::AUTHORIZED_CENTRAL_ADDRESS, "00:00:00:00:00:00") == 0;
-    const bool authorized = allowAny || String(board::AUTHORIZED_CENTRAL_ADDRESS).equalsIgnoreCase(address);
+    const bool addressConfigured = hasAuthorizedCentralAddress();
+    const bool authorized = isAuthorizedCentral(address);
 
     Serial.println();
     Serial.println("╔══════════════════════════════════════════════════════════════════════════════╗");
@@ -16,7 +29,8 @@ class RoverServerCallbacks final : public NimBLEServerCallbacks {
     Serial.println("╠══════════════════════════════════════════════════════════════════════════════╣");
     Serial.printf ("║  Central MAC Address : %-53s ║\n", address.c_str());
     Serial.printf ("║  Connection Handle   : %-53d ║\n", connectionInfo.getConnHandle());
-    Serial.printf ("║  Whitelist Policy    : %-53s ║\n", allowAny ? "OPEN (Allows Any Central / Pen-Testing)" : board::AUTHORIZED_CENTRAL_ADDRESS);
+    Serial.printf ("║  Whitelist Policy    : %-53s ║\n",
+                   addressConfigured ? board::AUTHORIZED_CENTRAL_ADDRESS : "CLOSED (address not configured)");
     Serial.printf ("║  Authorization       : %-53s ║\n", authorized ? "✅ GRANTED — Central Authorized to control" : "❌ DENIED — Unauthorized Central");
     Serial.println("╚══════════════════════════════════════════════════════════════════════════════╝");
     Serial.println();
@@ -87,9 +101,7 @@ class RoverCommandCallbacks final : public NimBLECharacteristicCallbacks {
       Serial.println();
       return;
     }
-    const bool allowAny = strlen(board::AUTHORIZED_CENTRAL_ADDRESS) == 0 ||
-                          strcmp(board::AUTHORIZED_CENTRAL_ADDRESS, "00:00:00:00:00:00") == 0;
-    if (!allowAny && !String(board::AUTHORIZED_CENTRAL_ADDRESS).equalsIgnoreCase(address)) {
+    if (!isAuthorizedCentral(address)) {
       Serial.printf("  └── Security Verdict   : ❌ REJECTED (Spoofed MAC / Unauthorized sender %s)\n", address.c_str());
       Serial.println("================================================================================");
       Serial.println();
@@ -113,9 +125,7 @@ class RoverStatusCallbacks final : public NimBLECharacteristicCallbacks {
   void onRead(NimBLECharacteristic* characteristic, NimBLEConnInfo& connectionInfo) override {
     const String address = connectionInfo.getAddress().toString().c_str();
     const String value = characteristic->getValue().c_str();
-    const bool allowAny = strlen(board::AUTHORIZED_CENTRAL_ADDRESS) == 0 ||
-                          strcmp(board::AUTHORIZED_CENTRAL_ADDRESS, "00:00:00:00:00:00") == 0;
-    const bool authorized = allowAny || String(board::AUTHORIZED_CENTRAL_ADDRESS).equalsIgnoreCase(address);
+    const bool authorized = isAuthorizedCentral(address);
 
     Serial.println();
     Serial.println("================================================================================");
@@ -158,9 +168,9 @@ void BleControl::begin(FrameHandler frameHandler, ConnectionHandler connectionHa
   Serial.printf("[BLE] Command UUID : %s\n", board::BLE_COMMAND_UUID);
   Serial.printf("[BLE] Status UUID  : %s\n", board::BLE_STATUS_UUID);
   Serial.printf("[BLE] Auth addr    : %s\n",
-    (strlen(board::AUTHORIZED_CENTRAL_ADDRESS) == 0 ||
-     strcmp(board::AUTHORIZED_CENTRAL_ADDRESS, "00:00:00:00:00:00") == 0)
-    ? "OPEN (any)" : board::AUTHORIZED_CENTRAL_ADDRESS);
+    hasAuthorizedCentralAddress()
+      ? board::AUTHORIZED_CENTRAL_ADDRESS
+      : "CLOSED (address not configured)");
 
   server_ = NimBLEDevice::createServer();
   auto* callbacks = new RoverServerCallbacks();

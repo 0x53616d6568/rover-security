@@ -62,7 +62,8 @@ The Fleet tab is the single place to manage access and enter a drive session:
    - calls `/api/rover/connect` to mark the backend binding active;
    - initialises the selected MQTT/backend transport;
    - navigates explicitly to the 3D cockpit. A stale lease can be released without opening the cockpit.
-4. The cockpit's back action returns to the Fleet tab, not the old connection page.
+4. Browser Back and the cockpit back arrow return to the previous dashboard tab,
+   falling back to Fleet when no earlier dashboard tab exists.
 
 There is no automatic tab switch based on connection state — the operator's click is the only transition into the cockpit.
 

@@ -3,6 +3,16 @@
 #include "board_config.h"
 #include "drive.h"
 
+namespace {
+
+float approach(float current, float target, float maxDelta) {
+  const float delta = target - current;
+  if (fabsf(delta) <= maxDelta) return target;
+  return current + copysignf(maxDelta, delta);
+}
+
+}  // namespace
+
 // Two BTS7960 modules, one per side. Each module takes RPWM (forward) and
 // LPWM (reverse); R_EN and L_EN of a module are tied together on one EN pin.
 
@@ -51,6 +61,9 @@ void Drive::stop()
   ledcWrite(board::PWM_CH_RIGHT_L, 0);
   digitalWrite(board::LEFT_EN_PIN, LOW);
   digitalWrite(board::RIGHT_EN_PIN, LOW);
+  leftOutput_ = 0.0F;
+  rightOutput_ = 0.0F;
+  lastOutputUpdateMs_ = 0;
 }
 
 void Drive::setSide(int chR, int chL, float value)
@@ -73,6 +86,8 @@ bool Drive::setAxes(float forward, float turn)
   if (!configured_)
     return false;
 
+  forward = clampAxis(forward);
+  turn = clampAxis(turn);
   float left = 0.0F;
   float right = 0.0F;
 
@@ -100,12 +115,19 @@ bool Drive::setAxes(float forward, float turn)
 
   // Right side motor inversion: compensates for 180-deg physical mounting
   // so BOTH left and right spin forward together when forward > 0.
-  const float rightDrive = -right;
+  const uint32_t now = millis();
+  const float elapsedSeconds = lastOutputUpdateMs_ == 0
+      ? 0.15F
+      : static_cast<float>(now - lastOutputUpdateMs_) / 1000.0F;
+  const float maxDelta = board::DRIVE_SLEW_RATE_PER_SECOND * fminf(elapsedSeconds, 0.25F);
+  lastOutputUpdateMs_ = now;
+  leftOutput_ = approach(leftOutput_, left, maxDelta);
+  rightOutput_ = approach(rightOutput_, -right, maxDelta);
 
   digitalWrite(board::LEFT_EN_PIN, HIGH);
   digitalWrite(board::RIGHT_EN_PIN, HIGH);
-  setSide(board::PWM_CH_LEFT_R, board::PWM_CH_LEFT_L, left);
-  setSide(board::PWM_CH_RIGHT_R, board::PWM_CH_RIGHT_L, rightDrive);
+  setSide(board::PWM_CH_LEFT_R, board::PWM_CH_LEFT_L, leftOutput_);
+  setSide(board::PWM_CH_RIGHT_R, board::PWM_CH_RIGHT_L, rightOutput_);
   return true;
 }
 

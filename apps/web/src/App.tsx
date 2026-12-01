@@ -14,6 +14,7 @@ import {
 
 import { useRover } from "./app/useRover";
 import { useRoverPresence } from "./app/useRoverPresence";
+import { useTabHistory } from "./app/useTabHistory";
 import { useCameraSession } from "./camera/webrtc";
 import { getMe, getUserRovers, loginUser, logoutUser } from "./features/rovers/management";
 import type { ManagementUser, RoverBinding } from "./features/rovers/managementTypes";
@@ -52,13 +53,18 @@ function isTabId(value: string): value is TabId {
 export default function App() {
   const { state, connect, disconnect, selectRover, arm, disarm, stop, setAxes, toggleDemo, sendWifi } = useRover();
   const { stop: stopCamera } = useCameraSession();
-  const [tab, setTab] = useState<TabId>("welcome");
+  const { tab, navigate, back: navigateBack } = useTabHistory<TabId>("welcome", isTabId);
   const [auth, setAuth] = useState<ManagementUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   const [rovers, setRovers] = useState<RoverBinding[]>([]);
   const selectedRoverId = state.selectedRoverId;
   const presence = useRoverPresence(Boolean(auth));
+
+  const handleNavigate = useCallback((next: string) => {
+    navigate(next);
+    setMoreOpen(false);
+  }, [navigate]);
 
   const refreshRovers = useCallback(async () => {
     if (!auth?.id) {
@@ -97,8 +103,8 @@ export default function App() {
   const handleLogin = useCallback(async (name: string, password: string) => {
     const user = await loginUser(name, password);
     setAuth(user);
-    setTab("fleet");
-  }, []);
+    handleNavigate("fleet");
+  }, [handleNavigate]);
 
   const handleLogout = useCallback(async () => {
     stopCamera();
@@ -107,14 +113,10 @@ export default function App() {
     }
     await logoutUser();
     setAuth(null);
-    setTab("welcome");
-    setMoreOpen(false);
-  }, [disconnect, stopCamera, state.connectionStatus, state.selectedRoverId]);
+    handleNavigate("welcome");
+  }, [disconnect, handleNavigate, stopCamera, state.connectionStatus, state.selectedRoverId]);
 
-  const handleNavigate = useCallback((next: string) => {
-    if (isTabId(next)) setTab(next);
-    setMoreOpen(false);
-  }, []);
+  const handleCockpitBack = useCallback(() => navigateBack("fleet"), [navigateBack]);
 
   const connected = state.connectionStatus === "connected" && Boolean(selectedRoverId);
   const roverOnline = state.demoMode ? (state.links.command || state.links.telemetry) : presence.rover === true;
@@ -142,6 +144,7 @@ export default function App() {
         stop={stop}
         setAxes={setAxes}
         onNavigate={handleNavigate}
+        onBack={handleCockpitBack}
         selectedRoverId={selectedRoverId}
       />
     );

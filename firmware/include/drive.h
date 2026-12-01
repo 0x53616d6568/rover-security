@@ -13,4 +13,7 @@ class Drive {
   float clampAxis(float value) const;
   void setSide(int chR, int chL, float value);
   bool configured_ = false;
+  float leftOutput_ = 0.0F;
+  float rightOutput_ = 0.0F;
+  uint32_t lastOutputUpdateMs_ = 0;
 };

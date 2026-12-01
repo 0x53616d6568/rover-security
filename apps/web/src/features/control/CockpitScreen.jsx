@@ -23,6 +23,7 @@ export default function CockpitScreen({
   stop,
   setAxes,
   onNavigate,
+  onBack,
   selectedRoverId,
 }) {
   const [viewMode, setViewMode] = useState("3d"); // "3d" | "classic"
@@ -227,11 +228,17 @@ export default function CockpitScreen({
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#070b10]">
-      <div className="pointer-events-auto absolute left-2 top-2 z-30 sm:hidden">
+    <div className="relative h-screen h-[100dvh] w-screen overflow-hidden bg-[#070b10]">
+      <div
+        className="pointer-events-auto absolute z-30 sm:hidden"
+        style={{
+          left: "max(0.5rem, env(safe-area-inset-left, 0px))",
+          top: "max(0.5rem, env(safe-area-inset-top, 0px))",
+        }}
+      >
         <button
           type="button"
-          onClick={() => onNavigate?.("fleet")}
+          onClick={() => (onBack ? onBack() : onNavigate?.("fleet"))}
           className="rounded-full border border-line-strong bg-black/70 p-2 text-ink-muted backdrop-blur-md hover:text-ink"
           title="Return to menu"
           aria-label="Return to menu"
